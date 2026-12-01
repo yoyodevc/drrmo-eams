@@ -552,6 +552,6 @@ One entry per merged story. Format in ../DOCUMENTATION_GUIDE.md section 4.
 
 ## 2026-12-01 · Alert rows on narrow phones (notifications)
 
-- What was built: the unread dot on My Alerts stays beside the last word of the title and no longer wraps onto its own line
+- What was built: the unread dot on My Alerts sits on the alert icon and no longer wraps under the title
 - Evidence: type check, lint and build pass
 - Paper: Chapter 4 (mobile screens)
