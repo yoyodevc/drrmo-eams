@@ -526,7 +526,8 @@ export function AdminLayout() {
                 )}
             </header>
 
-            <aside className="on-dark sticky top-0 hidden h-dvh max-h-dvh w-20 shrink-0 flex-col self-start overflow-hidden bg-maroon-900 text-white md:flex lg:w-64">
+            {/* No overflow-hidden, and above the page: the footer's labels open past the right edge. */}
+            <aside className="on-dark sticky top-0 z-20 hidden h-dvh max-h-dvh w-20 shrink-0 flex-col self-start bg-maroon-900 text-white md:flex lg:w-64">
                 <div className="flex flex-col items-center border-b border-white/10 px-4 pt-6 pb-5 lg:items-start lg:px-6">
                     <BrandLink to="/admin" className="flex-col items-center lg:items-start">
                         <BrandLogos
