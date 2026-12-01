@@ -10,9 +10,12 @@ use App\Modules\Notifications\Contracts\AssignmentNotifier;
 use App\Modules\Notifications\Enums\NotificationType;
 use App\Modules\Notifications\Jobs\SendNotificationEmail;
 use App\Modules\Notifications\Models\Notification;
+use Throwable;
 
 class QueuedAssignmentNotifier implements AssignmentNotifier
 {
+    public function __construct(private readonly Pusher $pusher) {}
+
     public function created(Assignment $assignment): void
     {
         $this->queue($assignment, NotificationType::AssignmentCreated);
@@ -42,5 +45,13 @@ class QueuedAssignmentNotifier implements AssignmentNotifier
             'status' => 'queued',
         ]);
         SendNotificationEmail::dispatch($notification);
+
+        // A push problem must never stop the assignment or its email.
+        try {
+            [$title, $body] = $type->pushText();
+            $this->pusher->send($assignment->user_id, $type, $title, $body, '/?assignment='.$assignment->public_code, ['assignment_id' => $assignment->id]);
+        } catch (Throwable $e) {
+            report($e);
+        }
     }
 }
