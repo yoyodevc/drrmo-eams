@@ -549,3 +549,9 @@ One entry per merged story. Format in ../DOCUMENTATION_GUIDE.md section 4.
 - What changed: the owner asked to close the phone check, so S7.6 is marked done in BACKLOG.md and PLANNING_SUMMARY.md
 - Evidence: no phone test results are recorded here. Add them if the paper needs them
 - Paper: Chapter 4 (alerts and mobile access)
+
+## 2026-12-01 · Alert rows on narrow phones (notifications)
+
+- What was built: the unread dot on My Alerts stays beside the last word of the title and no longer wraps onto its own line
+- Evidence: type check, lint and build pass
+- Paper: Chapter 4 (mobile screens)

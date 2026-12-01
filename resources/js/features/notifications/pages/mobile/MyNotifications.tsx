@@ -62,6 +62,10 @@ function kindOf(type: string): Kind {
 function AlertRow({ alert, fresh }: { alert: MyNotification; fresh: boolean }) {
     const kind = kindOf(alert.type);
     const Icon = kind.icon;
+    // The last word and the red dot never break apart, so the dot cannot wrap onto its own line.
+    const words = (typeSentences[alert.type] ?? 'Notification').split(' ');
+    const lastWord = words.pop();
+    const firstWords = words.map((word) => `${word} `).join('');
     const body = (
         <>
             <span className={`mt-0.5 shrink-0 ${kind.tone}`} aria-hidden="true">
@@ -69,17 +73,20 @@ function AlertRow({ alert, fresh }: { alert: MyNotification; fresh: boolean }) {
             </span>
             <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-3">
-                    <span className="font-medium text-stone-900">
-                        {typeSentences[alert.type] ?? 'Notification'}
-                        {fresh && (
-                            <>
-                                <span
-                                    className="ml-2 inline-block size-2 -translate-y-0.5 rounded-full bg-red-600"
-                                    aria-hidden="true"
-                                />
-                                <span className="sr-only"> (new)</span>
-                            </>
-                        )}
+                    <span className="min-w-0 font-medium text-pretty text-stone-900">
+                        {firstWords}
+                        <span className="whitespace-nowrap">
+                            {lastWord}
+                            {fresh && (
+                                <>
+                                    <span
+                                        className="ml-1.5 inline-block size-2 -translate-y-0.5 rounded-full bg-red-600"
+                                        aria-hidden="true"
+                                    />
+                                    <span className="sr-only"> (new)</span>
+                                </>
+                            )}
+                        </span>
                     </span>
                     <span className="shrink-0 text-sm font-medium text-stone-700 tabular-nums">
                         {clock(alert.sent_at)}
