@@ -269,7 +269,7 @@ Checked against the code. Done, Partial or Not started. Update this table when a
 
 **S5.4 Messages** `information` `both` **M**
 - A person writes to DRRMO. Any admin can read and answer in the DRRMO inbox.
-- Unread count in the bottom navigation. Polls every 60 seconds while the page is open.
+- Unread count in the bottom navigation. Polls every 10 seconds while the app is on screen, and an open chat every 4 seconds. Both check again when the app is brought back.
 - Built as one messaging screen: a chat list with the DRRMO office pinned on top, and the open chat beside it (or in turn on a phone). Anyone can also message any other active person. Those direct chats are private to the two people, so admins cannot read them.
 - Sent and Seen status on your newest message. Admins get a DRRMO inbox and My chats on the same screen.
 

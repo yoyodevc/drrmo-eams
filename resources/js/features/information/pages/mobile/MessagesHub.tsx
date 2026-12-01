@@ -2,7 +2,7 @@
 // The DRRMO office is pinned on top, then person to person chats, newest first. The search finds
 // anyone in the system by name to start a chat. On a phone the list and the chat take turns, and
 // the screen fills the space between the top bar and the tab bar so only the messages scroll.
-// From 768 px both sit side by side in one panel. Checks for news every 60 seconds while open.
+// From 768 px both sit side by side in one panel. Checks for news while open.
 // Below 768 px the list looks like the other tabs: page gutters, gray section labels and white
 // cards with hairline rows.
 import { useQuery } from '@tanstack/react-query';
@@ -19,7 +19,7 @@ import {
     ListSkeleton,
     SearchField,
 } from '../../components/chat';
-import { POLL_MS, findPeople, getDirectChats, getMyConversation, listTime } from '../../messages';
+import { LIST_LIVE, findPeople, getDirectChats, getMyConversation, listTime } from '../../messages';
 
 const BASE = '/me/messages';
 
@@ -107,12 +107,12 @@ function ChatList() {
     const office = useQuery({
         queryKey: ['my-messages'],
         queryFn: getMyConversation,
-        refetchInterval: POLL_MS,
+        ...LIST_LIVE,
     });
     const chats = useQuery({
         queryKey: ['direct-chats'],
         queryFn: getDirectChats,
-        refetchInterval: POLL_MS,
+        ...LIST_LIVE,
     });
     const search = usePeopleSearch();
     const lastOffice = office.data?.data.at(-1);
@@ -166,7 +166,7 @@ function ChatList() {
                                 <ListSkeleton />
                             </div>
                         )}
-                        {chats.isError && (
+                        {chats.isError && !chats.data && (
                             <div className="space-y-3 md:px-4 md:pb-4">
                                 <Alert tone="error">
                                     Your chats did not load. Check your connection and try again.

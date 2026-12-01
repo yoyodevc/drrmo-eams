@@ -35,3 +35,19 @@ function Find-MysqlTool($exe) {
 function Start-Window($title, $command) {
     Start-Process powershell -ArgumentList '-NoExit', '-Command', "`$Host.UI.RawUI.WindowTitle='$title'; Set-Location '$script:Root'; $command"
 }
+
+# Puts a PHP 8.3+ first on PATH for this window and the ones it opens (XAMPP's older php often comes first).
+function Use-ModernPhp {
+    $dirs = @(Get-Command php -All -ErrorAction SilentlyContinue | ForEach-Object { Split-Path $_.Source })
+    $dirs += "$env:USERPROFILE\.config\herd\bin"
+    $dirs += @(Get-ChildItem 'C:\laragon\bin\php\php-8*'-Directory -ErrorAction SilentlyContinue | Sort-Object Name -Descending | ForEach-Object { $_.FullName })
+    $old = $env:Path
+    foreach ($d in $dirs) {
+        if (-not (Test-Path (Join-Path $d 'php.*'))) { continue }
+        $env:Path = "$d;$old"
+        php -r "exit(PHP_VERSION_ID >= 80300 ? 0 : 1);"
+        if ($LASTEXITCODE -eq 0) { return }
+    }
+    $env:Path = $old
+    throw 'No PHP 8.3+ found. Install Laravel Herd or PHP 8.4, then rerun.'
+}

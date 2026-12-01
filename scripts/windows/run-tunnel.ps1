@@ -9,9 +9,7 @@ if (-not (Test-Cmd cloudflared)) {
     if (-not (Test-Cmd cloudflared)) { throw 'cloudflared not found. Install it, then reopen PowerShell.' }
 }
 
-# The php on PATH must meet the app's requirement (XAMPP's old php often comes first).
-php -r "exit(PHP_VERSION_ID >= 80300 ? 0 : 1);"
-if ($LASTEXITCODE -ne 0) { throw "php on PATH is too old ($(php -r 'echo PHP_VERSION;')). Put PHP 8.3+ first on PATH." }
+Use-ModernPhp
 
 # Quick tunnels need built assets. A hot file would point the browser at localhost Vite.
 Remove-Item public\hot -ErrorAction SilentlyContinue
@@ -75,17 +73,26 @@ if (Test-Cmd caddy) {
 
 # Start the tunnel to learn the URL. http2 avoids the QUIC (UDP) blocking that makes tunnels hang on some networks.
 $log = Join-Path $env:TEMP 'drrmo-cloudflared.log'
-Remove-Item $log -ErrorAction SilentlyContinue
-$cf = Start-Process cloudflared -ArgumentList 'tunnel', '--url', "http://127.0.0.1:$front", '--protocol', 'http2', '--no-autoupdate', '--logfile', $log -PassThru -WindowStyle Minimized
 $url = $null
-for ($i = 0; $i -lt 60 -and -not $url; $i++) {
-    Start-Sleep -Seconds 1
-    if (Test-Path $log) {
-        $m = Select-String -Path $log -Pattern 'https://[a-z0-9-]+\.trycloudflare\.com' | Select-Object -First 1
-        if ($m) { $url = $m.Matches[0].Value }
+# cloudflared sometimes quits while asking for a URL, so try a few times.
+for ($try = 1; $try -le 3 -and -not $url; $try++) {
+    Remove-Item $log -ErrorAction SilentlyContinue
+    $cf = Start-Process cloudflared -ArgumentList 'tunnel', '--url', "http://127.0.0.1:$front", '--protocol', 'http2', '--no-autoupdate', '--logfile', $log -PassThru -WindowStyle Minimized
+    for ($i = 0; $i -lt 60 -and -not $url; $i++) {
+        Start-Sleep -Seconds 1
+        if (Test-Path $log) {
+            $m = Select-String -Path $log -Pattern 'https://[a-z0-9-]+\.trycloudflare\.com' | Select-Object -First 1
+            if ($m) { $url = $m.Matches[0].Value }
+        }
+        if ($cf.HasExited) { break }
+    }
+    if (-not $url) {
+        Stop-Process -Id $cf.Id -Force -ErrorAction SilentlyContinue
+        Write-Warning "Tunnel attempt $try gave no URL."
+        Start-Sleep -Seconds 3
     }
 }
-if (-not $url) { Stop-Process -Id $cf.Id -Force; throw "No tunnel URL after 60s. See $log" }
+if (-not $url) { throw "No tunnel URL after 3 tries. See $log" }
 
 # APP_URL plus cookie and proxy settings for https through the tunnel.
 # Auth is JWT, so there are no Sanctum stateful domains to set.

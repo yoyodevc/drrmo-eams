@@ -94,6 +94,8 @@ export function Conversation({
 
     const shown = pending ? [...messages, pending] : messages;
     const count = shown.length;
+    // Long chats are cut off by the server, so the count alone can stay the same.
+    const newestId = shown.at(-1)?.id;
     const isMine = (m: Message) => m.id === PENDING_ID || mine(m);
     // The newest of your messages carries "Sent" or "Seen".
     const lastMineId = [...shown].reverse().find(isMine)?.id;
@@ -103,7 +105,7 @@ export function Conversation({
     useEffect(() => {
         const el = scroller.current;
         if (el) el.scrollTop = el.scrollHeight;
-    }, [count]);
+    }, [count, newestId]);
 
     // The box grows with the text, from one line to about six, then scrolls inside.
     useLayoutEffect(() => {

@@ -2,7 +2,7 @@
 // lists share the left pane: the DRRMO inbox (questions people send to the office, which every
 // admin sees and any admin answers) and My chats (the admin's own person to person chats). The open
 // chat sits on the right. Below 768 px one pane shows at a time. Opening an office conversation
-// marks it read for every admin. Checks for news every 60 seconds.
+// marks it read for every admin. Checks for news while open.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useParams } from 'react-router';
@@ -23,7 +23,8 @@ import {
 } from '../../components/chat';
 import { Conversation } from '../../components/Conversation';
 import {
-    POLL_MS,
+    CHAT_LIVE,
+    LIST_LIVE,
     getDirectChats,
     getInbox,
     getInboxThread,
@@ -47,13 +48,13 @@ function OfficeThread({ personId }: { personId: string }) {
     const thread = useQuery({
         queryKey: ['inbox-thread', personId],
         queryFn: () => getInboxThread(personId),
-        refetchInterval: POLL_MS,
+        ...CHAT_LIVE,
     });
     // How many of this person's messages are still unread, as the inbox list knows it.
     const unread = useQuery({
         queryKey: ['inbox'],
         queryFn: getInbox,
-        refetchInterval: POLL_MS,
+        ...LIST_LIVE,
     }).data?.data.find((r) => r.person.id === personId)?.unread;
 
     const markRead = useMutation({
@@ -85,7 +86,7 @@ function OfficeThread({ personId }: { personId: string }) {
             </>
         );
     }
-    if (thread.isError) {
+    if (!thread.data) {
         const missing = thread.error instanceof ApiError && thread.error.status === 404;
         return (
             <>
@@ -180,11 +181,11 @@ function ListTabs({
 }
 
 function Lists({ chats, activeId }: { chats: boolean; activeId: string | null }) {
-    const inbox = useQuery({ queryKey: ['inbox'], queryFn: getInbox, refetchInterval: POLL_MS });
+    const inbox = useQuery({ queryKey: ['inbox'], queryFn: getInbox, ...LIST_LIVE });
     const direct = useQuery({
         queryKey: ['direct-chats'],
         queryFn: getDirectChats,
-        refetchInterval: POLL_MS,
+        ...LIST_LIVE,
     });
     const [find, setFind] = useState('');
     const people = usePeopleSearch();
@@ -232,7 +233,7 @@ function Lists({ chats, activeId }: { chats: boolean; activeId: string | null })
                 ) : (
                     <>
                         {list.isPending && <ListSkeleton />}
-                        {list.isError && (
+                        {list.isError && !list.data && (
                             <div className="space-y-3 p-4">
                                 <Alert tone="error">
                                     This list did not load. Check your connection and try again.
@@ -328,7 +329,7 @@ export function OfficeInbox() {
     const { pathname } = useLocation();
     const chats = pathname.startsWith(CHATS);
     const activeId = useParams().id ?? null;
-    const inbox = useQuery({ queryKey: ['inbox'], queryFn: getInbox, refetchInterval: POLL_MS });
+    const inbox = useQuery({ queryKey: ['inbox'], queryFn: getInbox, ...LIST_LIVE });
     const waiting = inbox.data?.unread ?? 0;
 
     return (

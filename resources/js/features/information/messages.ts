@@ -53,8 +53,11 @@ export interface InboxThread {
 // The server limit, checked early so a long text is not lost on a slow connection.
 export const MAX_MESSAGE = 1000;
 
-// The Messages tab and the admin sidebar check for news this often while the app is open.
-export const POLL_MS = 60_000;
+// No realtime server: messages are polled while the app is on screen (TanStack Query stops the
+// timer in a hidden tab) and fetched again as soon as the app is brought back.
+export const CHAT_LIVE = { refetchInterval: 4_000, refetchOnWindowFocus: 'always' } as const;
+// Conversation lists and unread counts.
+export const LIST_LIVE = { refetchInterval: 10_000, refetchOnWindowFocus: 'always' } as const;
 
 const json = (body: unknown): RequestInit => ({ method: 'POST', body: JSON.stringify(body) });
 
@@ -85,7 +88,7 @@ export function useMyUnreadMessages(): number {
         queryKey: ['my-messages-unread'],
         queryFn: () => api<{ unread: number }>('/api/me/messages/unread'),
         enabled: userId !== undefined,
-        refetchInterval: POLL_MS,
+        ...LIST_LIVE,
     });
     return query.data?.unread ?? 0;
 }
@@ -98,7 +101,7 @@ export function useInboxUnread(): number {
         queryKey: ['inbox-unread'],
         queryFn: () => api<{ unread: number }>('/api/inbox/unread'),
         enabled: allowed,
-        refetchInterval: POLL_MS,
+        ...LIST_LIVE,
     });
     return allowed ? (query.data?.unread ?? 0) : 0;
 }

@@ -1,6 +1,6 @@
 // A chat with one other person. Shown on the right of the Messages list (on its own on phones), and
-// in the admin Messages screen under My chats. Plain text, marked read while it is on screen. Checks
-// for new messages every 60 seconds while open.
+// in the admin Messages screen under My chats. Plain text, marked read while it is on screen. New
+// messages show within a few seconds while open.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useParams } from 'react-router';
@@ -9,7 +9,7 @@ import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
 import { ChatAvatar, ChatHeader, ThreadSkeleton } from '../../components/chat';
 import { Conversation } from '../../components/Conversation';
-import { POLL_MS, getDirectChat, markDirectRead, sendDirect } from '../../messages';
+import { CHAT_LIVE, getDirectChat, markDirectRead, sendDirect } from '../../messages';
 
 // back: the list this chat belongs to, on the phone or in the admin area.
 export function DirectChat({
@@ -24,7 +24,7 @@ export function DirectChat({
     const chat = useQuery({
         queryKey: ['direct-chat', personId],
         queryFn: () => getDirectChat(personId),
-        refetchInterval: POLL_MS,
+        ...CHAT_LIVE,
         enabled: personId !== '',
     });
     const lastId = chat.data?.data.at(-1)?.id;
@@ -61,7 +61,7 @@ export function DirectChat({
         );
     }
 
-    if (chat.isError) {
+    if (!chat.data) {
         const missing = chat.error instanceof ApiError && chat.error.status === 404;
         return (
             <>
