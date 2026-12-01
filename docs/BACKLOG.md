@@ -75,7 +75,7 @@ Checked against the code. Done, Partial or Not started. Update this table when a
 | S7.3 | Urgent and normal alerts wired in | Done |
 | S7.4 | In app sound and vibration | Done |
 | S7.5 | Opt in screen, mute and quiet hours | Done |
-| S7.6 | Push test and field check | Local test done, phone check with owner |
+| S7.6 | Push test and field check | Done |
 
 
 ---

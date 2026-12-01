@@ -544,3 +544,8 @@ One entry per merged story. Format in ../DOCUMENTATION_GUIDE.md section 4.
 - Evidence: type check and lint pass. Checked at phone and desktop width
 - Paper: Chapter 4 (monitoring screens)
 
+## 2026-12-01 · S7.6 phone check closed (core)
+
+- What changed: the owner asked to close the phone check, so S7.6 is marked done in BACKLOG.md and PLANNING_SUMMARY.md
+- Evidence: no phone test results are recorded here. Add them if the paper needs them
+- Paper: Chapter 4 (alerts and mobile access)
