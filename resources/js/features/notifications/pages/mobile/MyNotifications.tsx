@@ -64,22 +64,18 @@ function AlertRow({ alert, fresh }: { alert: MyNotification; fresh: boolean }) {
     const Icon = kind.icon;
     const body = (
         <>
-            <span className={`mt-0.5 shrink-0 ${kind.tone}`} aria-hidden="true">
+            {/* The unread dot sits on the icon, so it never takes room from the title. */}
+            <span className={`relative mt-0.5 shrink-0 self-start ${kind.tone}`} aria-hidden="true">
                 <Icon className="size-5" />
+                {fresh && (
+                    <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-red-600 ring-2 ring-white" />
+                )}
             </span>
             <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-3">
-                    <span className="font-medium text-stone-900">
+                    <span className="min-w-0 font-medium text-pretty text-stone-900">
                         {typeSentences[alert.type] ?? 'Notification'}
-                        {fresh && (
-                            <>
-                                <span
-                                    className="ml-2 inline-block size-2 -translate-y-0.5 rounded-full bg-red-600"
-                                    aria-hidden="true"
-                                />
-                                <span className="sr-only"> (new)</span>
-                            </>
-                        )}
+                        {fresh && <span className="sr-only"> (new)</span>}
                     </span>
                     <span className="shrink-0 text-sm font-medium text-stone-700 tabular-nums">
                         {clock(alert.sent_at)}
