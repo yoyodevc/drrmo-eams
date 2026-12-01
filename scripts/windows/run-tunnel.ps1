@@ -93,6 +93,8 @@ Set-EnvValue 'APP_URL' $url
 Set-EnvValue 'SESSION_SECURE_COOKIE' 'true'
 Set-EnvValue 'SESSION_DOMAIN' 'null'
 Set-EnvValue 'TRUSTED_PROXIES' '127.0.0.1'
+# Sign-in is refused (bad_origin) unless the page's origin is listed here.
+Set-EnvValue 'AUTH_ALLOWED_ORIGINS' "http://127.0.0.1:$Port,http://localhost:$Port,$url"
 php artisan config:clear | Out-Null
 
 # Check the app through the public URL (the first seconds can fail while DNS spreads).
