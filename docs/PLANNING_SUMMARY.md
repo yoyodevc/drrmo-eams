@@ -23,8 +23,8 @@ One page to get up to speed. Details live in the linked documents.
 - Assumptions A1 to A9, the data model fixes and the retention periods in the plan are approved.
 
 **Status**
-- M0 to M7 are built. 49 of 53 stories are done (see the table in BACKLOG.md).
-- Still open: S7.6 (check push on real phones, with the owner), S6.5 (production deployment, which also needs a first admin step because there is no admin seeder yet) and S6.6 (field test).
+- M0 to M7 are built. 50 of 53 stories are done (see the table in BACKLOG.md).
+- Still open: S6.5 (production deployment, which also needs a first admin step because there is no admin seeder yet) and S6.6 (field test).
 - The design of the screens follows DESIGN_SYSTEM.md. Admin screens are desktop first, everything else is phone first.
 
 ## What the system does
@@ -58,9 +58,8 @@ Core plus seven modules, each owning its tables (27 in total): Personnel (5), Ac
 
 ## What is next
 
-1. Phone check of push alerts (S7.6) with the owner, on Android and iPhone.
-2. Production deployment (S6.5): server, HTTPS, queue worker, scheduler, backups, first admin.
-3. Field test with two marshals (S6.6), then fill the capstone chapters and the user manual appendix.
+1. Production deployment (S6.5): server, HTTPS, queue worker, scheduler, backups, first admin.
+2. Field test with two marshals (S6.6), then fill the capstone chapters and the user manual appendix.
 
 ## Read first (new session)
 
