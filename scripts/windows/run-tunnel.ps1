@@ -9,9 +9,7 @@ if (-not (Test-Cmd cloudflared)) {
     if (-not (Test-Cmd cloudflared)) { throw 'cloudflared not found. Install it, then reopen PowerShell.' }
 }
 
-# The php on PATH must meet the app's requirement (XAMPP's old php often comes first).
-php -r "exit(PHP_VERSION_ID >= 80300 ? 0 : 1);"
-if ($LASTEXITCODE -ne 0) { throw "php on PATH is too old ($(php -r 'echo PHP_VERSION;')). Put PHP 8.3+ first on PATH." }
+Use-ModernPhp
 
 # Quick tunnels need built assets. A hot file would point the browser at localhost Vite.
 Remove-Item public\hot -ErrorAction SilentlyContinue

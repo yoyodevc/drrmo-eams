@@ -3,6 +3,7 @@
 param([switch]$Build, [int]$Port = 8000)
 . "$PSScriptRoot\_common.ps1"
 Set-Location $script:Root
+Use-ModernPhp
 if (-not (Test-Path .env)) { throw '.env is missing. Run setup-laptop.ps1 first.' }
 
 Set-EnvValue 'APP_URL' "http://127.0.0.1:$Port"
