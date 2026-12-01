@@ -8,7 +8,9 @@ use App\Modules\Events\Models\DutyType;
 use App\Modules\Events\Models\Event;
 use App\Modules\Notifications\Contracts\MailSender;
 use App\Modules\Notifications\Jobs\SendNotificationEmail;
+use App\Modules\Notifications\Jobs\SendPush;
 use App\Modules\Notifications\Models\Notification;
+use App\Modules\Notifications\Models\PushSubscription;
 use App\Modules\Personnel\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Queue;
@@ -43,6 +45,25 @@ it('queues one notification and one email for create, move and cancel', function
         ->toBe(['assignment.created', 'assignment.changed', 'assignment.cancelled'])
         ->and(Notification::query()->where('user_id', $marshal->id)->where('status', 'queued')->count())->toBe(3);
     Queue::assertPushed(SendNotificationEmail::class, 3);
+});
+
+it('also queues a push for create and cancel when the person has a device', function () {
+    Queue::fake();
+    $admin = User::factory()->role(RoleCode::Admin)->create();
+    $marshal = User::factory()->role(RoleCode::Marshal)->create();
+    PushSubscription::query()->create([
+        'user_id' => $marshal->id, 'endpoint_hash' => PushSubscription::hash('https://push.example.test/a'),
+        'endpoint' => 'https://push.example.test/a', 'public_key' => 'key', 'auth_token' => 'token',
+    ]);
+    $req = emailReq(Event::factory()->create(['status' => 'published']));
+    $cookies = loginCookies($admin);
+
+    $id = withAuthCookies($cookies)->postJson("/api/requirements/{$req->public_code}/assignments", ['user_id' => $marshal->public_code])->assertCreated()->json('data.id');
+    withAuthCookies($cookies)->postJson("/api/assignments/{$id}/cancel", ['reason' => 'Event scope reduced'])->assertOk();
+
+    expect(Notification::query()->where('channel', 'push')->orderBy('id')->pluck('type')->all())
+        ->toBe(['assignment.created', 'assignment.cancelled']);
+    Queue::assertPushed(SendPush::class, 2);
 });
 
 it('stays quiet on a draft and emails each live assignee once when the event is published', function () {
