@@ -1,20 +1,20 @@
 // M-Messages, the DRRMO office chat. Shown on the right of the Messages list (on its own on phones).
-// Any admin can answer, and the person sees the answer from "DRRMO". Checks for answers every 60
-// seconds while open, and marks them read when they are on screen.
+// Any admin can answer, and the person sees the answer from "DRRMO". Answers show within a few
+// seconds while open, and are marked read when they are on screen.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
 import { ChatAvatar, ChatHeader, ThreadSkeleton } from '../../components/chat';
 import { Conversation } from '../../components/Conversation';
-import { POLL_MS, getMyConversation, markMyConversationRead, sendMessage } from '../../messages';
+import { CHAT_LIVE, getMyConversation, markMyConversationRead, sendMessage } from '../../messages';
 
 export function MyMessages() {
     const client = useQueryClient();
     const conversation = useQuery({
         queryKey: ['my-messages'],
         queryFn: getMyConversation,
-        refetchInterval: POLL_MS,
+        ...CHAT_LIVE,
     });
     const unread = conversation.data?.unread ?? 0;
 
@@ -48,7 +48,7 @@ export function MyMessages() {
 
             {conversation.isPending && <ThreadSkeleton />}
 
-            {conversation.isError && (
+            {conversation.isError && !conversation.data && (
                 <div className="space-y-3 p-4 md:p-6">
                     <Alert tone="error">
                         Your messages did not load. Check your connection and try again.
