@@ -12,6 +12,7 @@ import {
 import { ClockIcon, MegaphoneIcon, PinIcon } from '@/features/events/components/icons';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
+import { ME_LIVE } from '@/shared/api/live';
 
 const weekday = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
 const shortDay = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
@@ -115,7 +116,11 @@ function Skeleton() {
 }
 
 export function EventNotices() {
-    const notices = useQuery({ queryKey: ['event-notices'], queryFn: listEventNotices });
+    const notices = useQuery({
+        queryKey: ['event-notices'],
+        queryFn: listEventNotices,
+        ...ME_LIVE,
+    });
     const showCalendar = useShowCalendar();
 
     return (
@@ -128,7 +133,7 @@ export function EventNotices() {
 
             {notices.isPending && <Skeleton />}
 
-            {notices.isError && (
+            {notices.isError && notices.data === undefined && (
                 <div className="mt-6 space-y-3">
                     <Alert tone="error">
                         The notices did not load. Check your connection and try again.
