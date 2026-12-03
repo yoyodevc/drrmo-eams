@@ -9,6 +9,7 @@ import { EmergenciesSinceLast } from '../../components/EmergenciesSinceLast';
 import { listReportSlots, submitReport } from '../../api';
 import { clearDraft, isNetworkError, MAX_SUMMARY, readDraft, saveDraft } from '../../reportDraft';
 import { resizePhoto } from '../../resizePhoto';
+import { ME_LIVE } from '@/shared/api/live';
 
 const clock = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
@@ -16,7 +17,7 @@ export function ReportForm() {
     const slotId = useParams().id ?? '';
     const navigate = useNavigate();
     const queryClient = useQueryClient();
-    const slots = useQuery({ queryKey: ['report-slots'], queryFn: listReportSlots });
+    const slots = useQuery({ queryKey: ['report-slots'], queryFn: listReportSlots, ...ME_LIVE });
     const slot = slots.data?.find((s) => s.id === slotId);
 
     const [summary, setSummary] = useState(() => readDraft(slotId));

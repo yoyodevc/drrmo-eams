@@ -210,7 +210,7 @@ export function MyNotifications() {
 
             {list.isPending && <Skeleton />}
 
-            {list.isError && (
+            {list.isError && list.data === undefined && (
                 <div className="mt-6 space-y-3">
                     <Alert tone="error">
                         Your alerts did not load. Check your connection and try again.

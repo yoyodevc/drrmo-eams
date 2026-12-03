@@ -10,6 +10,7 @@ import { MyGrants } from '@/features/access/components/MyGrants';
 import { BackLink, ChevronIcon } from '@/features/personnel/components/ui';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
+import { ME_LIVE } from '@/shared/api/live';
 
 const eyebrow = 'text-xs font-semibold tracking-[0.14em] text-stone-500 uppercase';
 
@@ -25,7 +26,7 @@ function Skeleton() {
 
 export function MyAccess() {
     const me = useMe().data;
-    const access = useQuery({ queryKey: ['my-access'], queryFn: myAccess });
+    const access = useQuery({ queryKey: ['my-access'], queryFn: myAccess, ...ME_LIVE });
     const data = access.data;
     const office = data?.permissions.filter((p) => p.admin) ?? [];
     const everyday = data?.permissions.filter((p) => !p.admin) ?? [];
@@ -40,7 +41,7 @@ export function MyAccess() {
 
             {access.isPending && <Skeleton />}
 
-            {access.isError && (
+            {access.isError && access.data === undefined && (
                 <div className="mt-6 space-y-3">
                     <Alert tone="error">
                         Your access did not load. Check your connection and try again.

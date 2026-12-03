@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useCallback, useSyncExternalStore } from 'react';
 import { useMe } from '@/app/auth';
 import { listMyNotifications, type MyNotification } from './api';
+import { ME_LIVE } from '@/shared/api/live';
 
 const event = 'eams-alerts-seen';
 
@@ -45,7 +46,7 @@ export function useAlerts() {
         queryKey: ['my-notifications'],
         queryFn: listMyNotifications,
         enabled: userId !== undefined,
-        refetchInterval: 60_000,
+        ...ME_LIVE,
     });
 
     const markSeen = useCallback(() => {

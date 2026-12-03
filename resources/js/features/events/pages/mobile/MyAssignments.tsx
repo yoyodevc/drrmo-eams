@@ -18,6 +18,7 @@ import { DutyControl } from '@/features/monitoring/components/DutyControl';
 import { ReportDueCard } from '@/features/monitoring/components/ReportDueCard';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
+import { ME_LIVE } from '@/shared/api/live';
 
 const weekday = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
 const shortDay = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
@@ -236,7 +237,11 @@ function dutyDot(duty: MyAssignment, now: number) {
 }
 
 export function MyAssignments() {
-    const duties = useQuery({ queryKey: ['my-assignments'], queryFn: listMyAssignments });
+    const duties = useQuery({
+        queryKey: ['my-assignments'],
+        queryFn: listMyAssignments,
+        ...ME_LIVE,
+    });
     const [params] = useSearchParams();
     const linkedId = linkedAssignmentId(params.get('assignment'));
     // A link from an email always shows the list, because the card is found there.
@@ -281,7 +286,7 @@ export function MyAssignments() {
 
             {duties.isPending && <Skeleton />}
 
-            {duties.isError && (
+            {duties.isError && duties.data === undefined && (
                 <div className="mt-6 space-y-3">
                     <Alert tone="error">
                         Your duties did not load. Check your connection and try again.

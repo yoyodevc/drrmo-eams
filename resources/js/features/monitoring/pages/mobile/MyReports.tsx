@@ -11,6 +11,7 @@ import { getAttention, listReportSlots } from '../../api';
 import { EmergencySender, MyEmergencyList } from '../../components/EmergencySender';
 import { ago, ChevronIcon, ClockIcon, InboxIcon, useNow } from '../../components/reportsUi';
 import { useOpenEmergencies } from '../../hooks/useOpenEmergencies';
+import { ME_LIVE } from '@/shared/api/live';
 
 const eyebrow = 'text-xs font-semibold tracking-wide text-stone-500 uppercase';
 const card = 'mt-2 rounded-card bg-white ring-1 ring-stone-200';
@@ -21,7 +22,11 @@ function Skeleton() {
 }
 
 function EmergencySection() {
-    const duties = useQuery({ queryKey: ['my-assignments'], queryFn: listMyAssignments });
+    const duties = useQuery({
+        queryKey: ['my-assignments'],
+        queryFn: listMyAssignments,
+        ...ME_LIVE,
+    });
     const onDuty = (duties.data ?? []).filter((d) => d.status === 'on_duty');
 
     return (
