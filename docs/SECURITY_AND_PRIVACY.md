@@ -30,6 +30,7 @@ The table below is the **default** matrix: what the four built-in roles hold on 
 | `messages.use` | Send and read own messages and chats | ✓ | ✓ | ✓ | ✓ | |
 | `messages.office_inbox` | Read and answer the DRRMO inbox | ✓ | | | |  ✓ |
 | `notifications.view` | Read the notification log | ✓ | | | |  ✓ |
+| `accomplishments.view_all` | See any person's and the office accomplishment summary | ✓ | | | |  ✓ |
 | `audit.view` | Read the audit log | ✓ | | | |  ✓ |
 | `data.export` | Export lists (CSV) | ✓ | | | |  ✓ |
 | `profile.own` | Read own profile, edit own contact number and emergency contacts, export own data | ✓ | ✓ | ✓ | ✓ | |
@@ -108,6 +109,7 @@ Write an AUDIT_LOG row for:
 - Any view of location data: map load, trail view (one row per request, not per pin), for event and routine duty
 - Routine duty: `duty_session.started` (with the post) and `duty_session.ended` (with the source: user, system, admin, switched or withdrawn)
 - Reading site reports: `report.feed_viewed` (one row for each feed request), `report.viewed`, `report.photo_viewed`, and `attention.viewed`.
+- Accomplishment summaries: `accomplishments.viewed` (one row each time an admin reads one person or the office) and `accomplishments.exported` (the office CSV). A person reading their own summary is not audited.
 - Reviewer marshals changed: `report_reviewers.changed` (before and after ids).
 - Emergency reports: `emergency.sent`, `emergency.acknowledged`, `emergency.resolved`, and every time a reviewer opens one (`emergency.location_viewed` when it carries a place, otherwise `emergency.viewed`) or its photo (`emergency.photo_viewed`). The place is location data: only the two global reviewer marshals and holders of `reports.view` can read it.
 - Any delete: memo, event, requirement, emergency contact

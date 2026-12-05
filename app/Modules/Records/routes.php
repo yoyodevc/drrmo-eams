@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Records\Http\Controllers\AccomplishmentController;
 use App\Modules\Records\Http\Controllers\AuditLogController;
 use App\Modules\Records\Http\Controllers\LocationConsentController;
 use App\Modules\Records\Http\Controllers\MyDataExportController;
@@ -15,3 +16,8 @@ Route::delete('/consent/location', [LocationConsentController::class, 'destroy']
 Route::get('/audit-logs', [AuditLogController::class, 'index']);
 
 Route::get('/me/data-export', MyDataExportController::class);
+
+Route::get('/accomplishments/me', [AccomplishmentController::class, 'me']);
+Route::get('/accomplishments/people/{person}', [AccomplishmentController::class, 'person']);
+Route::get('/accomplishments/office', [AccomplishmentController::class, 'office']);
+Route::get('/accomplishments/office.csv', [AccomplishmentController::class, 'officeCsv']);
