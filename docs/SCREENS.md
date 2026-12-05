@@ -75,6 +75,8 @@ One tap starts one sign out. The label changes to "Signing out..." and the butto
 | A-Permission matrix | Admin | Permissions (rows, grouped) by roles (columns) with tick boxes. Find a permission box and a legend. Changed boxes turn amber until saved. Locked boxes show a lock and the reason on hover. One sticky save bar saves every role at once. | Scrolls sideways with the permission column pinned |
 | A-Temporary access | Admin | Table of grants with Active, Upcoming, Ended and All tabs. Give access dialog: person, permission, event (optional or required), start, end, reason. End access button. | Table scrolls sideways |
 | A-Records (audit log) | Admin | Table with filters (actor, action, entity, date). Row expands to show before and after JSON. | List only |
+| A-Accomplishments | Admin, holders of `accomplishments.view_all` | Period picker (this month, last month, custom). Office totals (events served, event and routine hours, reports), then a people table with search and an Export CSV button. Buttons for the admin's own Summary (PDF) and Report (Word), which list office work. | List only |
+| A-Person accomplishments | Admin, holders of `accomplishments.view_all` | One person's totals and a dated list of duties and reports for the period, with Summary (PDF) and Report (Word) buttons. Opening it is audited. | Same, one column |
 | A-Notification log | Admin | Table: recipient, type, status, attempts, time, error. Retry button on failed rows. Daily send count against the provider limit. | List only |
 | A-Reports | Admin, report reviewers, granted users | Three tabs. Needs attention: open emergencies, overdue and missed reports, with counts for each event. Emergencies: open and past emergencies with type, person, time, place (audited) and Acknowledge and Resolve buttons. All reports: the report feed (A-Report feed). Open emergencies are never hidden. | Same tabs, one column |
 | A-Report reviewers | Admin | Under Access control. Pick up to 2 active marshals who read every site report and emergency and get the alerts. | One column |
@@ -111,7 +113,8 @@ One tap starts one sign out. The label changes to "Signing out..." and the butto
 | M-Messages | Everyone | Chat list with the DRRMO office pinned on top, then people, newest first, with a name search to start a chat. Open chat shows bubbles by day, a box with Send, and Sent or Seen under your newest message. Text only, no attachments in v1. | List and chat side by side from 768 px |
 | A-Messages | Admin | Same frame as M-Messages with two lists: DRRMO inbox and My chats. Admins can chat person to person here. | Two panes |
 | M-My access | Everyone | Your role with its description, what it lets you do (Everyday and Office screens), any extra access with its end time, and a link to the office screens when the person has some. Read only. | Wider column |
-| M-My profile | Everyone | Name, role, team, department (read only), contact number (editable), emergency contacts list with add, edit, delete, "Download my data", "Stop location consent", Logout. | Wider column |
+| M-My accomplishments | Everyone | Opened from Me. Period picker, totals (events served, hours, reports) and a dated list of what the person did. Summary (PDF) opens a printable one-page sheet with a copy button. Report (Word) downloads the editable accomplishment report, which shows no hours. | Wider column |
+| M-My profile | Everyone | Name, role, team, department (read only), contact number (editable), emergency contacts list with add, edit, delete, "My accomplishments", "Download my data", "Stop location consent", Logout. | Wider column |
 
 ## States every screen needs
 

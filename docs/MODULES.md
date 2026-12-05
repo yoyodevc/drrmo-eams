@@ -180,12 +180,15 @@ Count: 5 + 5 + 6 + 3 + 5 + 2 + 2 = 28 tables. Each appears once. Each module als
   - `GET /api/audit-logs` (filters: actor, action, entity, date)
   - `POST /api/consent/privacy-notice`, `POST /api/consent/location`, `DELETE /api/consent/location` (withdraw)
   - `GET /api/me/data-export` (the person's own data as JSON, right of access)
+  - `GET /api/accomplishments/me`, `GET /api/accomplishments/me/report.docx` (own summary and own Word report, `profile.own`)
+  - `GET /api/accomplishments/people/{code}`, `GET /api/accomplishments/people/{code}/report.docx`, `GET /api/accomplishments/office` (`accomplishments.view_all`, audited), `GET /api/accomplishments/office.csv` (also needs `data.export`, audited). All take `from` and `to` (Y-m-d, at most one year). The default is the current month in Manila time.
+- **Services:** `AccomplishmentSummary` builds one person's or the office summary for a period: events served, event and routine duty hours, site and emergency reports, and office work (events set up, personnel assigned, memos posted, emergencies resolved, access requests reviewed). Counted hours never pass the planned shift. A routine session counts for at most 12 hours. `AccomplishmentReportDocx` fills `resources/templates/accomplishment-report.docx` to make the editable Word report. The Word report shows no hours.
 - **Events fired:** `LocationConsentWithdrawn`.
 - **Contracts offered:** `AuditLogger::log(string $action, Model|string $entity, ?int $entityId, array $meta = [])`, `ConsentChecker::has(User $user, ConsentPurpose $purpose)`, `ConsentRecorder` (records and withdraws consent).
 - **Jobs and commands:** `records:prune-audit-logs` (rows older than 3 years, 02:30). It is the only place audit rows are removed.
 - **Policies:** `AuditLogPolicy`.
-- **Frontend:** `features/records` with admin page Records (the audit log), mobile pages Consent and Privacy notice.
-- **Must not touch:** other modules' tables. Audit rows are insert only. There is no update or delete endpoint.
+- **Frontend:** `features/records` with admin pages Records (the audit log), Accomplishments (office list and an admin's own report) and Person accomplishments, mobile pages My accomplishments, Consent and Privacy notice.
+- **Must not touch:** other modules' tables. The accomplishment summary only reads them (assignments, duty sessions, site and emergency reports, events, memos, access requests) and never writes. Audit rows are insert only. There is no update or delete endpoint.
 
 ## Build order and parallel work
 

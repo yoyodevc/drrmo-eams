@@ -164,8 +164,11 @@ JOIN (
 | DutyTypeSeeder | Emergency responder, Auxiliary to campus security, CCTV monitoring and surveillance, Enforcement of campus policies, Crowd control, Office work, Fire suppression | yes |
 | CampusLocationSeeder | ZPPSU main campus center (6.91212, 122.05909) plus placeholder rows for the gym, main gate, field and admin building. Coordinates to be confirmed on the map by DRRMO. | yes |
 | OrgUnitSeeder | Starting teams (ERT, Security team, Fire suppression, Crowd control, First aid and medical, CCTV monitoring) and placeholder departments. Only adds what is missing. Replace the department list with the real one after review. | after review |
+| AccomplishmentDemoSeeder | One month (November 2026) of made-up duty history for the demo people: events titled "[DEMO NOV] ...", assignments with duty times, routine duty sessions and site reports. Run it by hand with `php artisan db:seed --class=AccomplishmentDemoSeeder`. Running it twice adds nothing. It refuses to run in production. | no, local only |
 | DemoSeeder | Four fake people (admin, marshal, volunteer, coordinator, `@example.test` emails, password `password`) plus OrgUnitSeeder. It refuses to run in production. | local and staging only |
 
 There is no seeder for the first production admin yet. `.env.example` has `SEED_ADMIN_EMAIL` and DEPLOYMENT.md mentions a `ProductionSeeder`, but neither exists in the code. This belongs to story S6.5 (production deployment).
 
 No real personal data goes into seeders, fixtures or tests.
+
+The accomplishment summary and Word report (Records) add no tables. They read assignments, event_duty_requirements, duty_sessions, site_reports, emergency_reports, events, memos and users (access requests reviewed) each time, and write only audit rows. The `accomplishments.view_all` permission is a new row from PermissionSeeder.

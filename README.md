@@ -4,7 +4,7 @@ Personnel Event Assignment and Monitoring System for the ZPPSU Disaster Risk Red
 
 The DRRMO plans events, assigns Marshals and Volunteers, emails them, collects 2-hourly site reports, and sees approximate positions of on-duty people on a campus map. Built with Laravel 13, React 19, MySQL 8.
 
-> Status: M0 to M7 are built. 49 of the 53 stories in [docs/BACKLOG.md](docs/BACKLOG.md) are done. That covers people and access control, events and assignments, emails and reminders, start and end duty, the live map, site reports, emergency reports, memos, messages, the audit log, data export and pruning, the PWA install, and push and sound alerts. Still open: the phone check for push alerts (S7.6), production deployment (S6.5) and the field test (S6.6). The story table in the backlog is kept up to date. Start with [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md).
+> Status: M0 to M7 are built, plus routine duty tracking and the accomplishment report (a summary on screen, a one-page PDF and an editable Word report, for each person and for the office). 49 of the 53 stories in [docs/BACKLOG.md](docs/BACKLOG.md) are done. That covers people and access control, events and assignments, emails and reminders, start and end duty, the live map, site reports, emergency reports, memos, messages, the audit log, data export and pruning, the PWA install, and push and sound alerts. Still open: the phone check for push alerts (S7.6), production deployment (S6.5) and the field test (S6.6). The story table in the backlog is kept up to date. Start with [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md).
 
 ## Documents
 
@@ -12,7 +12,7 @@ The DRRMO plans events, assigns Marshals and Volunteers, emails them, collects 2
 |---|---|
 | [PROJECT_PLAN.md](docs/PROJECT_PLAN.md) | Goals, scope, assumptions, risks, roadmap |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Diagrams, auth, jobs, GPS and report flows, map licence |
-| [USER_FLOWS.md](docs/USER_FLOWS.md) | The ten day-in-the-life flows |
+| [USER_FLOWS.md](docs/USER_FLOWS.md) | The day-in-the-life flows, from planning an event to the monthly accomplishment report |
 | [SCREENS.md](docs/SCREENS.md) | Every screen, desktop and mobile |
 | [MODULES.md](docs/MODULES.md) | Module boundaries, endpoints, ownership |
 | [DATABASE.md](docs/DATABASE.md) | The 28 tables and their ERD, migrations, indexes, seeders |
@@ -100,6 +100,7 @@ php artisan key:generate
 php artisan jwt:secret
 php artisan migrate --seed
 php artisan db:seed --class=DemoSeeder
+php artisan db:seed --class=AccomplishmentDemoSeeder   # optional: a month of duty history for the accomplishment screens
 ```
 
 XAMPP puts its old PHP on the system PATH. Check with `php -v`. If it shows 8.2, put Herd's folder (`C:\Users\<you>\.config\herd\bin`) first on the PATH, or only for VS Code with `terminal.integrated.env.windows` in `.vscode/settings.json`.

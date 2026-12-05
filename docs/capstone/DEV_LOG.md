@@ -580,3 +580,15 @@ One entry per merged story. Format in ../DOCUMENTATION_GUIDE.md section 4.
 - Evidence: resources/js/shared/ui/motion.test.tsx (reduced motion shows the number at once, only ids a refresh adds are marked). CI passed on PR #123
 - Screenshots: to add (dashboard mid entrance, a new row glowing)
 - Paper: Chapter 4 (admin screens)
+
+## 2026-12-05 · Accomplishment report (records, access)
+
+- What was built: My accomplishments on the Me tab. A person picks a period (this month, last month or a custom range up to one year) and sees events served, event and routine duty hours, reports sent and a dated list of what they did
+- What was built: a one-page Summary to print or save as PDF, with a copy button, and an editable Word report filled from a .docx template. The Word report has the DRRMO logo, natural sentences such as "Assigned to Crowd control duty at ...", the account holder as the file author, and no hours (the owner asked for this)
+- What was built: an admin Accomplishments page with office totals, a people table, a CSV export and a page for each person. An admin's own Word report lists office work done in the system: events set up, personnel assigned, memos posted, emergencies resolved and access requests reviewed
+- Rules: counted hours never pass the planned shift, so a duty someone forgot to end cannot count for days. A routine session counts for at most 12 hours. Cancelled and no show rows never count
+- Access and privacy: new permission `accomplishments.view_all` (admin, grantable). A person only reads their own. Admin reads and exports of someone else are audited (`accomplishments.viewed`, `accomplishments.exported`). No new tables
+- Demo data: `AccomplishmentDemoSeeder` adds a month of made-up November 2026 history
+- Evidence: tests/Feature/Records/AccomplishmentsTest.php (own summary, forbidden cases for other people and the office, audit rows, bad periods, hour caps, office work, Word download)
+- Screenshots: to add (My accomplishments, the one-page summary, the Word report open in Word, admin Accomplishments)
+- Paper: Chapter 3 (data flow, privacy), Chapter 4 (records screens)
