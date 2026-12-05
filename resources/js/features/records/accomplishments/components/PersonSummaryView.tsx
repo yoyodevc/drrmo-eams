@@ -43,6 +43,12 @@ export const DownloadIcon = () => (
     </Icon>
 );
 
+export const CheckIcon = () => (
+    <Icon>
+        <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </Icon>
+);
+
 export const PrintIcon = () => (
     <Icon>
         <path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2" />
@@ -331,32 +337,47 @@ function Documents({
                         Totals for the period on one page. Print it, save it as a PDF, or copy the
                         text into another document.
                     </DocHead>
-                    <div className="mt-4 rounded-control bg-stone-50 p-3.5 text-sm leading-relaxed text-stone-800 ring-1 ring-stone-200">
-                        <p className="font-bold">Accomplishment summary</p>
-                        <p>{who}</p>
-                        <p className="text-stone-500">{rangeLabel(data.period, true)}</p>
-                        <ul className="mt-2 space-y-1.5">
-                            {summaryLines(data).map((line) => (
-                                <li key={line} className="relative pl-4 text-pretty">
-                                    <span
-                                        className="absolute top-[0.6em] left-0.5 size-[5px] rounded-full bg-maroon-700"
-                                        aria-hidden="true"
-                                    />
-                                    {line}
-                                </li>
-                            ))}
-                        </ul>
+                    {/* The text preview carries its own Copy button, so the copy sits with the words it copies. */}
+                    <div className="mt-4 overflow-hidden rounded-control bg-stone-50 ring-1 ring-stone-200">
+                        <div className="flex items-center justify-between gap-2 border-b border-stone-200 py-1 pr-1 pl-3.5">
+                            <span className="text-xs font-semibold text-stone-500">
+                                Text preview
+                            </span>
+                            <button
+                                type="button"
+                                onClick={() => void copyText()}
+                                className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-3 text-sm font-semibold whitespace-nowrap text-maroon-700 transition-colors hover:bg-maroon-50 active:bg-maroon-100"
+                            >
+                                {copy === 'copied' ? <CheckIcon /> : <CopyIcon />}
+                                {copy === 'copied' ? 'Copied' : 'Copy text'}
+                            </button>
+                        </div>
+                        <div className="p-3.5 text-sm leading-relaxed text-stone-800">
+                            <p className="font-bold">Accomplishment summary</p>
+                            <p>{who}</p>
+                            <p className="text-stone-500">{rangeLabel(data.period, true)}</p>
+                            <ul className="mt-2 space-y-1.5">
+                                {summaryLines(data).map((line) => (
+                                    <li key={line} className="relative pl-4 text-pretty">
+                                        <span
+                                            className="absolute top-[0.6em] left-0.5 size-[5px] rounded-full bg-maroon-700"
+                                            aria-hidden="true"
+                                        />
+                                        {line}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
                     </div>
-                    <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-                        <Button variant="secondary" block onClick={onPrint}>
-                            <PrintIcon />
-                            Print or save PDF
-                        </Button>
-                        <Button variant="secondary" block onClick={() => void copyText()}>
-                            <CopyIcon />
-                            {copy === 'copied' ? 'Copied' : 'Copy text'}
-                        </Button>
-                    </div>
+                    <Button
+                        variant="secondary"
+                        block
+                        className="mt-3 whitespace-nowrap"
+                        onClick={onPrint}
+                    >
+                        <PrintIcon />
+                        Print or save as PDF
+                    </Button>
                     <p role="status" className="mt-2 text-sm text-stone-600 empty:hidden">
                         {copy === 'copied' && 'Copied. Paste it where you need it.'}
                         {copy === 'failed' &&
