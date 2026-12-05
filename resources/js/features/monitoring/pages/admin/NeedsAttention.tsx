@@ -219,7 +219,7 @@ function Health({ ev, index }: { ev: EventCounts; index: number }) {
             <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-stone-100">
                 <div
                     className="grow-x flex h-full gap-0.5"
-                    style={{ animationDelay: `${250 + Math.min(index, 14) * 140}ms` }}
+                    style={{ animationDelay: `${200 + Math.min(index, 14) * 70}ms` }}
                 >
                     {due > 0 &&
                         parts.map(
