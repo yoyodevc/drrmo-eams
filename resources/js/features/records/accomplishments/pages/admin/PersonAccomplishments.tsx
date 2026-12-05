@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router';
 import { ApiError } from '@/shared/api/client';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
-import { getPersonAccomplishments } from '../../api';
+import { downloadWordReport, getPersonAccomplishments } from '../../api';
 import { PeriodPicker, RangeLine } from '../../components/PeriodPicker';
 import { PersonSummaryView, Skeleton } from '../../components/PersonSummaryView';
 import { usePeriod } from '../../usePeriod';
@@ -72,6 +72,7 @@ export function PersonAccomplishments() {
                     <PersonSummaryView
                         data={query.data}
                         onReset={() => choose('month')}
+                        onWord={() => downloadWordReport(personId, range)}
                         note="Hours come from the times this person started and ended duty. Viewing this summary is recorded in the audit log."
                     />
                 </div>

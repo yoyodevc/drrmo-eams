@@ -37,6 +37,12 @@ export const CopyIcon = () => (
     </Icon>
 );
 
+export const WordIcon = () => (
+    <Icon>
+        <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14" />
+    </Icon>
+);
+
 export const PrintIcon = () => (
     <Icon>
         <path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2" />
@@ -156,13 +162,27 @@ function Figures({ data }: { data: PersonSummary }) {
 function PasteCard({
     data,
     onPrint,
+    onWord,
     sticky,
 }: {
     data: PersonSummary;
     onPrint: () => void;
+    onWord?: () => Promise<void>;
     sticky?: boolean;
 }) {
     const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
+    const [word, setWord] = useState<'idle' | 'busy' | 'failed'>('idle');
+
+    async function downloadWord() {
+        if (!onWord) return;
+        setWord('busy');
+        try {
+            await onWord();
+            setWord('idle');
+        } catch {
+            setWord('failed');
+        }
+    }
     const { person } = data;
     const who = [person.name, person.role_name, person.team_name].filter(Boolean).join(', ');
 
@@ -203,6 +223,17 @@ function PasteCard({
                         <CopyIcon />
                         {state === 'copied' ? 'Copied' : 'Copy text'}
                     </Button>
+                    {onWord && (
+                        <Button
+                            variant="secondary"
+                            block
+                            loading={word === 'busy'}
+                            onClick={() => void downloadWord()}
+                        >
+                            <WordIcon />
+                            Download Word report
+                        </Button>
+                    )}
                     <Button variant="secondary" block onClick={onPrint}>
                         <PrintIcon />
                         Print or save as PDF
@@ -212,6 +243,7 @@ function PasteCard({
                     {state === 'copied' && 'Copied. Paste it into your report.'}
                     {state === 'failed' &&
                         'Could not copy. Select the text above and copy it yourself.'}
+                    {word === 'failed' && 'Could not download the Word report. Try again.'}
                 </p>
             </div>
         </section>
@@ -351,10 +383,12 @@ function Routine({ data }: { data: PersonSummary }) {
 export function PersonSummaryView({
     data,
     onReset,
+    onWord,
     note,
 }: {
     data: PersonSummary;
     onReset?: () => void;
+    onWord?: () => Promise<void>;
     note?: string;
 }) {
     function print() {
@@ -369,13 +403,13 @@ export function PersonSummaryView({
                 <div className="space-y-7">
                     <Figures data={data} />
                     <div className="space-y-7 lg:hidden">
-                        <PasteCard data={data} onPrint={print} />
+                        <PasteCard data={data} onPrint={print} onWord={onWord} />
                     </div>
                     <Events data={data} />
                     <Routine data={data} />
                 </div>
                 <div className="hidden lg:block">
-                    <PasteCard data={data} onPrint={print} sticky />
+                    <PasteCard data={data} onPrint={print} onWord={onWord} sticky />
                 </div>
             </div>
             <p className="mt-6 text-[0.8125rem] text-pretty text-stone-500">

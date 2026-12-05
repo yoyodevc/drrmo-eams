@@ -96,6 +96,32 @@ export async function getOfficeAccomplishments(range: Range): Promise<OfficeSumm
     return (await api<{ data: OfficeSummary }>(`/api/accomplishments/office${query(range)}`)).data;
 }
 
+// Saves the editable Word accomplishment report. Pass null for your own, or a person's id (admin).
+export async function downloadWordReport(personId: string | null, range: Range): Promise<void> {
+    const path =
+        personId === null
+            ? '/api/accomplishments/me/report.docx'
+            : `/api/accomplishments/people/${encodeURIComponent(personId)}/report.docx`;
+    const response = await fetch(`${path}${query(range)}`, {
+        credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    });
+    if (!response.ok) throw new ApiError(response.status, null);
+    const named = /filename="?([^";]+)"?/.exec(response.headers.get('content-disposition') ?? '');
+    saveBlob(await response.blob(), named?.[1] ?? `accomplishment-report-${range.from}.docx`);
+}
+
+function saveBlob(blob: Blob, filename: string): void {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+}
+
 // Saves the people table as a CSV file. Needs the data export permission as well.
 export async function downloadOfficeCsv(range: Range): Promise<void> {
     const response = await fetch(`/api/accomplishments/office.csv${query(range)}`, {
@@ -103,12 +129,5 @@ export async function downloadOfficeCsv(range: Range): Promise<void> {
         headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'text/csv' },
     });
     if (!response.ok) throw new ApiError(response.status, null);
-    const url = URL.createObjectURL(await response.blob());
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `accomplishments-${range.from}-to-${range.to}.csv`;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
+    saveBlob(await response.blob(), `accomplishments-${range.from}-to-${range.to}.csv`);
 }

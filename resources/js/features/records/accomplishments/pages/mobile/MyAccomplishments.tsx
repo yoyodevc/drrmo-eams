@@ -4,7 +4,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { BackLink } from '@/shared/ui/BackLink';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
-import { getMyAccomplishments } from '../../api';
+import { downloadWordReport, getMyAccomplishments } from '../../api';
 import { PeriodPicker, RangeLine } from '../../components/PeriodPicker';
 import { PersonSummaryView, Skeleton } from '../../components/PersonSummaryView';
 import { usePeriod } from '../../usePeriod';
@@ -45,7 +45,11 @@ export function MyAccomplishments() {
                     </div>
                 ) : query.data ? (
                     <div className={query.isPlaceholderData ? 'opacity-60 transition-opacity' : ''}>
-                        <PersonSummaryView data={query.data} onReset={() => choose('month')} />
+                        <PersonSummaryView
+                            data={query.data}
+                            onReset={() => choose('month')}
+                            onWord={() => downloadWordReport(null, range)}
+                        />
                     </div>
                 ) : (
                     <Skeleton />
