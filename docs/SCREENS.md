@@ -59,7 +59,7 @@ One tap starts one sign out. The label changes to "Signing out..." and the butto
 
 | Screen | Role | Desktop layout | Phone fallback |
 |---|---|---|---|
-| A-Dashboard | Admin | Three cards across the top: Today's events, Unacknowledged assignments, Overdue reports. Below: table of today's shifts with live status. | Cards stacked, read only |
+| A-Dashboard | Admin | Three cards across the top: Today's events, Unacknowledged assignments, Overdue reports. Below: table of today's shifts with live status. Blocks, numbers and charts animate in once (DESIGN_SYSTEM.md section 9). | Cards stacked, read only |
 | A-Access requests | Admin | Table of volunteer sign up requests with name, email, requested time and status. Filter buttons: Waiting for review (default), Email not confirmed, Rejected, Approved, All. Approve button per waiting row. Reject opens a dialog that needs a reason. | Table scrolls sideways |
 | A-People list | Admin | Table with filters (role, team, status, department), search, bulk actions (activate, deactivate, export). Import CSV button. | Card list, search only |
 | A-Person profile | Admin | Left: details and edit form. Right: tabs for assignments, status history, emergency contacts, grants. Volunteer switch with reason dialog. | Details only |
