@@ -46,6 +46,7 @@ class AccomplishmentReportDocx
         return $bytes;
     }
 
+    /** @param array<string, mixed> $summary */
     public function filename(array $summary): string
     {
         $name = trim((string) preg_replace('/[^A-Za-z0-9]+/', '-', (string) $summary['person']['name']), '-');

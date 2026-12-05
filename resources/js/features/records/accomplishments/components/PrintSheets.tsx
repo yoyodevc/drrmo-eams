@@ -137,9 +137,7 @@ export function PersonPrintSheet({ data }: { data: PersonSummary }) {
                 </div>
                 <div className="border-t border-black pt-1.5 text-center text-xs">
                     MICHAEL M. CABILES, Ed. D.
-                    <span className="block text-[11px] text-stone-600">
-                        Director, DRRMO-ZPPSU
-                    </span>
+                    <span className="block text-[11px] text-stone-600">Director, DRRMO-ZPPSU</span>
                 </div>
             </div>
         </Sheet>

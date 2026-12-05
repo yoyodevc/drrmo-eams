@@ -15,6 +15,7 @@ use App\Modules\Monitoring\Models\EmergencyReport;
 use App\Modules\Monitoring\Models\SiteReport;
 use App\Modules\Personnel\Models\User;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
 /**
@@ -49,7 +50,7 @@ class AccomplishmentSummary
             'id' => $a->event->public_code,
             'title' => $a->event->title,
             'event_type' => $a->event->typeLabel(),
-            'duty_type' => $a->dutyType?->name,
+            'duty_type' => $a->dutyType->name,
             'location' => $a->event->location?->name,
             'date' => $a->event->starts_at->setTimezone(self::TIMEZONE)->toDateString(),
             'starts_at' => $a->event->starts_at->toIso8601String(),
@@ -58,7 +59,7 @@ class AccomplishmentSummary
             'acknowledged' => $a->acknowledged_at !== null,
         ])->sortBy('starts_at')->values()->all();
 
-        $byDuty = $data['assignments']->groupBy(fn (Assignment $a) => $a->dutyType?->name ?? 'Other')
+        $byDuty = $data['assignments']->groupBy(fn (Assignment $a) => $a->dutyType->name ?? 'Other')
             ->map(fn (Collection $rows, string $name) => [
                 'name' => $name,
                 'events' => $rows->pluck('event_id')->unique()->count(),
@@ -135,7 +136,7 @@ class AccomplishmentSummary
             ]);
         }
 
-        $weekOf = fn (CarbonImmutable $t) => $t->setTimezone(self::TIMEZONE)->startOfWeek()->toDateString();
+        $weekOf = fn (CarbonInterface $t) => $t->setTimezone(self::TIMEZONE)->startOfWeek()->toDateString();
         $weeks = [];
         foreach ($assignments as $a) {
             $w = $weekOf($a->duty_started_at ?? $a->event->starts_at);
@@ -166,7 +167,7 @@ class AccomplishmentSummary
                 'event_hours' => $this->round($w['event_hours'] ?? 0),
                 'routine_hours' => $this->round($w['routine_hours'] ?? 0),
             ])->values()->all(),
-            'by_duty_type' => $assignments->groupBy(fn (Assignment $a) => $a->dutyType?->name ?? 'Other')
+            'by_duty_type' => $assignments->groupBy(fn (Assignment $a) => $a->dutyType->name ?? 'Other')
                 ->map(fn (Collection $rows, string $name) => [
                     'name' => $name,
                     'people' => $rows->pluck('user_id')->unique()->count(),
@@ -218,8 +219,10 @@ class AccomplishmentSummary
         if ($a->duty_started_at !== null && $a->duty_ended_at !== null) {
             return max(0, $a->duty_started_at->diffInMinutes($a->duty_ended_at, true)) / 60;
         }
-        $from = $a->requirement?->shift_starts_at ?? $a->event->starts_at;
-        $to = $a->requirement?->shift_ends_at ?? $a->event->ends_at;
+        // requirement_id is nullable for assignments made before shifts existed.
+        $req = $a->requirement_id !== null ? $a->requirement : null;
+        $from = $req !== null ? $req->shift_starts_at : $a->event->starts_at;
+        $to = $req !== null ? $req->shift_ends_at : $a->event->ends_at;
 
         return max(0, $from->diffInMinutes($to, true)) / 60;
     }

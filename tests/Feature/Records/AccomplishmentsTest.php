@@ -100,6 +100,7 @@ it('downloads an editable Word report with Monday to Saturday weeks and the Dire
     expect($xml)->toContain('November 9-14, 2026')->toContain('November 30, 2026')->toContain('Director, DRRMO-ZPPSU')
         ->toContain('ATTACHMENTS')->not->toContain('{{BODY}}');
     expect($zip->getFromName('word/header1.xml'))->toContain('PERSONNEL ACCOMPLISHMENT REPORT');
+    $zip->close();
     unlink($file);
 
     $other = User::factory()->role(RoleCode::Volunteer)->create();
