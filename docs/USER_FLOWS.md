@@ -55,6 +55,31 @@ These are the "day in the life" flows. Each one lists the device, the steps, the
 
 ---
 
+## Flow 2b. Routine duty (Marshal, mobile)
+
+**Steps**
+1. On a day without an event, the marshal opens My duties and sees the Daily duty card at the top.
+2. They pick their post (optional) and tap Start duty. First time only: the location consent screen.
+3. The card turns ember and shows "On routine duty since 7:02 AM at Main gate". Pings go out every 30 seconds while the page is open, as in Flow 3.
+4. They can send an emergency from the card. It shows as "Routine duty" in the reviewer's inbox.
+5. They tap End duty and confirm. Sharing stops.
+
+**Screens:** M-My assignments (Daily duty card), M-Location consent. Admin: A-Live map (sky blue Routine pin, Routine duty filter, End routine duty).
+
+**API:** `GET /api/me/duty-session`, `POST /api/me/duty-session/start`, `POST /api/me/duty-sessions/{id}/pings`, `POST /api/me/duty-sessions/{id}/emergencies`, `POST /api/me/duty-session/end`.
+
+**Permission:** `duty.routine` (Marshal by default) and `location.send_own`, active status, location consent.
+
+**Written:** DUTY_SESSION, LOCATION_PING, EMERGENCY_REPORT, AUDIT_LOG (`duty_session.started`, `duty_session.ended`).
+
+**What can go wrong**
+- Already on event duty: Start duty is refused with "You are already on duty for Foundation Day. End it first."
+- Starts an event shift while on routine duty: routine duty ends by itself (source `switched`). The event Start duty button warns first.
+- Forgets to end it: it ends by itself after 12 hours (source `system`), or an admin ends it from the map (source `admin`).
+- Withdraws location consent: routine duty ends at once (source `withdrawn`).
+
+---
+
 ## Flow 3. Start of shift (Marshal, mobile)
 
 **Steps**

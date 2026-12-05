@@ -89,6 +89,25 @@ export const pinColors: Record<MapState, string> = {
     none: '#78716c',
 };
 
+// Routine duty, live: sky-600, so it reads apart from event duty (ember) for every kind of color
+// vision. Stale stays grey for both kinds, because "no ping 5+ min" matters more than the kind.
+export const ROUTINE_LIVE = '#0284c7';
+
+export function pinColor(person: Pick<MapPerson, 'kind' | 'state'>): string {
+    return person.kind === 'routine' && person.state === 'live'
+        ? ROUTINE_LIVE
+        : pinColors[person.state];
+}
+
+// The second line under a name: the event, or "Routine duty" with the post.
+export function dutyLabel(
+    person: Pick<MapPerson, 'kind' | 'event_title' | 'event_id' | 'post'>,
+): string {
+    if (person.kind === 'routine')
+        return person.post ? `Routine duty, ${person.post}` : 'Routine duty';
+    return person.event_title ?? `Event ${person.event_id ?? ''}`.trim();
+}
+
 // "just now", "3 min ago", "2 h ago". Used for the last seen time next to a person.
 export function lastSeen(capturedAt: string, now: number): string {
     const seconds = Math.max(0, Math.round((now - new Date(capturedAt).getTime()) / 1000));
@@ -112,17 +131,20 @@ export function splitPeople(people: MapPerson[]) {
 // only `location.view` does not need the events permission.
 export function eventOptions(people: MapPerson[]): { id: string; title: string }[] {
     const seen = new Map<string, string>();
-    for (const p of people) seen.set(p.event_id, p.event_title ?? `Event ${p.event_id}`);
+    for (const p of people) {
+        if (p.kind === 'event' && p.event_id)
+            seen.set(p.event_id, p.event_title ?? `Event ${p.event_id}`);
+    }
     return [...seen]
         .map(([id, title]) => ({ id, title }))
         .sort((a, b) => a.title.localeCompare(b.title));
 }
 
-// Case insensitive match on the person's name or event, for the "Find a person" field.
+// Case insensitive match on the person's name, event or post, for the "Find a person" field.
 export function matchesSearch(person: MapPerson, query: string): boolean {
     const q = query.trim().toLowerCase();
     if (q === '') return true;
-    return `${person.name} ${person.event_title ?? ''}`.toLowerCase().includes(q);
+    return `${person.name} ${dutyLabel(person)}`.toLowerCase().includes(q);
 }
 
 // True when the point falls inside either campus ring. Ray casting, good enough at campus scale.

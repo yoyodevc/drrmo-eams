@@ -12,13 +12,16 @@ use App\Modules\Monitoring\Console\MarkOverdueReports;
 use App\Modules\Monitoring\Console\PrunePhotos;
 use App\Modules\Monitoring\Console\PurgePings;
 use App\Modules\Monitoring\Console\RemindEmergencies;
+use App\Modules\Monitoring\Listeners\EndRoutineDutyOnWithdrawal;
 use App\Modules\Monitoring\Models\EmergencyReport;
 use App\Modules\Monitoring\Models\SiteReport;
 use App\Modules\Monitoring\Policies\EmergencyReportPolicy;
 use App\Modules\Monitoring\Policies\SiteReportPolicy;
+use App\Modules\Records\Events\LocationConsentWithdrawn;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +33,7 @@ class MonitoringServiceProvider extends ServiceProvider
     {
         Gate::policy(SiteReport::class, SiteReportPolicy::class);
         Gate::policy(EmergencyReport::class, EmergencyReportPolicy::class);
+        Event::listen(LocationConsentWithdrawn::class, EndRoutineDutyOnWithdrawal::class);
         // Emergencies are rare. 10 a minute per person only stops a stuck retry loop.
         RateLimiter::for('emergency-submit', fn (Request $request) => Limit::perMinute(10)
             ->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));

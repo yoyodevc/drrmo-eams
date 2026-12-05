@@ -17,8 +17,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * An emergency sent by a person on duty. Flow: sent, acknowledged, resolved. A sent report nobody
- * acknowledged in time gets `escalated_at` and shows as "escalated".
+ * acknowledged in time gets `escalated_at` and shows as "escalated". It comes from an event duty
+ * (assignment and event set) or from a routine duty (duty_session_id set), never both.
  *
+ * @property int|null $assignment_id
+ * @property int|null $event_id
+ * @property int|null $duty_session_id
  * @property EmergencyType $type
  * @property EmergencyStatus $status
  * @property float|null $latitude
@@ -35,7 +39,7 @@ class EmergencyReport extends Model
     use HasPublicCode;
 
     protected $fillable = [
-        'assignment_id', 'event_id', 'user_id', 'client_id', 'type', 'note', 'photo_path', 'photo_name',
+        'assignment_id', 'event_id', 'duty_session_id', 'user_id', 'client_id', 'type', 'note', 'photo_path', 'photo_name',
         'latitude', 'longitude', 'accuracy_m', 'location_captured_at', 'status', 'escalated_at', 'reminded_at',
         'acknowledged_by', 'acknowledged_at', 'resolved_by', 'resolved_at', 'resolution_note',
     ];
@@ -61,6 +65,17 @@ class EmergencyReport extends Model
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class);
+    }
+
+    /** @return BelongsTo<DutySession, $this> */
+    public function dutySession(): BelongsTo
+    {
+        return $this->belongsTo(DutySession::class);
+    }
+
+    public function isRoutine(): bool
+    {
+        return $this->duty_session_id !== null;
     }
 
     /** @return BelongsTo<User, $this> */

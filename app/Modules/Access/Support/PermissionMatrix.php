@@ -21,6 +21,9 @@ final class PermissionMatrix
     /** Held by Marshal and Volunteer only, because event requirements staff by those two roles. */
     public const LOCK_FIELD = 'field';
 
+    /** Marshal and Volunteer may hold it, as an admin chooses. No other role, because only they go on duty. */
+    public const LOCK_FIELD_CHOICE = 'field_choice';
+
     /** Every role holds it. Nobody can use the app without it. */
     public const LOCK_EVERYONE = 'everyone';
 
@@ -65,6 +68,7 @@ final class PermissionMatrix
             'events.view_department' => ['label' => 'Department event notices', 'description' => 'See event notices for own department or campus wide', 'group' => 'events', 'admin' => false, 'grantable' => false, 'lock' => null, 'roles' => [Role::Admin, Role::Coordinator]],
             'assignments.own' => ['label' => 'Do own duty', 'description' => 'See and acknowledge own assignments, start and end own duty', 'group' => 'self', 'admin' => false, 'grantable' => false, 'lock' => self::LOCK_FIELD, 'roles' => $field],
             'location.send_own' => ['label' => 'Share location on duty', 'description' => 'Send own pings while on duty', 'group' => 'self', 'admin' => false, 'grantable' => false, 'lock' => self::LOCK_FIELD, 'roles' => $field],
+            'duty.routine' => ['label' => 'Start routine duty', 'description' => 'Start and end own routine duty (no event), sharing location while on it', 'group' => 'self', 'admin' => false, 'grantable' => false, 'lock' => self::LOCK_FIELD_CHOICE, 'roles' => [Role::Marshal]],
             'location.view' => ['label' => 'View the live map', 'description' => 'See the map and ping trails', 'group' => 'monitoring', 'admin' => true, 'grantable' => true, 'lock' => self::LOCK_ADMIN, 'roles' => $admin],
             'reports.submit' => ['label' => 'Submit site reports', 'description' => 'Submit site reports for one event', 'group' => 'monitoring', 'admin' => true, 'grantable' => true, 'lock' => self::LOCK_ADMIN, 'roles' => $admin],
             'reports.view' => ['label' => 'Read site reports', 'description' => 'Read the site report feed', 'group' => 'monitoring', 'admin' => true, 'grantable' => true, 'lock' => null, 'roles' => $admin],
@@ -115,14 +119,15 @@ final class PermissionMatrix
         $lock = self::permissions()[$code]['lock'] ?? null;
 
         if ($roleCode === Role::Admin->value) {
-            // Admin never goes on duty, so the field lock keeps duty permissions off it.
-            return $lock !== self::LOCK_FIELD;
+            // Admin never goes on duty, so the field locks keep duty permissions off it.
+            return ! in_array($lock, [self::LOCK_FIELD, self::LOCK_FIELD_CHOICE], true);
         }
 
         return match ($lock) {
             self::LOCK_ADMIN => false,
             self::LOCK_EVERYONE => true,
             self::LOCK_FIELD => in_array($roleCode, [Role::Marshal->value, Role::Volunteer->value], true),
+            self::LOCK_FIELD_CHOICE => in_array($roleCode, [Role::Marshal->value, Role::Volunteer->value], true) ? null : false,
             default => null,
         };
     }

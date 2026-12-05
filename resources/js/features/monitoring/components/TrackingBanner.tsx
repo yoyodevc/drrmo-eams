@@ -1,9 +1,10 @@
 // Shows whether location sharing works while on duty (S4.2). Logic only, styling comes later.
 import { Alert } from '@/shared/ui/Alert';
+import type { TrackTarget } from '../api';
 import { useDutyTracker } from '../hooks/useDutyTracker';
 
-export function TrackingBanner({ assignmentId }: { assignmentId: string }) {
-    const { state, pending, wakeLock } = useDutyTracker(assignmentId, true);
+export function TrackingBanner({ target }: { target: TrackTarget }) {
+    const { state, pending, wakeLock } = useDutyTracker(target, true);
     const waiting =
         pending > 0 ? ` ${pending} point${pending === 1 ? '' : 's'} waiting to upload.` : '';
 

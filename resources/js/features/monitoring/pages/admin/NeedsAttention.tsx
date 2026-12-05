@@ -6,7 +6,7 @@ import { Link } from 'react-router';
 import { Avatar } from '@/features/personnel/components/ui';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
-import { acknowledgeEmergency, getAttention, type Attention } from '../../api';
+import { acknowledgeEmergency, emergencySource, getAttention, type Attention } from '../../api';
 import { StatusChip, TypeIcon, typeTone } from '../../components/emergencyUi';
 import {
     ago,
@@ -103,7 +103,7 @@ function EmergencyRow({ e, now }: { e: OpenEmergency; now: number }) {
                             )}
                         </div>
                         <p className="mt-0.5 text-sm text-stone-600">
-                            {e.reporter ?? 'Unknown'} · {e.event ?? 'Event'}
+                            {e.reporter ?? 'Unknown'} · {emergencySource(e)}
                         </p>
                         <p className="mt-0.5 text-sm text-stone-500 tabular-nums">
                             <span className={waiting ? 'font-semibold text-red-800' : ''}>

@@ -21,7 +21,7 @@ export function useEmergencyOutbox() {
             for (const item of readEmergencyQueue()) {
                 try {
                     await sendEmergency({
-                        assignmentId: item.assignment_id,
+                        target: { kind: item.kind ?? 'event', id: item.assignment_id },
                         clientId: item.client_id,
                         type: item.type,
                         note: item.note,

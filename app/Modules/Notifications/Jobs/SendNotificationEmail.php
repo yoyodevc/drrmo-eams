@@ -145,13 +145,15 @@ class SendNotificationEmail implements ShouldQueue
         $escalated = $n->type === NotificationType::EmergencyEscalated->value;
         $reminder = $n->type === NotificationType::EmergencyReminder->value;
         $who = $n->subject_user_id === null ? 'Someone on duty' : $n->subject->name;
-        $event = $n->assignment->event->title ?? 'an event';
+        // An emergency from routine duty has no assignment or event.
+        $routine = $n->assignment_id === null && $n->emergencyReport?->duty_session_id !== null;
+        $event = $routine ? 'routine duty' : ($n->assignment->event->title ?? 'an event');
 
         return EmailMessage::make(($escalated || $reminder ? 'Emergency not acknowledged: ' : 'Emergency: ').$event, $escalated || $reminder ? 'An emergency has not been acknowledged' : 'An emergency was reported')
             ->preheader($who.' sent an emergency at '.$event.'.')
             ->greeting($n->user->first_name ?? 'there')
             ->line($escalated || $reminder ? $who.' sent an emergency and nobody has acknowledged it yet. Please act now.' : $who.' sent an emergency from a duty. Please open it and acknowledge it.')
-            ->details(['Event' => $event, 'From' => $who])
+            ->details([$routine ? 'Duty' : 'Event' => $routine ? 'Routine duty' : $event, 'From' => $who])
             ->button('Open the emergency', url('/'));
     }
 

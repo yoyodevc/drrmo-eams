@@ -15,7 +15,7 @@ The DRRMO plans events, assigns Marshals and Volunteers, emails them, collects 2
 | [USER_FLOWS.md](docs/USER_FLOWS.md) | The ten day-in-the-life flows |
 | [SCREENS.md](docs/SCREENS.md) | Every screen, desktop and mobile |
 | [MODULES.md](docs/MODULES.md) | Module boundaries, endpoints, ownership |
-| [DATABASE.md](docs/DATABASE.md) | The 27 tables and their ERD, migrations, indexes, seeders |
+| [DATABASE.md](docs/DATABASE.md) | The 28 tables and their ERD, migrations, indexes, seeders |
 | [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | Colors, type, components and layouts. Read before any UI work |
 | [SECURITY_AND_PRIVACY.md](docs/SECURITY_AND_PRIVACY.md) | Permission matrix, Data Privacy Act checklist |
 | [BACKLOG.md](docs/BACKLOG.md) | Epics and stories by milestone |

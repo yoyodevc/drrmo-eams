@@ -10,6 +10,7 @@ import { listMyAssignments } from '@/features/events/api';
 import { getAttention, listReportSlots } from '../../api';
 import { EmergencySender, MyEmergencyList } from '../../components/EmergencySender';
 import { ago, ChevronIcon, ClockIcon, InboxIcon, useNow } from '../../components/reportsUi';
+import { useMyDutySession } from '../../hooks/useMyDutySession';
 import { useOpenEmergencies } from '../../hooks/useOpenEmergencies';
 import { ME_LIVE } from '@/shared/api/live';
 
@@ -28,6 +29,8 @@ function EmergencySection() {
         ...ME_LIVE,
     });
     const onDuty = (duties.data ?? []).filter((d) => d.status === 'on_duty');
+    const routine = useMyDutySession();
+    const session = routine.data?.session ?? null;
 
     return (
         <section aria-labelledby="emergency-heading">
@@ -36,7 +39,7 @@ function EmergencySection() {
             </h2>
             {duties.isPending ? (
                 <Skeleton />
-            ) : onDuty.length === 0 ? (
+            ) : onDuty.length === 0 && !session ? (
                 <div className={`${card} flex items-start gap-3 p-4`}>
                     <ClockIcon className="mt-0.5 size-5 shrink-0 text-stone-400" />
                     <div className="min-w-0">
@@ -53,24 +56,55 @@ function EmergencySection() {
                     </div>
                 </div>
             ) : (
-                onDuty.map((duty) => (
-                    <div key={duty.id} className={`${card} p-4`}>
-                        <p className="flex items-center gap-2 text-sm text-stone-600">
-                            <span aria-hidden="true" className="size-2 rounded-full bg-ember-600" />
-                            <span className="min-w-0 truncate">
-                                On duty
-                                {duty.duty_started_at
-                                    ? ` since ${clock.format(new Date(duty.duty_started_at))}`
-                                    : ''}
-                            </span>
-                        </p>
-                        <p className="mt-1 font-semibold text-stone-900">{duty.event.title}</p>
-                        <p className="mt-0.5 text-sm text-pretty text-stone-600">
-                            An emergency alerts the DRRMO and the reviewers at once.
-                        </p>
-                        <EmergencySender assignmentId={duty.id} showList={false} />
-                    </div>
-                ))
+                <>
+                    {session && (
+                        <div className={`${card} p-4`}>
+                            <p className="flex items-center gap-2 text-sm text-stone-600">
+                                <span
+                                    aria-hidden="true"
+                                    className="size-2 rounded-full bg-ember-600"
+                                />
+                                <span className="min-w-0 truncate">
+                                    On duty since {clock.format(new Date(session.started_at))}
+                                </span>
+                            </p>
+                            <p className="mt-1 font-semibold text-stone-900">
+                                Routine duty{session.post ? `, ${session.post.name}` : ''}
+                            </p>
+                            <p className="mt-0.5 text-sm text-pretty text-stone-600">
+                                An emergency alerts the DRRMO and the reviewers at once.
+                            </p>
+                            <EmergencySender
+                                target={{ kind: 'routine', id: session.id }}
+                                showList={false}
+                            />
+                        </div>
+                    )}
+                    {onDuty.map((duty) => (
+                        <div key={duty.id} className={`${card} p-4`}>
+                            <p className="flex items-center gap-2 text-sm text-stone-600">
+                                <span
+                                    aria-hidden="true"
+                                    className="size-2 rounded-full bg-ember-600"
+                                />
+                                <span className="min-w-0 truncate">
+                                    On duty
+                                    {duty.duty_started_at
+                                        ? ` since ${clock.format(new Date(duty.duty_started_at))}`
+                                        : ''}
+                                </span>
+                            </p>
+                            <p className="mt-1 font-semibold text-stone-900">{duty.event.title}</p>
+                            <p className="mt-0.5 text-sm text-pretty text-stone-600">
+                                An emergency alerts the DRRMO and the reviewers at once.
+                            </p>
+                            <EmergencySender
+                                target={{ kind: 'event', id: duty.id }}
+                                showList={false}
+                            />
+                        </div>
+                    ))}
+                </>
             )}
             <MyEmergencyList />
         </section>

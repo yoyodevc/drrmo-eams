@@ -7,6 +7,8 @@ namespace App\Modules\Monitoring\Http\Controllers;
 use App\Modules\Events\Contracts\AssignmentLookup;
 use App\Modules\Events\Enums\AssignmentStatus;
 use App\Modules\Events\Models\Assignment;
+use App\Modules\Monitoring\Enums\DutySessionEndSource;
+use App\Modules\Monitoring\Services\RoutineDuty;
 use App\Modules\Personnel\Enums\AvailabilityStatus;
 use App\Modules\Personnel\Models\User;
 use App\Modules\Records\Contracts\ConsentChecker;
@@ -17,7 +19,8 @@ use Illuminate\Http\Request;
 /** The assigned person starts and ends their own duty. Never takes a user id from the request. */
 class DutyController
 {
-    public function start(Request $request, Assignment $assignment, AssignmentLookup $lookup, ConsentChecker $consent): JsonResponse
+    /** One tracker at a time: starting event duty ends the person's routine duty first. */
+    public function start(Request $request, Assignment $assignment, AssignmentLookup $lookup, ConsentChecker $consent, RoutineDuty $routine): JsonResponse
     {
         $user = $this->owner($request, $assignment);
 
@@ -25,6 +28,8 @@ class DutyController
         abort_unless($consent->has($user, ConsentPurpose::LocationTracking), 422, 'Location consent is needed to start duty.');
         $blocker = $lookup->startBlocker($assignment, now());
         abort_if($blocker !== null, 422, (string) $blocker);
+
+        $routine->endFor($user, DutySessionEndSource::Switched);
 
         return $this->respond($lookup->startDuty($assignment));
     }

@@ -10,6 +10,7 @@ use App\Modules\Monitoring\Http\Controllers\PingController;
 use App\Modules\Monitoring\Http\Controllers\ReportFeedController;
 use App\Modules\Monitoring\Http\Controllers\ReportReviewerController;
 use App\Modules\Monitoring\Http\Controllers\ReportSlotController;
+use App\Modules\Monitoring\Http\Controllers\RoutineDutyController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/me/assignments/{assignment}/start-duty', [DutyController::class, 'start']);
@@ -20,6 +21,13 @@ Route::post('/me/report-slots/{report}', [ReportSlotController::class, 'submit']
 Route::get('/me/report-slots/{report}/photo', [ReportSlotController::class, 'photo']);
 Route::get('/map/latest', [MapController::class, 'latest']);
 Route::get('/map/trail/{assignment}', [MapController::class, 'trail']);
+Route::get('/map/trail/session/{duty_session}', [MapController::class, 'sessionTrail']);
+Route::get('/me/duty-session', [RoutineDutyController::class, 'show']);
+Route::post('/me/duty-session/start', [RoutineDutyController::class, 'start']);
+Route::post('/me/duty-session/end', [RoutineDutyController::class, 'end']);
+Route::post('/me/duty-sessions/{duty_session}/pings', [PingController::class, 'storeForSession'])->middleware('throttle:pings');
+Route::post('/me/duty-sessions/{duty_session}/emergencies', [EmergencyController::class, 'storeRoutine'])->middleware('throttle:emergency-submit');
+Route::post('/duty-sessions/{duty_session}/end', [RoutineDutyController::class, 'adminEnd']);
 Route::get('/reports', [ReportFeedController::class, 'index']);
 Route::get('/reports/{report}', [ReportFeedController::class, 'show']);
 Route::get('/reports/{report}/photo', [ReportFeedController::class, 'photo']);

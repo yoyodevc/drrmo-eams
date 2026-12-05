@@ -8,7 +8,9 @@ import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { endDuty, startDuty } from '../api';
+import { MY_DUTY_SESSION_KEY, useMyDutySession } from '../hooks/useMyDutySession';
 import { EmergencySender } from './EmergencySender';
+import { LocationConsentPoints } from './LocationConsentPoints';
 import { TrackingBanner } from './TrackingBanner';
 
 const EARLY_MINUTES = 15;
@@ -16,7 +18,13 @@ const clock = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-d
 
 export function DutyControl({ duty }: { duty: MyAssignment }) {
     const queryClient = useQueryClient();
-    const done = () => queryClient.invalidateQueries({ queryKey: ['my-assignments'] });
+    // Starting event duty ends routine duty on the server, so both lists refresh.
+    const done = () =>
+        Promise.all([
+            queryClient.invalidateQueries({ queryKey: ['my-assignments'] }),
+            queryClient.invalidateQueries({ queryKey: MY_DUTY_SESSION_KEY }),
+        ]);
+    const onRoutine = useMyDutySession().data?.session != null;
     const start = useMutation({ mutationFn: () => startDuty(duty.id), onSuccess: done });
     const end = useMutation({ mutationFn: () => endDuty(duty.id), onSuccess: done });
     const me = useMe().data;
@@ -51,9 +59,9 @@ export function DutyControl({ duty }: { duty: MyAssignment }) {
                     .
                 </p>
                 <div className="mt-2">
-                    <TrackingBanner assignmentId={duty.id} />
+                    <TrackingBanner target={{ kind: 'event', id: duty.id }} />
                 </div>
-                <EmergencySender assignmentId={duty.id} />
+                <EmergencySender target={{ kind: 'event', id: duty.id }} />
                 {failed && (
                     <div className="mt-3">
                         <Alert tone="error">{failed.message}</Alert>
@@ -83,6 +91,9 @@ export function DutyControl({ duty }: { duty: MyAssignment }) {
                     You can start duty from {clock.format(new Date(opensAt))}.
                 </p>
             )}
+            {open && onRoutine && (
+                <p className="text-sm text-pretty text-stone-600">This ends your routine duty.</p>
+            )}
             {failed && (
                 <div className="mt-3">
                     <Alert tone="error">{failed.message}</Alert>
@@ -91,7 +102,7 @@ export function DutyControl({ duty }: { duty: MyAssignment }) {
             <Button
                 block
                 variant="duty"
-                className={open ? '' : 'mt-3'}
+                className={open && !onRoutine ? '' : 'mt-3'}
                 disabled={!open}
                 loading={start.isPending}
                 onClick={onStart}
@@ -113,14 +124,7 @@ export function DutyControl({ duty }: { duty: MyAssignment }) {
                     setAsking(false);
                 }}
             >
-                <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-stone-700">
-                    <li>When: only while you are on duty and this page is open.</li>
-                    <li>Who sees it: DRRMO office staff who are allowed to view locations.</li>
-                    <li>How long: kept for 10 working days, then deleted.</li>
-                </ul>
-                <p className="mt-3 text-sm text-stone-600">
-                    You can stop sharing any time from your profile.
-                </p>
+                <LocationConsentPoints />
             </ConfirmDialog>
         </div>
     );

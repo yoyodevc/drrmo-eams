@@ -234,5 +234,5 @@ it('keeps an admin edit and custom roles when the seeder runs again', function (
     expect(codesOf('coordinator'))->toContain('reports.view')
         ->and(codesOf('records_officer'))->toContain('audit.view')
         ->and(Role::query()->find($custom->id))->not->toBeNull()
-        ->and(codesOf('admin'))->toHaveCount(Permission::query()->count() - 2); // all but the two duty permissions
+        ->and(codesOf('admin'))->toHaveCount(Permission::query()->count() - 3); // all but the three duty permissions
 });

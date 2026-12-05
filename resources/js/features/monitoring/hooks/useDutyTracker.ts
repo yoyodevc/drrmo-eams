@@ -3,8 +3,8 @@
 // Screen Wake Lock API and asks for it again when the page becomes visible (S4.2).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError } from '@/shared/api/client';
-import { type PingPoint, uploadPings } from '../api';
-import { dropSent, enqueue, nextBatch, readQueue } from '../pingQueue';
+import { type PingPoint, type TrackTarget, uploadPings } from '../api';
+import { dropSent, enqueue, nextBatch, queueId, readQueue } from '../pingQueue';
 
 export const PING_INTERVAL_MS = 30_000;
 
@@ -24,7 +24,10 @@ type WakeLockNavigator = {
     wakeLock?: { request: (type: 'screen') => Promise<WakeLockSentinelLike> };
 };
 
-export function useDutyTracker(assignmentId: string, active: boolean): DutyTracker {
+// Works for event duty and routine duty alike. The target says where the points go.
+export function useDutyTracker(target: TrackTarget, active: boolean): DutyTracker {
+    const { kind, id } = target;
+    const assignmentId = queueId(target);
     const [state, setState] = useState<TrackerState>('stopped');
     const [pending, setPending] = useState(() => readQueue(assignmentId).length);
     const [wakeLock, setWakeLock] = useState<WakeLockState>('released');
@@ -41,7 +44,7 @@ export function useDutyTracker(assignmentId: string, active: boolean): DutyTrack
                 batch = nextBatch(assignmentId)
             ) {
                 try {
-                    await uploadPings(assignmentId, batch);
+                    await uploadPings({ kind, id }, batch);
                 } catch (error) {
                     // The server refused these points for good (outside the window, no consent):
                     // drop them so one bad batch cannot block the queue. Anything else retries later.
@@ -56,7 +59,7 @@ export function useDutyTracker(assignmentId: string, active: boolean): DutyTrack
         } finally {
             flushing.current = false;
         }
-    }, [assignmentId]);
+    }, [assignmentId, kind, id]);
 
     useEffect(() => {
         if (!active) return;

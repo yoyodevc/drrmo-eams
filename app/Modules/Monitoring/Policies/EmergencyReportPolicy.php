@@ -6,12 +6,13 @@ namespace App\Modules\Monitoring\Policies;
 
 use App\Modules\Events\Enums\AssignmentStatus;
 use App\Modules\Events\Models\Assignment;
+use App\Modules\Monitoring\Models\DutySession;
 use App\Modules\Monitoring\Models\EmergencyReport;
 use App\Modules\Monitoring\Services\EmergencyReviewers;
 use App\Modules\Personnel\Models\User;
 
 /**
- * Sending is for a person who is on duty in their own assignment. Reviewing (the list, the location,
+ * Sending is for a person who is on duty in their own assignment, or on their own open routine duty. Reviewing (the list, the location,
  * acknowledge, resolve) is for the global reviewer marshals and for holders of `reports.view`.
  */
 class EmergencyReportPolicy
@@ -21,6 +22,11 @@ class EmergencyReportPolicy
     public function send(User $user, Assignment $assignment): bool
     {
         return $assignment->user_id === $user->id && $assignment->status === AssignmentStatus::OnDuty;
+    }
+
+    public function sendRoutine(User $user, DutySession $session): bool
+    {
+        return $session->user_id === $user->id && $session->isOpen();
     }
 
     public function viewAny(User $user): bool

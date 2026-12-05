@@ -1,6 +1,7 @@
 // M-Duties (S1.5). A marshal or volunteer sees their own duties: event, time, place, duty type.
 // Mobile first at 360 px: one column, date block on the left, whole card readable at a glance.
-// A List and Calendar switch shows the same duties on a month calendar.
+// A List and Calendar switch shows the same duties on a month calendar. People whose role allows
+// routine duty also get the Daily duty card at the top.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -16,6 +17,7 @@ import { findLinkedDuty, linkedAssignmentId } from '@/features/events/dutyLink';
 import { assignmentStatuses, chipClass } from '@/features/events/format';
 import { DutyControl } from '@/features/monitoring/components/DutyControl';
 import { ReportDueCard } from '@/features/monitoring/components/ReportDueCard';
+import { RoutineDutyCard } from '@/features/monitoring/components/RoutineDutyCard';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
 import { ME_LIVE } from '@/shared/api/live';
@@ -271,6 +273,8 @@ export function MyAssignments() {
             </p>
 
             <ReportDueCard />
+
+            <RoutineDutyCard />
 
             {toAcknowledge > 0 && (
                 <p

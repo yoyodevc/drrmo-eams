@@ -6,13 +6,13 @@ MySQL 8, InnoDB, utf8mb4. Times are stored in UTC and shown in Asia/Manila. All 
 
 Records that people open also have a `public_code`: 16 random lower case letters and digits, starting with a letter, unique in its table. URLs, query strings, request bodies and API answers use this code. Primary keys and foreign keys stay as integers and stay inside the server. A record number in a URL answers 404.
 
-Tables with a code: roles, permission_grants, users, departments, emergency_contacts, duty_types, campus_locations, events, event_duty_requirements, assignments, site_reports, emergency_reports, notifications, push_subscriptions and memos. Teams and event types already use a readable `code`. Messages have none, because a chat is opened by the person's code.
+Tables with a code: roles, permission_grants, users, departments, emergency_contacts, duty_types, campus_locations, events, event_duty_requirements, assignments, site_reports, emergency_reports, duty_sessions, notifications, push_subscriptions and memos. Teams and event types already use a readable `code`. Messages have none, because a chat is opened by the person's code.
 
 A model gets this with the `App\Support\HasPublicCode` trait. A request turns codes back into ids with `App\Support\PublicCode::toId`. A migration adds the column and fills old rows with `App\Support\PublicCodeColumn`.
 
 ## 1. Gaps found in the brief's data model
 
-The 20 tables in the original brief covered the flows, but several flows had nowhere to store their data. The owner approved the fixes below and all of them are built. The table is kept as the reason behind each column. The system has grown since then: section 2 lists all 27 domain tables, including the ones added after the brief (teams, event_types, emergency_reports, report_reviewers, push_subscriptions, alert_preferences and refresh_tokens).
+The 20 tables in the original brief covered the flows, but several flows had nowhere to store their data. The owner approved the fixes below and all of them are built. The table is kept as the reason behind each column. The system has grown since then: section 2 lists all 28 domain tables, including the ones added after the brief (teams, event_types, emergency_reports, report_reviewers, duty_sessions, push_subscriptions, alert_preferences and refresh_tokens).
 
 | # | Table | Gap | Proposed fix |
 |---|---|---|---|
@@ -33,7 +33,7 @@ The 20 tables in the original brief covered the flows, but several flows had now
 
 ## 2. Diagram
 
-27 domain tables. Laravel's own tables (cache, jobs, failed_jobs, sessions, password_reset_tokens) are left out. A dotted line is a link by code or by a plain id column, with no database foreign key: `users.team` points at `teams.code`, `events.event_type` at `event_types.code`, and `notifications.emergency_report_id` is a plain column because Notifications does not own emergency reports.
+28 domain tables. Laravel's own tables (cache, jobs, failed_jobs, sessions, password_reset_tokens) are left out. A dotted line is a link by code or by a plain id column, with no database foreign key: `users.team` points at `teams.code`, `events.event_type` at `event_types.code`, and `notifications.emergency_report_id` is a plain column because Notifications does not own emergency reports.
 
 ```mermaid
 erDiagram
@@ -57,10 +57,14 @@ erDiagram
     DUTY_TYPE ||--o{ ASSIGNMENT : typed
     EVENT_DUTY_REQUIREMENT |o--o{ ASSIGNMENT : filled_by
     USER ||--o{ ASSIGNMENT : works
-    ASSIGNMENT ||--o{ LOCATION_PING : records
+    ASSIGNMENT |o--o{ LOCATION_PING : records
+    USER ||--o{ DUTY_SESSION : starts
+    CAMPUS_LOCATION |o--o{ DUTY_SESSION : posts
+    DUTY_SESSION |o--o{ LOCATION_PING : records
     ASSIGNMENT ||--o{ SITE_REPORT : has
-    ASSIGNMENT ||--o{ EMERGENCY_REPORT : raises
-    EVENT ||--o{ EMERGENCY_REPORT : during
+    ASSIGNMENT |o--o{ EMERGENCY_REPORT : raises
+    DUTY_SESSION |o--o{ EMERGENCY_REPORT : raises
+    EVENT |o--o{ EMERGENCY_REPORT : during
     USER ||--o{ EMERGENCY_REPORT : sends
     USER |o--o| REPORT_REVIEWER : is
     ASSIGNMENT |o--o{ NOTIFICATION : triggers
@@ -88,14 +92,14 @@ Each module gets a fixed timestamp prefix so parallel sessions never collide and
 | 2 | `2026_01_01_2000xx` | Personnel | departments, users (FK roles, departments), emergency_contacts, volunteer_status_logs, `200005` adds the sign up columns to users (account_status, email code fields, reviewed_by, reviewed_at, rejection_reason), `200006` replaces `users.name` with `first_name` and `last_name`, and `200007` adds teams (with the three starting teams) and an `active` flag on departments. `200008` adds `public_code` |
 | 3 | `2026_01_01_3000xx` | Events | duty_types, campus_locations, events, event_types, event_duty_requirements, assignments. Later files add `event_type` to events, `active` to campus_locations and duty_types, and the status, cancel and duty time columns to assignments. `300010` adds `public_code` |
 | 4 | `2026_01_01_3500xx` | Access | refresh_tokens (needs users), permission_grants (needs events). Both are owned by Access, though refresh_tokens is used by the login code in Core. `350003` adds `public_code` to permission_grants |
-| 5 | `2026_01_01_4000xx` | Monitoring | location_pings, site_reports, emergency_reports, report_reviewers. `400004` adds `missed_at` to site_reports and `reminded_at` to emergency_reports. `400006` adds `public_code` to site_reports and emergency_reports |
+| 5 | `2026_01_01_4000xx` | Monitoring | location_pings, site_reports, emergency_reports, report_reviewers. `400004` adds `missed_at` to site_reports and `reminded_at` to emergency_reports. `400006` adds `public_code` to site_reports and emergency_reports. `400007` adds duty_sessions (routine duty). `400008` makes `assignment_id` nullable on location_pings and emergency_reports (and `event_id` on emergency_reports), adds `duty_session_id` to both, and a CHECK that each row has exactly one of `assignment_id` and `duty_session_id` |
 | 6 | `2026_01_01_5000xx` | Notifications | notifications (needs assignments), `500002` subject_user_id, `500003` site_report_id, `500004` emergency_report_id and read_at (in app alerts), `500005` push_subscriptions (one row for each device, unique on a hash of the endpoint), `500006` alert_preferences (mute and quiet hours for each person), `500007` adds `public_code` to notifications and push_subscriptions |
 | 7 | `2026_01_01_6000xx` | Information | memos (`600002` adds the PDF preview columns), messages (`600004` adds `is_direct`), `600005` adds `public_code` to memos |
 | 8 | `2026_01_01_7000xx` | Records | audit_logs, consent_records |
 
 Laravel's default `users` migration is replaced by the Personnel version. The default `sessions` table keeps its `user_id` column without a foreign key.
 
-Foreign key rules: `restrict` on delete for people and events (we soft-close, not delete). `cascade` for child rows that mean nothing alone: emergency contacts, role_permission, location_pings and site_reports of a deleted assignment. Actor columns (`assigned_by`, `granted_by`, `posted_by`, `actor_id`, `changed_by`) use `nullOnDelete` so history survives.
+Foreign key rules: `restrict` on delete for people and events (we soft-close, not delete). `cascade` for child rows that mean nothing alone: emergency contacts, role_permission, location_pings and site_reports of a deleted assignment, and the pings and emergencies of a deleted duty session. `duty_sessions.campus_location_id` uses `nullOnDelete`. Actor columns (`assigned_by`, `granted_by`, `posted_by`, `actor_id`, `changed_by`) use `nullOnDelete` so history survives.
 
 ## 4. Indexes
 
@@ -108,7 +112,8 @@ Foreign key rules: `restrict` on delete for people and events (we soft-close, no
 | events | (starts_at), (status), (department_id) | dashboard, coordinator notices |
 | event_duty_requirements | (event_id), (shift_starts_at, shift_ends_at) | overlap checks, scheduler |
 | assignments | unique(event_id, user_id), (user_id, status), (requirement_id, status) | one duty for each person in an event, my assignments, headcount |
-| location_pings | (assignment_id, captured_at), (captured_at) | latest ping per person, retention purge |
+| location_pings | (assignment_id, captured_at), (duty_session_id, captured_at), (captured_at) | latest ping per person (event and routine), retention purge |
+| duty_sessions | (user_id, ended_at), (ended_at, started_at) | a person's open routine duty, map and 12 hour auto end |
 | site_reports | unique(assignment_id, due_at), (status, due_at) | idempotent slots, overdue scan, feed |
 | report_reviewers | unique(user_id) | at most 2 global reviewer marshals |
 | emergency_reports | unique(user_id, client_id), (status, created_at), event_id | a queued report sent twice saves once, escalation scan, inbox |
@@ -125,7 +130,9 @@ Two notes on columns. MEMO has `preview_path` and `preview_status` (pending, rea
 
 Overlap check for one person: two shifts overlap when `a.shift_start < b.shift_end AND b.shift_start < a.shift_end`, excluding cancelled assignments.
 
-Latest ping per person for the map, which the `(assignment_id, captured_at)` index serves:
+Routine duty: one open `duty_sessions` row (`ended_at` null) per person, checked in a transaction that locks the person's row. A ping or emergency belongs to an assignment or to a duty session, never both and never neither (CHECK `location_pings_one_parent` and `emergency_reports_one_parent`, enforced by MySQL 8.0.16+ and MariaDB 10.2+). Session rows hold times and the post only, never a location. `end_source` is user, system, admin, switched or withdrawn.
+
+Latest ping per person for the map, which the `(assignment_id, captured_at)` index serves (routine duty runs the same query on `duty_session_id`):
 
 ```sql
 SELECT p.*
@@ -142,7 +149,7 @@ JOIN (
 
 - Worst case about 58,000 rows a day. Ten working days stays under 600,000 rows. MySQL handles this without partitioning.
 - `monitoring:purge-pings` runs at 02:00, computes the cutoff as "10 working days ago" (counting back Monday to Friday), and deletes in chunks of 5,000 rows with a short pause between chunks so the table is never locked for long.
-- No foreign key from location_pings to other modules except `assignment_id`, and no secondary indexes beyond the two above. Fewer indexes keep inserts cheap.
+- No foreign key from location_pings to other modules except `assignment_id`, plus `duty_session_id` inside Monitoring, and no secondary indexes beyond the three above. The purge works on `captured_at`, so routine pings are purged the same way. Fewer indexes keep inserts cheap.
 - Inserts arrive in batches of up to 50 rows per request, using one multi-row `INSERT`.
 - If the table ever grows past a few million rows, monthly partitioning by `captured_at` is the next step. It is not needed at this size.
 

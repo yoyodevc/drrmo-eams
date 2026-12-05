@@ -52,6 +52,7 @@ class AttentionController
                 'escalated' => $e->escalated_at !== null,
                 'sent_at' => $e->created_at->toIso8601String(),
                 'event' => $e->event->title ?? null,
+                'routine' => $e->isRoutine(),
                 'reporter' => $e->reporter->name ?? null,
                 'acknowledged_by' => $e->acknowledger->name ?? null,
             ])->values(),

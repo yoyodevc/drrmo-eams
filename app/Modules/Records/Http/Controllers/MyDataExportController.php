@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Records\Http\Controllers;
 
 use App\Modules\Events\Models\Assignment;
+use App\Modules\Monitoring\Models\DutySession;
 use App\Modules\Notifications\Models\PushSubscription;
 use App\Modules\Personnel\Models\EmergencyContact;
 use App\Modules\Personnel\Models\User;
@@ -53,6 +54,13 @@ class MyDataExportController
                     'duty_started_at' => $a->duty_started_at?->toIso8601String(),
                     'duty_ended_at' => $a->duty_ended_at?->toIso8601String(),
                     'cancelled_at' => $a->cancelled_at?->toIso8601String(),
+                ])->all(),
+            'routine_duties' => DutySession::query()->where('user_id', $user->id)->with('post')->orderBy('id')->get()
+                ->map(fn (DutySession $d) => [
+                    'post' => $d->post?->name,
+                    'started_at' => $d->started_at->toIso8601String(),
+                    'ended_at' => $d->ended_at?->toIso8601String(),
+                    'ended_by' => $d->end_source?->value,
                 ])->all(),
             'alert_devices' => PushSubscription::query()->where('user_id', $user->id)->orderBy('id')->get()
                 ->map(fn (PushSubscription $s) => ['device' => $s->device_label, 'added_at' => $s->created_at?->toIso8601String(), 'last_alert_at' => $s->last_used_at?->toIso8601String()])->all(),

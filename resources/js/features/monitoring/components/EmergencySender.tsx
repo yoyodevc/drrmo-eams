@@ -10,6 +10,7 @@ import {
     sendEmergency,
     type EmergencyType,
     type MyEmergency,
+    type TrackTarget,
 } from '../api';
 import { blobToDataUrl, enqueueEmergency, newClientId } from '../emergencyQueue';
 import { QUEUE_EVENT } from '../hooks/useEmergencyOutbox';
@@ -85,10 +86,10 @@ export function MyEmergencyList() {
 
 // showList false leaves "Your emergency reports" to the page, so it can sit outside a card.
 export function EmergencySender({
-    assignmentId,
+    target,
     showList = true,
 }: {
-    assignmentId: string;
+    target: TrackTarget;
     showList?: boolean;
 }) {
     const queryClient = useQueryClient();
@@ -104,13 +105,14 @@ export function EmergencySender({
         mutationFn: async () => {
             const clientId = newClientId();
             try {
-                await sendEmergency({ assignmentId, clientId, type, note: note.trim(), photo });
+                await sendEmergency({ target, clientId, type, note: note.trim(), photo });
                 return 'sent' as const;
             } catch (error) {
                 if (!isNetworkError(error)) throw error;
                 enqueueEmergency({
                     client_id: clientId,
-                    assignment_id: assignmentId,
+                    assignment_id: target.id,
+                    kind: target.kind,
                     type,
                     note: note.trim(),
                     photo: photo ? await blobToDataUrl(photo) : null,
