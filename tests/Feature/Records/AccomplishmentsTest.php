@@ -85,6 +85,16 @@ it('rejects a bad or too long period', function () {
     $as->getJson('/api/accomplishments/me?from=2024-01-01&to=2026-11-01')->assertUnprocessable();
 });
 
+it('caps a duty left running at its shift, and a routine session at 12 hours', function () {
+    $marshal = User::factory()->role(RoleCode::Marshal)->create();
+    $a = reportAssignment($marshal, '2026-11-10 00:00:00', 4, 'completed');
+    $a->update(['duty_started_at' => '2026-11-10 00:00:00', 'duty_ended_at' => '2026-11-18 00:00:00']);
+    DutySession::query()->create(['user_id' => $marshal->id, 'started_at' => '2026-11-15 00:00:00', 'ended_at' => '2026-11-17 00:00:00']);
+
+    $this->withAuthCookies(loginCookies($marshal))->getJson('/api/accomplishments/me?'.period())->assertOk()
+        ->assertJsonPath('data.totals.event_hours', 4)->assertJsonPath('data.totals.routine_hours', 12);
+});
+
 it('downloads an editable Word report with Monday to Saturday weeks and the Director as signatory', function () {
     $marshal = User::factory()->role(RoleCode::Marshal)->create();
     doneDuty($marshal, '2026-11-10 00:00:00', 4);
@@ -97,7 +107,8 @@ it('downloads an editable Word report with Monday to Saturday weeks and the Dire
     $zip = new ZipArchive;
     $zip->open($file);
     $xml = $zip->getFromName('word/document.xml');
-    expect($xml)->toContain('November 9-14, 2026')->toContain('November 30, 2026')->toContain('Director, DRRMO-ZPPSU')
+    expect($xml)->toContain('Assigned to ')->toContain(' duty at ')->not->toContain('Served as')
+        ->toContain('November 9-14, 2026')->toContain('November 30, 2026')->toContain('Director, DRRMO-ZPPSU')
         ->toContain('ATTACHMENTS')->not->toContain('{{BODY}}');
     expect($zip->getFromName('word/header1.xml'))->toContain('PERSONNEL ACCOMPLISHMENT REPORT');
     $zip->close();

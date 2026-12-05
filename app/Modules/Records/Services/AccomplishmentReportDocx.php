@@ -99,8 +99,8 @@ class AccomplishmentReportDocx
 
         foreach ($s['events'] as $e) {
             $where = $e['location'] ? " ({$e['location']})" : '';
-            $role = $e['duty_type'] ? "as {$e['duty_type']} " : '';
-            $lines[$key($e['date'])]['events'][] = "Served {$role}at {$e['title']}{$where}, ".CarbonImmutable::parse($e['date'])->format('M j').', '.$this->hrs($e['hours']).'.';
+            $lead = $e['duty_type'] ? 'Assigned to '.$this->duty($e['duty_type']).' duty at' : 'Served at';
+            $lines[$key($e['date'])]['events'][] = "{$lead} {$e['title']}{$where} on ".CarbonImmutable::parse($e['date'])->format('M j').', '.$this->hrs($e['hours']).'.';
         }
         foreach ($s['routine'] as $r) {
             $lines[$key($r['date'])]['routine'][] = $r;
@@ -124,7 +124,7 @@ class AccomplishmentReportDocx
             $out = $bucket['events'] ?? [];
             if (! empty($bucket['routine'])) {
                 $sessions = array_sum(array_column($bucket['routine'], 'sessions'));
-                $out[] = "Performed routine duty, {$sessions} ".($sessions === 1 ? 'session' : 'sessions').', '.$this->hrs(array_sum(array_column($bucket['routine'], 'hours'))).'.';
+                $out[] = "Completed {$sessions} routine duty ".($sessions === 1 ? 'session' : 'sessions').', '.$this->hrs(array_sum(array_column($bucket['routine'], 'hours'))).' in all.';
             }
             if (! empty($bucket['site'])) {
                 $out[] = "Filed {$bucket['site']} site ".($bucket['site'] === 1 ? 'report' : 'reports').'.';
@@ -196,6 +196,12 @@ class AccomplishmentReportDocx
             .$log
             .$this->para('', 24)
             .$this->para('Insert photos or proof of work below. Replace this line with the caption of each one.', 24, serif: true);
+    }
+
+    /** "Crowd control" reads as "crowd control"; acronyms such as "CCTV" stay as they are. */
+    private function duty(string $name): string
+    {
+        return preg_match('/^[A-Z][a-z]/', $name) === 1 ? lcfirst($name) : $name;
     }
 
     private function hrs(float|int $h): string

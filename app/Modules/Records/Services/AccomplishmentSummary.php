@@ -26,6 +26,9 @@ use Illuminate\Support\Collection;
  */
 class AccomplishmentSummary
 {
+    /** Cap for counted hours when there is no planned shift. */
+    public const MAX_HOURS_WITHOUT_SHIFT = 12.0;
+
     public const TIMEZONE = 'Asia/Manila';
 
     public const MAX_DAYS = 366;
@@ -214,22 +217,33 @@ class AccomplishmentSummary
         return compact('assignments', 'sessions', 'site', 'emergencies');
     }
 
+    /**
+     * Counted hours never go past the planned shift. A duty someone forgot to end would
+     * otherwise count for days.
+     */
     private function assignmentHours(Assignment $a): float
     {
-        if ($a->duty_started_at !== null && $a->duty_ended_at !== null) {
-            return max(0, $a->duty_started_at->diffInMinutes($a->duty_ended_at, true)) / 60;
-        }
         // requirement_id is nullable for assignments made before shifts existed.
         $req = $a->requirement_id !== null ? $a->requirement : null;
         $from = $req !== null ? $req->shift_starts_at : $a->event->starts_at;
         $to = $req !== null ? $req->shift_ends_at : $a->event->ends_at;
+        $planned = max(0, $from->diffInMinutes($to, true)) / 60;
+        if ($planned <= 0) {
+            $planned = self::MAX_HOURS_WITHOUT_SHIFT;
+        }
 
-        return max(0, $from->diffInMinutes($to, true)) / 60;
+        if ($a->duty_started_at !== null && $a->duty_ended_at !== null) {
+            return min($planned, max(0, $a->duty_started_at->diffInMinutes($a->duty_ended_at, true)) / 60);
+        }
+
+        return $planned;
     }
 
+    /** Routine duty has no shift, so a session counts for at most 12 hours. */
     private function sessionHours(DutySession $s): float
     {
-        return $s->ended_at === null ? 0.0 : max(0, $s->started_at->diffInMinutes($s->ended_at, true)) / 60;
+        return $s->ended_at === null ? 0.0
+            : min(self::MAX_HOURS_WITHOUT_SHIFT, max(0, $s->started_at->diffInMinutes($s->ended_at, true)) / 60);
     }
 
     private function round(float|int $hours): float
