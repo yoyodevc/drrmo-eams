@@ -567,6 +567,6 @@ One entry per merged story. Format in ../DOCUMENTATION_GUIDE.md section 4.
 - Privacy: new notice text (version `2026-12-v2`), so everyone agrees again. The text says location is shared during an event shift or a routine duty the person started, and that times are not used for attendance
 - Decisions: built with defaults because the client has not answered yet. Marshal only, no planned shifts, times not used for attendance, emergencies on. See PLANNING_SUMMARY.md open decision 7
 - Evidence: tests/Feature/Monitoring/RoutineDutyTest.php (15 tests, including the blocked cases: a second duty, routine during event duty, roles without the permission, other people's sessions, the 12 hour auto end). All PHP and JavaScript checks pass
-- What was built: off duty, the card is one short row with a Start button, so the event duties below stay in view. The acknowledgement note has a Show button that jumps to the first duty to acknowledge
-- Screenshots: to add (Routine duty card off and on, live map with a routine pin)
+- What was built: routine duty never blocks event duties. Off duty, Start routine duty is a button beside the page title. On duty, a short ember strip shows since when, End, the sharing state in one line and Report an emergency. The acknowledgement note has a Show button that jumps to the first duty to acknowledge
+- Screenshots: to add (Start routine duty in the header, the on duty strip, live map with a routine pin)
 - Paper: Chapter 3 (data model, privacy), Chapter 4 (monitoring screens)

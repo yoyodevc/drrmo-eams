@@ -1,7 +1,7 @@
 // M-Duties (S1.5). A marshal or volunteer sees their own duties: event, time, place, duty type.
 // Mobile first at 360 px: one column, date block on the left, whole card readable at a glance.
 // A List and Calendar switch shows the same duties on a month calendar. People whose role allows
-// routine duty also get the Daily duty card at the top.
+// routine duty get Start routine duty in the header, and a short strip while on it.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -17,7 +17,10 @@ import { findLinkedDuty, linkedAssignmentId } from '@/features/events/dutyLink';
 import { assignmentStatuses, chipClass } from '@/features/events/format';
 import { DutyControl } from '@/features/monitoring/components/DutyControl';
 import { ReportDueCard } from '@/features/monitoring/components/ReportDueCard';
-import { RoutineDutyCard } from '@/features/monitoring/components/RoutineDutyCard';
+import {
+    RoutineDutyCard,
+    RoutineDutyHeader,
+} from '@/features/monitoring/components/RoutineDutyCard';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
 import { ME_LIVE } from '@/shared/api/live';
@@ -293,7 +296,9 @@ export function MyAssignments() {
 
     return (
         <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-stone-900">My duties</h1>
+            <RoutineDutyHeader>
+                <h1 className="text-2xl font-semibold tracking-tight text-stone-900">My duties</h1>
+            </RoutineDutyHeader>
             <p className="mt-1 text-base text-pretty text-stone-600">
                 Where to be and when, soonest first.
             </p>

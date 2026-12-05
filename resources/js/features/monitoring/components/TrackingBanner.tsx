@@ -3,10 +3,44 @@ import { Alert } from '@/shared/ui/Alert';
 import type { TrackTarget } from '../api';
 import { useDutyTracker } from '../hooks/useDutyTracker';
 
-export function TrackingBanner({ target }: { target: TrackTarget }) {
+// `compact` is one short line with a colored dot, for the routine duty strip.
+export function TrackingBanner({
+    target,
+    compact = false,
+}: {
+    target: TrackTarget;
+    compact?: boolean;
+}) {
     const { state, pending, wakeLock } = useDutyTracker(target, true);
     const waiting =
         pending > 0 ? ` ${pending} point${pending === 1 ? '' : 's'} waiting to upload.` : '';
+
+    if (compact) {
+        const problem = state === 'gps_off' || state === 'offline';
+        const text =
+            state === 'gps_off'
+                ? 'GPS is off. Turn on location.'
+                : state === 'offline'
+                  ? 'Offline. Your location uploads later.'
+                  : wakeLock === 'active'
+                    ? 'Sharing your location. Screen stays on.'
+                    : 'Sharing your location. Keep this page open.';
+        return (
+            <p
+                role="status"
+                className={`flex items-start gap-2 text-sm text-pretty ${problem ? 'font-medium text-red-800' : 'text-stone-700'}`}
+            >
+                <span
+                    className={`mt-1.5 size-2 shrink-0 rounded-full ${problem ? 'bg-red-600' : 'bg-green-600'}`}
+                    aria-hidden="true"
+                />
+                <span>
+                    {text}
+                    {waiting}
+                </span>
+            </p>
+        );
+    }
 
     if (state === 'gps_off') {
         return (

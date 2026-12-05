@@ -59,7 +59,7 @@ These are the "day in the life" flows. Each one lists the device, the steps, the
 
 **Steps**
 1. On a day without an event, the marshal opens My duties and sees the Daily duty card at the top.
-2. They tap Start on the Routine duty card. There is no post to pick. First time only: the location consent screen.
+2. They tap Start routine duty beside the My duties title. There is no post to pick. First time only: the location consent screen.
 3. The card turns ember and shows "On routine duty since 7:02 AM at Main gate". Pings go out every 30 seconds while the page is open, as in Flow 3.
 4. They can send an emergency from the card. It shows as "Routine duty" in the reviewer's inbox.
 5. They tap End duty and confirm. Sharing stops.
