@@ -85,15 +85,20 @@ export function MyEmergencyList() {
 }
 
 // showList false leaves "Your emergency reports" to the page, so it can sit outside a card.
+// autoOpen shows the form at once and onClose runs on Cancel or after a send, for a sheet.
 export function EmergencySender({
     target,
     showList = true,
+    autoOpen = false,
+    onClose,
 }: {
     target: TrackTarget;
     showList?: boolean;
+    autoOpen?: boolean;
+    onClose?: () => void;
 }) {
     const queryClient = useQueryClient();
-    const [open, setOpen] = useState(false);
+    const [open, setOpen] = useState(autoOpen);
     const [type, setType] = useState<EmergencyType>('medical');
     const [note, setNote] = useState('');
     const [photo, setPhoto] = useState<Blob | null>(null);
@@ -125,6 +130,7 @@ export function EmergencySender({
         onSuccess: async (result) => {
             setQueued(result === 'queued');
             setOpen(false);
+            if (result === 'sent') onClose?.();
             setNote('');
             setPhoto(null);
             await queryClient.invalidateQueries({ queryKey: ['my-emergencies'] });
@@ -275,7 +281,10 @@ export function EmergencySender({
                             variant="ghost"
                             block
                             className="mt-1 text-stone-700 hover:bg-stone-100"
-                            onClick={() => setOpen(false)}
+                            onClick={() => {
+                                setOpen(false);
+                                onClose?.();
+                            }}
                         >
                             Cancel
                         </Button>
