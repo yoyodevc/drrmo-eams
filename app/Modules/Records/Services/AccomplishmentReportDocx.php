@@ -39,6 +39,12 @@ class AccomplishmentReportDocx
         $zip->open($tmp);
         $xml = (string) $zip->getFromName('word/document.xml');
         $zip->addFromString('word/document.xml', str_replace('{{BODY}}', $this->body($summary), $xml));
+        // The file's author in Word is the account holder, not whoever made the template.
+        $author = htmlspecialchars((string) $summary['person']['name'], ENT_XML1);
+        $core = (string) $zip->getFromName('docProps/core.xml');
+        $core = (string) preg_replace('#<dc:creator>.*?</dc:creator>#', "<dc:creator>{$author}</dc:creator>", $core);
+        $core = (string) preg_replace('#<cp:lastModifiedBy>.*?</cp:lastModifiedBy>#', "<cp:lastModifiedBy>{$author}</cp:lastModifiedBy>", $core);
+        $zip->addFromString('docProps/core.xml', $core);
         $zip->close();
         $bytes = (string) file_get_contents($tmp);
         @unlink($tmp);
@@ -75,8 +81,8 @@ class AccomplishmentReportDocx
         }
 
         $remarks = sprintf(
-            'Total duty hours this period: %s (events %s, routine duty %s). Events served: %d. Site reports filed: %d. Emergency reports filed: %d.',
-            $this->hrs($t['total_hours']), $this->hrs($t['event_hours']), $this->hrs($t['routine_hours']), $t['events_served'], $t['site_reports'], $t['emergency_reports'],
+            'Events served: %d. Routine duty sessions: %d. Site reports filed: %d. Emergency reports filed: %d.',
+            $t['events_served'], $t['routine_sessions'], $t['site_reports'], $t['emergency_reports'],
         );
         $rows[] = $this->row([$this->cell(self::LABEL_W + self::BODY_W, $this->para('REMARKS / RECOMMENDATION', 24, bold: true).$this->para($remarks, 24, serif: true), span: true)]);
         $rows[] = $this->row([$this->cell(self::LABEL_W + self::BODY_W, $this->signatures((string) $person['name'], (string) ($person['role_name'] ?? 'Personnel')), span: true)], height: 1933);
@@ -100,7 +106,7 @@ class AccomplishmentReportDocx
         foreach ($s['events'] as $e) {
             $where = $e['location'] ? " ({$e['location']})" : '';
             $lead = $e['duty_type'] ? 'Assigned to '.$this->duty($e['duty_type']).' duty at' : 'Served at';
-            $lines[$key($e['date'])]['events'][] = "{$lead} {$e['title']}{$where} on ".CarbonImmutable::parse($e['date'])->format('M j').', '.$this->hrs($e['hours']).'.';
+            $lines[$key($e['date'])]['events'][] = "{$lead} {$e['title']}{$where} on ".CarbonImmutable::parse($e['date'])->format('M j').'.';
         }
         foreach ($s['routine'] as $r) {
             $lines[$key($r['date'])]['routine'][] = $r;
@@ -124,7 +130,7 @@ class AccomplishmentReportDocx
             $out = $bucket['events'] ?? [];
             if (! empty($bucket['routine'])) {
                 $sessions = array_sum(array_column($bucket['routine'], 'sessions'));
-                $out[] = "Completed {$sessions} routine duty ".($sessions === 1 ? 'session' : 'sessions').', '.$this->hrs(array_sum(array_column($bucket['routine'], 'hours'))).' in all.';
+                $out[] = "Completed {$sessions} routine duty ".($sessions === 1 ? 'session' : 'sessions').'.';
             }
             if (! empty($bucket['site'])) {
                 $out[] = "Filed {$bucket['site']} site ".($bucket['site'] === 1 ? 'report' : 'reports').'.';
@@ -170,25 +176,23 @@ class AccomplishmentReportDocx
     {
         $items = [];
         foreach ($s['events'] as $e) {
-            $items[] = [$e['date'], "{$e['title']}".($e['duty_type'] ? " ({$e['duty_type']})" : ''), $e['hours']];
+            $items[] = [$e['date'], "{$e['title']}".($e['duty_type'] ? " ({$e['duty_type']})" : '')];
         }
         foreach ($s['routine'] as $r) {
-            $items[] = [$r['date'], 'Routine duty', $r['hours']];
+            $items[] = [$r['date'], 'Routine duty'.($r['sessions'] > 1 ? " ({$r['sessions']} sessions)" : '')];
         }
         usort($items, fn (array $x, array $y) => strcmp($x[0], $y[0]));
 
         $head = $this->row([
             $this->cell(1800, $this->para('DATE', 20, bold: true, center: true)),
-            $this->cell(6830, $this->para('ACTIVITY', 20, bold: true, center: true)),
-            $this->cell(1000, $this->para('HOURS', 20, bold: true, center: true)),
+            $this->cell(7830, $this->para('ACTIVITY', 20, bold: true, center: true)),
         ]);
         $body = array_map(fn (array $i) => $this->row([
             $this->cell(1800, $this->para(CarbonImmutable::parse($i[0])->format('M j, Y'), 20, center: true)),
-            $this->cell(6830, $this->para((string) $i[1], 20)),
-            $this->cell(1000, $this->para($this->hrs($i[2]), 20, center: true)),
+            $this->cell(7830, $this->para((string) $i[1], 20)),
         ]), $items);
         $log = $items === [] ? $this->para('No duty was logged in the system for this period.', 24, serif: true)
-            : '<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="9630" w:type="dxa"/></w:tblPr><w:tblGrid><w:gridCol w:w="1800"/><w:gridCol w:w="6830"/><w:gridCol w:w="1000"/></w:tblGrid>'.$head.implode('', $body).'</w:tbl>';
+            : '<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="9630" w:type="dxa"/></w:tblPr><w:tblGrid><w:gridCol w:w="1800"/><w:gridCol w:w="7830"/></w:tblGrid>'.$head.implode('', $body).'</w:tbl>';
 
         return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>'
             .$this->para('ATTACHMENTS', 24, bold: true, center: true)
@@ -202,11 +206,6 @@ class AccomplishmentReportDocx
     private function duty(string $name): string
     {
         return preg_match('/^[A-Z][a-z]/', $name) === 1 ? lcfirst($name) : $name;
-    }
-
-    private function hrs(float|int $h): string
-    {
-        return rtrim(rtrim(number_format((float) $h, 1, '.', ''), '0'), '.').($h == 1 ? ' hr' : ' hrs');
     }
 
     /** @param list<string> $cells */

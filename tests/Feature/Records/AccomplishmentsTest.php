@@ -111,6 +111,9 @@ it('downloads an editable Word report with Monday to Saturday weeks and the Dire
         ->toContain('November 9-14, 2026')->toContain('November 30, 2026')->toContain('Director, DRRMO-ZPPSU')
         ->toContain('ATTACHMENTS')->not->toContain('{{BODY}}');
     expect($zip->getFromName('word/header1.xml'))->toContain('PERSONNEL ACCOMPLISHMENT REPORT');
+    expect($xml)->not->toContain(' hrs')->not->toContain('HOURS');
+    expect($zip->getFromName('docProps/core.xml'))->toContain("<dc:creator>{$marshal->name}</dc:creator>");
+    expect($zip->getFromName('word/_rels/header1.xml.rels'))->toContain('drrmo-logo.png');
     $zip->close();
     unlink($file);
 
