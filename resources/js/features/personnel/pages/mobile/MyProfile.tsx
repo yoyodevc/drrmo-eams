@@ -199,6 +199,16 @@ export function MyProfile() {
                 </h2>
                 <ul className="mt-2 divide-y divide-stone-100 overflow-hidden rounded-card bg-white ring-1 ring-stone-200">
                     <Row
+                        to="/me/accomplishments"
+                        title="My accomplishments"
+                        hint="Your Accomplishment Report and one-page summary."
+                        icon={
+                            <Icon>
+                                <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+                            </Icon>
+                        }
+                    />
+                    <Row
                         to="/me/availability"
                         title="My availability"
                         hint={

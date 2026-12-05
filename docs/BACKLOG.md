@@ -77,6 +77,9 @@ Checked against the code. Done, Partial or Not started. Update this table when a
 | S7.5 | Opt in screen, mute and quiet hours | Done |
 | S7.6 | Push test and field check | Done |
 | R1 to R5 | Routine duty tracking (duty sessions, Daily duty card, routine pins on the map, emergencies from routine duty, docs) | Done |
+| S8.1 | Accomplishment summary (personnel and admin screens, office list, CSV) | Done |
+| S8.2 | Word accomplishment report (personnel and an admin's own office work) | Done |
+| D1 | Quiet motion on the admin dashboard | Done |
 
 
 ---
@@ -382,6 +385,25 @@ Goal: a marshal on a daily post can share their location without an event. Built
 - R5 emergencies from routine duty: the emergency inbox, Needs attention and alerts say "Routine duty".
 - R4 docs.
 - Not built: R6 planned routine shifts. Start and end times are not used for attendance. Both need the client's answer first.
+
+## Accomplishment report
+
+Goal: a person can show what they did in a month, and an admin can see it for anyone or the whole office. Reads existing data only. No new tables.
+
+**S8.1 Accomplishment summary** `records` `both` **M**
+- Period picker (this month, last month, a custom range up to one year). Manila time.
+- Events served, event duty hours, routine duty hours, site and emergency reports, and a dated list of what the person did.
+- Counted hours never pass the planned shift, so a duty someone forgot to end cannot count for days. A routine session counts for at most 12 hours. Cancelled and no show rows never count.
+- My accomplishments on the Me tab. Admin Accomplishments page with the office totals, a people list, a CSV export (`data.export`) and a page for each person.
+- New permission `accomplishments.view_all` (admin, grantable). Admin reads are audited. A person's own reads are not.
+- Printable one-page Summary (PDF from the browser) with a copy button for the text.
+
+**S8.2 Word accomplishment report** `records` `both` **M**
+- Editable .docx filled from `resources/templates/accomplishment-report.docx`: DRRMO logo in the header, the file author is the account holder, signed off by the DRRMO Director.
+- Natural sentences such as "Assigned to <duty> duty at <event>". No hours anywhere in the Word report. The screens still show hours.
+- An admin's own report lists office work done in the system: events set up, personnel assigned, memos posted, emergencies resolved and access requests reviewed.
+- Downloading another person's report needs `accomplishments.view_all` and is audited as `accomplishments.exported`.
+- Demo data: `php artisan db:seed --class=AccomplishmentDemoSeeder` adds a month of November 2026 duty history (events titled "[DEMO NOV] ..."). It can run more than once.
 
 ## Later
 

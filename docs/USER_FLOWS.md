@@ -338,3 +338,27 @@ These are the "day in the life" flows. Each one lists the device, the steps, the
 - iPhone and the app is not on the Home Screen: the screen shows the Add to Home Screen steps instead of the button.
 - The push service says the device is gone: the device is removed and the person turns alerts on again.
 - Silent mode and Do Not Disturb still apply to a push. A push cannot play a custom sound.
+
+
+## Flow 14. Accomplishment report (Everyone, mobile; Admin, desktop)
+
+**Steps**
+1. A person opens Me, then My accomplishments. The page shows this month by default. They can pick last month or a custom range of up to one year.
+2. They see events served, event and routine duty hours, reports sent, and a dated list of what they did.
+3. Summary (PDF) opens a one-page sheet to print or save as PDF, with a button to copy the text.
+4. Report (Word) downloads an editable .docx with the DRRMO header, natural sentences and no hours. The person edits it in Word if needed and submits it.
+5. An admin opens Accomplishments in the sidebar. They see office totals and a people table, export the table as CSV, and open any person to read their summary or download their Word report.
+6. An admin can also download their own Word report. It lists office work done in the system: events set up, personnel assigned, memos posted, emergencies resolved and access requests reviewed.
+
+**Screens:** M-My accomplishments, A-Accomplishments, A-Person accomplishments.
+
+**API:** `GET /api/accomplishments/me`, `GET /api/accomplishments/me/report.docx`, `GET /api/accomplishments/people/{code}`, `GET /api/accomplishments/people/{code}/report.docx`, `GET /api/accomplishments/office`, `GET /api/accomplishments/office.csv`.
+
+**Permission:** a person reads only their own (`profile.own`). Another person or the office needs `accomplishments.view_all`. The CSV also needs `data.export`.
+
+**Written:** nothing but AUDIT_LOG (`accomplishments.viewed`, `accomplishments.exported`) when an admin reads or exports someone else's. The summary is built from existing rows each time.
+
+**What can go wrong**
+- A duty was never ended: counted hours stop at the planned shift, and a routine session counts for at most 12 hours.
+- The period is longer than one year: the server says to pick a shorter one.
+- Cancelled and no show assignments do not count.

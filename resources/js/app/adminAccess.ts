@@ -14,6 +14,7 @@ export const adminEntries: AdminEntry[] = [
     { to: '/admin/events', permission: 'events.view_all' },
     { to: '/admin/map', permission: 'location.view' },
     { to: '/admin/reports', permission: 'reports.view' },
+    { to: '/admin/accomplishments', permission: 'accomplishments.view_all' },
     { to: '/admin/people', permission: 'people.view' },
     { to: '/admin/lists', permission: 'people.view' },
     { to: '/admin/requests', permission: 'registrations.review' },

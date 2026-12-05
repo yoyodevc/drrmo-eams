@@ -30,6 +30,7 @@ The table below is the **default** matrix: what the four built-in roles hold on 
 | `messages.use` | Send and read own messages and chats | ✓ | ✓ | ✓ | ✓ | |
 | `messages.office_inbox` | Read and answer the DRRMO inbox | ✓ | | | |  ✓ |
 | `notifications.view` | Read the notification log | ✓ | | | |  ✓ |
+| `accomplishments.view_all` | See any person's and the office accomplishment summary | ✓ | | | |  ✓ |
 | `audit.view` | Read the audit log | ✓ | | | |  ✓ |
 | `data.export` | Export lists (CSV) | ✓ | | | |  ✓ |
 | `profile.own` | Read own profile, edit own contact number and emergency contacts, export own data | ✓ | ✓ | ✓ | ✓ | |
@@ -71,7 +72,7 @@ Scoping rule: every list query is filtered to the user's own rows unless the use
 | Retention | Pings (event and routine): 10 working days. Routine duty rows (times and post only, no location): kept, period is the owner's call (suggested 1 year). Site report photos: 1 year (assumption). Audit log: 3 years (assumption). Notifications log: 6 months (assumption). Inactive accounts: reviewed yearly. | Pruned nightly (S6.3). Non-ping periods still need owner confirmation |
 | Access control | Roles with an editable permission matrix, locked cells, a no escalation rule, policies, grants, scoped queries, admin-only location | Done (M2) |
 | Audit trail | See section 4 | Done (S6.1) |
-| Right to access | `GET /api/me/data-export` gives a person their own data as JSON | Done (S6.2) |
+| Right to access | `GET /api/me/data-export` gives a person their own data as JSON. My accomplishments (Me tab) also gives a person their own duty summary, a printable one-page summary (PDF) and an editable Word report for any period up to one year. | Done (S6.2, S8.1) |
 | Right to correct | People edit their own contact number and emergency contacts. Other corrections through the admin. | Done (S2.3) |
 | Right to object or withdraw | A person can withdraw location consent. They then cannot start duty, and the admin is told so they can reassign. | Done (S4.2) |
 | Security measures | HTTPS only, hashed passwords (bcrypt), private file storage, encrypted backups, least privilege on the server | Passwords and private storage are done. HTTPS, backups and server setup come with S6.5 |
@@ -108,6 +109,7 @@ Write an AUDIT_LOG row for:
 - Any view of location data: map load, trail view (one row per request, not per pin), for event and routine duty
 - Routine duty: `duty_session.started` (with the post) and `duty_session.ended` (with the source: user, system, admin, switched or withdrawn)
 - Reading site reports: `report.feed_viewed` (one row for each feed request), `report.viewed`, `report.photo_viewed`, and `attention.viewed`.
+- Accomplishment summaries: `accomplishments.viewed` (one row each time an admin reads one person or the office) and `accomplishments.exported` (the office CSV, or another person's Word report). A person reading or downloading their own summary is not audited.
 - Reviewer marshals changed: `report_reviewers.changed` (before and after ids).
 - Emergency reports: `emergency.sent`, `emergency.acknowledged`, `emergency.resolved`, and every time a reviewer opens one (`emergency.location_viewed` when it carries a place, otherwise `emergency.viewed`) or its photo (`emergency.photo_viewed`). The place is location data: only the two global reviewer marshals and holders of `reports.view` can read it.
 - Any delete: memo, event, requirement, emergency contact

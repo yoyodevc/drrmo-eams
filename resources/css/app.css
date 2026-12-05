@@ -264,3 +264,27 @@
     font-size: 0.75rem;
     padding: 0.25rem 0.5rem;
 }
+
+/*
+ * Accomplishment sheets (Records). The sheet sits in a portal next to #app and shows only when printing.
+ * Printing hides the app, so "Save as PDF" gives one clean A4 page.
+ */
+.print-sheet {
+    display: none;
+}
+@media print {
+    @page {
+        size: A4;
+        margin: 16mm;
+    }
+    #app,
+    #boot {
+        display: none !important;
+    }
+    body {
+        background: #fff;
+    }
+    .print-sheet {
+        display: block;
+    }
+}

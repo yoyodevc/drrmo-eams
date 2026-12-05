@@ -167,3 +167,6 @@ These tables list every other route so the reference is complete. They give the 
 | `POST /api/consent/location`, `DELETE /api/consent/location` | Agree to location tracking, or withdraw |
 | `GET /api/audit-logs` | Audit log with filters (actor, action, entity, date) |
 | `GET /api/me/data-export` | The person's own data as JSON |
+| `GET /api/accomplishments/me`, `GET /api/accomplishments/me/report.docx` | Own accomplishment summary, and the own Word report. `from` and `to` (Y-m-d), at most one year, default this month |
+| `GET /api/accomplishments/people/{code}`, `GET /api/accomplishments/people/{code}/report.docx` | One person's summary or Word report (`accomplishments.view_all`, audited) |
+| `GET /api/accomplishments/office`, `GET /api/accomplishments/office.csv` | Office totals and people list, or the list as CSV (CSV also needs `data.export`). Audited |
