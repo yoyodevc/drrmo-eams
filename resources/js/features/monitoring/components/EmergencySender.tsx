@@ -85,20 +85,22 @@ export function MyEmergencyList() {
 }
 
 // showList false leaves "Your emergency reports" to the page, so it can sit outside a card.
-// autoOpen shows the form at once and onClose runs on Cancel or after a send, for a sheet.
+// variant "sheet" opens the form at once with no card around it and no Cancel: the sheet has its
+// own header and close button. onClose runs on Cancel or after a send.
 export function EmergencySender({
     target,
     showList = true,
-    autoOpen = false,
+    variant = 'card',
     onClose,
 }: {
     target: TrackTarget;
     showList?: boolean;
-    autoOpen?: boolean;
+    variant?: 'card' | 'sheet';
     onClose?: () => void;
 }) {
+    const sheet = variant === 'sheet';
     const queryClient = useQueryClient();
-    const [open, setOpen] = useState(autoOpen);
+    const [open, setOpen] = useState(sheet);
     const [type, setType] = useState<EmergencyType>('medical');
     const [note, setNote] = useState('');
     const [photo, setPhoto] = useState<Blob | null>(null);
@@ -149,7 +151,7 @@ export function EmergencySender({
     }
 
     return (
-        <div className="mt-3">
+        <div className={sheet ? '' : 'mt-3'}>
             {queued && (
                 <div
                     role="status"
@@ -164,7 +166,11 @@ export function EmergencySender({
                 </div>
             )}
 
-            {!open ? (
+            {!open && sheet ? (
+                <Button block variant="secondary" onClick={() => onClose?.()}>
+                    Close
+                </Button>
+            ) : !open ? (
                 <Button
                     block
                     variant="danger"
@@ -178,19 +184,21 @@ export function EmergencySender({
                 </Button>
             ) : (
                 <form
-                    className="rounded-card bg-white ring-1 ring-stone-200"
+                    className={sheet ? '' : 'rounded-card bg-white ring-1 ring-stone-200'}
                     onSubmit={(e) => {
                         e.preventDefault();
                         if (!send.isPending) send.mutate();
                     }}
                 >
-                    <div className="flex items-center justify-between gap-3 border-b border-stone-200 px-4 py-3">
-                        <p className="font-semibold text-stone-900">Report an emergency</p>
-                        <span className="text-xs font-semibold tracking-wide text-red-700 uppercase">
-                            Urgent
-                        </span>
-                    </div>
-                    <div className="p-4">
+                    {!sheet && (
+                        <div className="flex items-center justify-between gap-3 border-b border-stone-200 px-4 py-3">
+                            <p className="font-semibold text-stone-900">Report an emergency</p>
+                            <span className="text-xs font-semibold tracking-wide text-red-700 uppercase">
+                                Urgent
+                            </span>
+                        </div>
+                    )}
+                    <div className={sheet ? '' : 'p-4'}>
                         <fieldset>
                             <legend className="text-sm font-medium text-stone-800">
                                 What kind of emergency?
@@ -201,7 +209,7 @@ export function EmergencySender({
                                     return (
                                         <label
                                             key={t.value}
-                                            className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-control border px-3 text-base transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-maroon-600 ${on ? 'border-red-700 bg-red-50 font-semibold text-red-900 ring-1 ring-red-700 ring-inset' : 'border-stone-300 bg-white font-medium text-stone-800 hover:bg-stone-50 active:bg-stone-100'}`}
+                                            className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-control border px-3 text-base transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-maroon-600 ${on ? 'border-stone-900 bg-stone-50 font-semibold text-stone-900 ring-1 ring-stone-900 ring-inset' : 'border-stone-300 bg-white font-medium text-stone-700 hover:bg-stone-50 active:bg-stone-100'}`}
                                         >
                                             <input
                                                 type="radio"
@@ -213,7 +221,7 @@ export function EmergencySender({
                                             />
                                             <TypeIcon
                                                 type={t.value}
-                                                className={`size-5 shrink-0 ${on ? 'text-red-700' : 'text-stone-500'}`}
+                                                className={`size-5 shrink-0 ${on ? 'text-red-700' : 'text-stone-400'}`}
                                             />
                                             {t.label}
                                         </label>
@@ -271,26 +279,30 @@ export function EmergencySender({
                             type="submit"
                             variant="danger"
                             block
-                            className="mt-3"
+                            className={sheet ? 'mt-5' : 'mt-3'}
                             loading={send.isPending}
                         >
                             {send.isPending ? 'Sending...' : 'Send emergency'}
                         </Button>
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            block
-                            className="mt-1 text-stone-700 hover:bg-stone-100"
-                            onClick={() => {
-                                setOpen(false);
-                                onClose?.();
-                            }}
-                        >
-                            Cancel
-                        </Button>
-                        <p className="mt-2 text-center text-xs text-pretty text-stone-500">
-                            Your latest location ping is sent with it.
-                        </p>
+                        {!sheet && (
+                            <>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    block
+                                    className="mt-1 text-stone-700 hover:bg-stone-100"
+                                    onClick={() => {
+                                        setOpen(false);
+                                        onClose?.();
+                                    }}
+                                >
+                                    Cancel
+                                </Button>
+                                <p className="mt-2 text-center text-xs text-pretty text-stone-500">
+                                    Your latest location ping is sent with it.
+                                </p>
+                            </>
+                        )}
                     </div>
                 </form>
             )}
