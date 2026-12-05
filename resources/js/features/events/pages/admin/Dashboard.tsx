@@ -30,6 +30,7 @@ import { ApiError } from '@/shared/api/client';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
+import { MotionGate, stagger, useCountUp, useInView, useNewIds } from '@/shared/ui/motion';
 
 type TodayEvent = DashboardData['today_events'][number];
 
@@ -88,6 +89,27 @@ function LiveDot({ pulse = false }: { pulse?: boolean }) {
     );
 }
 
+// A number that rolls to its new value after each refresh. Screen readers get the final value.
+function CountUp({ value }: { value: number }) {
+    const shown = useCountUp(value);
+    return (
+        <>
+            <span aria-hidden="true">{shown}</span>
+            <span className="sr-only">{value}</span>
+        </>
+    );
+}
+
+// Holds the motion of a block lower on the page until it scrolls into view.
+function OnView({ children }: { children: ReactNode }) {
+    const [ref, seen] = useInView<HTMLDivElement>();
+    return (
+        <div ref={ref} className={seen ? undefined : 'motion-paused'}>
+            <MotionGate value={seen}>{children}</MotionGate>
+        </div>
+    );
+}
+
 // One count in the top row. Two per row on phones, four on desktop.
 function Stat({
     icon,
@@ -95,16 +117,19 @@ function Stat({
     value,
     note,
     tone = 'plain',
+    index,
 }: {
     icon: ReactNode;
     label: string;
     value: number;
     note: string;
     tone?: 'plain' | 'live' | 'urgent';
+    index: number;
 }) {
     return (
         <div
-            className={`rounded-card bg-white p-4 ring-1 sm:p-5 ${tone === 'urgent' ? 'ring-ember-200' : 'ring-stone-200'}`}
+            style={stagger(index)}
+            className={`enter rounded-card bg-white p-4 ring-1 transition-shadow duration-150 hover:shadow-raised sm:p-5 ${tone === 'urgent' ? 'ring-ember-200' : 'ring-stone-200'}`}
         >
             <dt className="flex items-center gap-2 text-sm font-medium text-stone-600">
                 <span className={tone === 'urgent' ? 'text-ember-700' : 'text-stone-500'}>
@@ -116,7 +141,7 @@ function Stat({
             <dd
                 className={`mt-2 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl ${tone === 'urgent' ? 'text-ember-700' : 'text-stone-900'}`}
             >
-                {value}
+                <CountUp value={value} />
             </dd>
             <dd className="mt-0.5 text-xs text-pretty text-stone-500 sm:text-sm">{note}</dd>
         </div>
@@ -129,6 +154,7 @@ function Panel({
     intro,
     count,
     action,
+    index,
     children,
 }: {
     id: string;
@@ -136,12 +162,14 @@ function Panel({
     intro: string;
     count?: number;
     action?: ReactNode;
+    index: number;
     children: ReactNode;
 }) {
     return (
         <section
             aria-labelledby={id}
-            className="@container overflow-hidden rounded-card bg-white ring-1 ring-stone-200"
+            style={stagger(index)}
+            className="enter @container overflow-hidden rounded-card bg-white ring-1 ring-stone-200"
         >
             <header className="flex items-start justify-between gap-4 px-4 py-4 sm:px-6">
                 <div className="min-w-0">
@@ -152,7 +180,7 @@ function Panel({
                         {title}
                         {count !== undefined && (
                             <span className="text-sm font-normal text-stone-500 tabular-nums">
-                                {count}
+                                <CountUp value={count} />
                             </span>
                         )}
                     </h2>
@@ -178,19 +206,24 @@ function AllClear({ icon, text }: { icon: ReactNode; text: string }) {
 
 // One person per row. In a narrow list the right side drops under the name, so names never
 // get cut to a letter. From 448 px of list width it sits on the right.
+// Rows enter one after another on the first load. A row that a later refresh adds glows once.
 function PeopleRows({
     rows,
     aside,
+    start,
 }: {
     rows: DashboardRow[];
     aside: (row: DashboardRow) => ReactNode;
+    start: number;
 }) {
+    const fresh = useNewIds(rows.map((row) => row.id));
     return (
         <ul className="divide-y divide-stone-100 border-t border-stone-200">
-            {rows.map((row) => (
+            {rows.map((row, index) => (
                 <li
                     key={row.id}
-                    className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-6 @md:grid-cols-[auto_minmax(0,1fr)_auto]"
+                    style={stagger(start + index)}
+                    className={`${fresh.has(row.id) ? 'row-new' : 'enter'} grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-6 @md:grid-cols-[auto_minmax(0,1fr)_auto]`}
                 >
                     <span
                         className="flex size-9 shrink-0 items-center justify-center rounded-full bg-maroon-50 text-sm font-semibold text-maroon-800"
@@ -228,7 +261,9 @@ function Staffing({ event, live }: { event: TodayEvent; live: boolean }) {
         <div className="col-start-2 @lg:col-start-3 @lg:text-right">
             <p className="flex items-center gap-1.5 text-sm text-stone-600 tabular-nums @lg:justify-end">
                 <PeopleIcon className="size-4 shrink-0 text-stone-500" />
-                <span className="font-semibold text-stone-900">{filled}</span>
+                <span className="font-semibold text-stone-900">
+                    <CountUp value={filled} />
+                </span>
                 <span>
                     of {total} {live ? 'on duty' : 'assigned'}
                 </span>
@@ -238,7 +273,7 @@ function Staffing({ event, live }: { event: TodayEvent; live: boolean }) {
                 aria-hidden="true"
             >
                 <div
-                    className={`h-full rounded-full ${live ? 'bg-ember-500' : 'bg-maroon-700'}`}
+                    className={`grow-x h-full rounded-full transition-[width] duration-700 ease-out ${live ? 'bg-ember-500' : 'bg-maroon-700'}`}
                     style={{ width: `${share * 100}%` }}
                 />
             </div>
@@ -246,7 +281,8 @@ function Staffing({ event, live }: { event: TodayEvent; live: boolean }) {
     );
 }
 
-function TodayEvents({ events, now }: { events: TodayEvent[]; now: number }) {
+function TodayEvents({ events, now, start }: { events: TodayEvent[]; now: number; start: number }) {
+    const fresh = useNewIds(events.map((event) => event.id));
     if (events.length === 0) {
         return (
             <div className="flex flex-col items-center border-t border-stone-200 px-6 py-10 text-center">
@@ -263,14 +299,18 @@ function TodayEvents({ events, now }: { events: TodayEvent[]; now: number }) {
 
     return (
         <ul className="divide-y divide-stone-100 border-t border-stone-200">
-            {events.map((event) => {
+            {events.map((event, index) => {
                 const live = isLive(event, now);
                 const over = new Date(event.ends_at).getTime() <= now;
                 return (
-                    <li key={event.id}>
+                    <li
+                        key={event.id}
+                        style={stagger(start + index)}
+                        className={fresh.has(event.id) ? 'row-new' : 'enter'}
+                    >
                         <Link
                             to={`/admin/events/${event.id}`}
-                            className="group grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-3 px-4 py-4 transition-colors hover:bg-stone-50 sm:px-6 @lg:grid-cols-[5rem_minmax(0,1fr)_9rem] @lg:gap-x-5"
+                            className="group grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-3 px-4 py-4 transition-colors duration-150 hover:bg-stone-50 active:bg-stone-100 sm:px-6 @lg:grid-cols-[5rem_minmax(0,1fr)_9rem] @lg:gap-x-5"
                         >
                             <div className="self-start text-sm tabular-nums">
                                 <p className="font-semibold text-stone-900">
@@ -282,7 +322,7 @@ function TodayEvents({ events, now }: { events: TodayEvent[]; now: number }) {
                             </div>
                             <div className="min-w-0">
                                 <p
-                                    className={`truncate font-semibold group-hover:text-maroon-700 ${over ? 'text-stone-500' : 'text-stone-900'}`}
+                                    className={`truncate font-semibold transition-colors duration-150 group-hover:text-maroon-700 ${over ? 'text-stone-500' : 'text-stone-900'}`}
                                 >
                                     {event.title}
                                 </p>
@@ -324,9 +364,19 @@ function TodayEvents({ events, now }: { events: TodayEvent[]; now: number }) {
 type Stats = DashboardData['stats'];
 
 // The title and short intro over the two lower sections.
-function SectionHeading({ id, title, intro }: { id: string; title: string; intro: string }) {
+function SectionHeading({
+    id,
+    title,
+    intro,
+    index,
+}: {
+    id: string;
+    title: string;
+    intro: string;
+    index: number;
+}) {
     return (
-        <div>
+        <div className="enter" style={stagger(index)}>
             <h2 id={id} className="text-lg font-semibold text-stone-900">
                 {title}
             </h2>
@@ -345,23 +395,26 @@ type SystemItem = {
 };
 
 // One count that opens its screen. Cells share hairlines, like a table, so the strip reads as one block.
-function SystemCell({ item }: { item: SystemItem }) {
+function SystemCell({ item, index }: { item: SystemItem; index: number }) {
     return (
-        <li className="border-r border-b border-stone-200 last:odd:col-span-2 @xl:last:odd:col-span-1">
+        <li
+            style={stagger(index)}
+            className="enter border-r border-b border-stone-200 last:odd:col-span-2 @xl:last:odd:col-span-1"
+        >
             <Link
                 to={item.to}
-                className="group flex h-full flex-col p-4 transition-colors hover:bg-stone-50"
+                className="group flex h-full flex-col p-4 transition-colors duration-150 hover:bg-stone-50 active:bg-stone-100"
             >
                 <span className="flex items-center justify-between">
                     <span className={item.urgent ? 'text-ember-700' : 'text-stone-500'}>
                         {item.icon}
                     </span>
-                    <ChevronIcon className="size-4 -rotate-90 text-stone-300 transition-colors group-hover:text-maroon-700" />
+                    <ChevronIcon className="size-4 -rotate-90 text-stone-300 transition duration-150 group-hover:translate-x-0.5 group-hover:text-maroon-700" />
                 </span>
                 <span
                     className={`mt-2 text-3xl font-semibold tracking-tight tabular-nums ${item.urgent ? 'text-ember-700' : 'text-stone-900'}`}
                 >
-                    {item.value}
+                    <CountUp value={item.value} />
                 </span>
                 <span className="mt-1 text-sm leading-snug font-medium text-stone-800 group-hover:text-maroon-700">
                     {item.label}
@@ -377,7 +430,7 @@ function SystemCell({ item }: { item: SystemItem }) {
     );
 }
 
-function Attention({ data }: { data: DashboardData }) {
+function Attention({ data, start }: { data: DashboardData; start: number }) {
     const items: SystemItem[] = [];
     if (data.emergencies) {
         items.push({
@@ -441,13 +494,21 @@ function Attention({ data }: { data: DashboardData }) {
                 id="attention-heading"
                 title="Across the system"
                 intro="What is waiting in the other areas. Open a count to deal with it."
+                index={start}
             />
             <div className="mt-4 space-y-6">
                 {items.length > 0 && (
-                    <div className="@container overflow-hidden rounded-card bg-white ring-1 ring-stone-200">
+                    <div
+                        style={stagger(start + 1)}
+                        className="enter @container overflow-hidden rounded-card bg-white ring-1 ring-stone-200"
+                    >
                         <ul className="-mr-px -mb-px grid grid-cols-2 @xl:grid-cols-3 @4xl:grid-cols-5">
-                            {items.map((item) => (
-                                <SystemCell key={item.label} item={item} />
+                            {items.map((item, index) => (
+                                <SystemCell
+                                    key={item.label}
+                                    item={item}
+                                    index={start + 2 + index}
+                                />
                             ))}
                         </ul>
                     </div>
@@ -455,6 +516,7 @@ function Attention({ data }: { data: DashboardData }) {
                 {memos && (
                     <Panel
                         id="memos-heading"
+                        index={start + 2}
                         title="Latest memos"
                         intro={
                             memos.this_week === 1
@@ -478,11 +540,15 @@ function Attention({ data }: { data: DashboardData }) {
                             />
                         ) : (
                             <ul className="divide-y divide-stone-100 border-t border-stone-200">
-                                {memos.recent.map((memo) => (
-                                    <li key={memo.id}>
+                                {memos.recent.map((memo, index) => (
+                                    <li
+                                        key={memo.id}
+                                        className="enter"
+                                        style={stagger(start + 3 + index)}
+                                    >
                                         <Link
                                             to={`/admin/memos/${memo.id}`}
-                                            className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-stone-50 sm:px-6"
+                                            className="group flex items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-stone-50 active:bg-stone-100 sm:px-6"
                                         >
                                             <span className="min-w-0 flex-1">
                                                 <span className="block truncate font-medium text-stone-900 group-hover:text-maroon-700">
@@ -492,7 +558,7 @@ function Attention({ data }: { data: DashboardData }) {
                                                     {memo.category} · {when(memo.posted_at)}
                                                 </span>
                                             </span>
-                                            <ChevronIcon className="size-4 shrink-0 -rotate-90 text-stone-300 transition-colors group-hover:text-maroon-700" />
+                                            <ChevronIcon className="size-4 shrink-0 -rotate-90 text-stone-300 transition duration-150 group-hover:translate-x-0.5 group-hover:text-maroon-700" />
                                         </Link>
                                     </li>
                                 ))}
@@ -505,21 +571,37 @@ function Attention({ data }: { data: DashboardData }) {
     );
 }
 
+// A whole number or a decimal rolls. No value reads "--".
+function StatValue({ value, suffix = '' }: { value: number | null; suffix?: string }) {
+    if (value === null) return <>--</>;
+    return (
+        <>
+            <CountUp value={value} />
+            {suffix}
+        </>
+    );
+}
+
 function StatCard({
     title,
     period,
     value,
     unit,
+    index,
     children,
 }: {
     title: string;
     period: string;
-    value: string;
+    value: ReactNode;
     unit: string;
+    index: number;
     children: ReactNode;
 }) {
     return (
-        <article className="flex flex-col rounded-card bg-white p-5 ring-1 ring-stone-200 sm:p-6">
+        <article
+            style={stagger(index)}
+            className="enter flex flex-col rounded-card bg-white p-5 ring-1 ring-stone-200 transition-shadow duration-150 hover:shadow-raised sm:p-6"
+        >
             <h3 className="font-semibold text-stone-900">{title}</h3>
             <p className="mt-0.5 text-sm text-stone-500">{period}</p>
             <p className="mt-4 flex items-baseline gap-1.5 tabular-nums">
@@ -551,7 +633,7 @@ function Split({ stats }: { stats: Stats['attendance'] }) {
     return (
         <div>
             <div
-                className="flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-stone-100"
+                className="reveal-x flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-stone-100"
                 aria-hidden="true"
             >
                 {parts.map(
@@ -559,7 +641,7 @@ function Split({ stats }: { stats: Stats['attendance'] }) {
                         part.n > 0 && (
                             <span
                                 key={part.label}
-                                className={part.bar}
+                                className={`${part.bar} transition-[width] duration-700 ease-out`}
                                 style={{ width: `${(part.n / stats.total) * 100}%` }}
                             />
                         ),
@@ -602,8 +684,9 @@ function WeekBars({ weeks }: { weeks: Stats['duty_hours']['weeks'] }) {
                     <span
                         key={w.week}
                         title={`Week of ${label(w.week)}: ${w.hours} h`}
-                        className={`flex-1 rounded-t-sm transition-colors hover:bg-maroon-800 ${index === weeks.length - 1 ? 'bg-maroon-700' : 'bg-maroon-200'}`}
+                        className={`grow-y flex-1 rounded-t-sm transition-[height,background-color] duration-500 ease-out hover:bg-maroon-800 ${index === weeks.length - 1 ? 'bg-maroon-700' : 'bg-maroon-200'}`}
                         style={{
+                            ...stagger(index),
                             height: `${Math.max(w.hours > 0 ? 6 : 2, (w.hours / max) * 100)}%`,
                         }}
                     />
@@ -632,31 +715,33 @@ function Trend({ points }: { points: (number | null)[] }) {
     const path = dots.map((d, i) => `${i === 0 ? 'M' : 'L'}${d.x},${d.y}`).join(' ');
     return (
         <figure>
-            <svg
-                viewBox="0 0 160 56"
-                preserveAspectRatio="none"
-                className="h-32 w-full overflow-visible border-b border-stone-200"
-                fill="none"
-                role="img"
-                aria-label={`Median hours to acknowledge, by week: ${points.map((p) => (p === null ? 'no data' : `${p} h`)).join(', ')}.`}
-            >
-                <path
-                    d={path}
-                    className="stroke-maroon-700"
-                    strokeWidth={2}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    vectorEffect="non-scaling-stroke"
-                />
-            </svg>
-            <div className="relative -mt-32 h-32" aria-hidden="true">
-                {dots.map((d) => (
-                    <span
-                        key={d.x}
-                        className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white ${d.last ? 'size-2.5 bg-maroon-700' : 'size-2 bg-maroon-300'}`}
-                        style={{ left: `${(d.x / 160) * 100}%`, top: `${(d.y / 56) * 100}%` }}
+            <div className="reveal-x">
+                <svg
+                    viewBox="0 0 160 56"
+                    preserveAspectRatio="none"
+                    className="h-32 w-full overflow-visible border-b border-stone-200"
+                    fill="none"
+                    role="img"
+                    aria-label={`Median hours to acknowledge, by week: ${points.map((p) => (p === null ? 'no data' : `${p} h`)).join(', ')}.`}
+                >
+                    <path
+                        d={path}
+                        className="stroke-maroon-700"
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        vectorEffect="non-scaling-stroke"
                     />
-                ))}
+                </svg>
+                <div className="relative -mt-32 h-32" aria-hidden="true">
+                    {dots.map((d) => (
+                        <span
+                            key={d.x}
+                            className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white ${d.last ? 'size-2.5 bg-maroon-700' : 'size-2 bg-maroon-300'}`}
+                            style={{ left: `${(d.x / 160) * 100}%`, top: `${(d.y / 56) * 100}%` }}
+                        />
+                    ))}
+                </div>
             </div>
             <figcaption className="mt-1.5 flex justify-between text-xs text-stone-500">
                 <span>5 weeks ago</span>
@@ -670,12 +755,12 @@ function TypeRows({ types }: { types: Stats['events_by_type']['types'] }) {
     const max = Math.max(...types.map((t) => t.count), 1);
     return (
         <ul className="space-y-3">
-            {types.map((type) => (
+            {types.map((type, index) => (
                 <li key={type.name} className="text-sm">
                     <span className="flex items-baseline justify-between gap-3">
                         <span className="min-w-0 truncate text-stone-700">{type.name}</span>
                         <span className="font-medium text-stone-900 tabular-nums">
-                            {type.count}
+                            <CountUp value={type.count} />
                         </span>
                     </span>
                     <span
@@ -683,8 +768,8 @@ function TypeRows({ types }: { types: Stats['events_by_type']['types'] }) {
                         aria-hidden="true"
                     >
                         <span
-                            className="block h-full rounded-full bg-maroon-700"
-                            style={{ width: `${(type.count / max) * 100}%` }}
+                            className="grow-x block h-full rounded-full bg-maroon-700 transition-[width] duration-700 ease-out"
+                            style={{ ...stagger(index), width: `${(type.count / max) * 100}%` }}
                         />
                     </span>
                 </li>
@@ -693,7 +778,7 @@ function TypeRows({ types }: { types: Stats['events_by_type']['types'] }) {
     );
 }
 
-function Statistics({ stats }: { stats: Stats }) {
+function Statistics({ stats, start }: { stats: Stats; start: number }) {
     const { attendance, duty_hours: hours, acknowledge, events_by_type: types } = stats;
     const pct =
         attendance.total > 0 ? Math.round((attendance.on_time / attendance.total) * 100) : null;
@@ -703,12 +788,14 @@ function Statistics({ stats }: { stats: Stats }) {
                 id="stats-heading"
                 title="Statistics"
                 intro="From finished duties and published events."
+                index={start}
             />
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard
                     title="Attendance"
                     period={`${attendance.month}, started duties`}
-                    value={pct === null ? '--' : `${pct}%`}
+                    index={start + 1}
+                    value={<StatValue value={pct} suffix="%" />}
                     unit="on time"
                 >
                     {attendance.total > 0 ? (
@@ -720,7 +807,8 @@ function Statistics({ stats }: { stats: Stats }) {
                 <StatCard
                     title="Duty hours"
                     period="Last 8 weeks"
-                    value={String(hours.total)}
+                    index={start + 2}
+                    value={<StatValue value={hours.total} />}
                     unit="hours"
                 >
                     {hours.total > 0 ? (
@@ -732,9 +820,8 @@ function Statistics({ stats }: { stats: Stats }) {
                 <StatCard
                     title="Time to acknowledge"
                     period="Last 30 days"
-                    value={
-                        acknowledge.median_hours === null ? '--' : String(acknowledge.median_hours)
-                    }
+                    index={start + 3}
+                    value={<StatValue value={acknowledge.median_hours} />}
                     unit="h median"
                 >
                     <Trend points={acknowledge.trend} />
@@ -742,7 +829,8 @@ function Statistics({ stats }: { stats: Stats }) {
                 <StatCard
                     title="Events by type"
                     period="Last 6 months, top 5"
-                    value={String(types.total)}
+                    index={start + 4}
+                    value={<StatValue value={types.total} />}
                     unit="events"
                 >
                     {types.types.length > 0 ? (
@@ -828,20 +916,22 @@ export function Dashboard() {
         <div className="mx-auto max-w-[1440px]">
             <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
                 <div>
-                    <div className="brand-stripe h-1 w-12 rounded-full" aria-hidden="true" />
-                    <h1 className="mt-4 text-2xl font-semibold tracking-tight text-stone-900">
+                    <div className="brand-stripe grow-x h-1 w-12 rounded-full" aria-hidden="true" />
+                    <h1 className="enter mt-4 text-2xl font-semibold tracking-tight text-stone-900">
                         Dashboard
                     </h1>
-                    <p className="mt-1 text-stone-600">{longDay.format(today)}</p>
+                    <p className="enter mt-1 text-stone-600" style={stagger(1)}>
+                        {longDay.format(today)}
+                    </p>
                 </div>
                 {data.isSuccess && (
-                    <div className="flex items-center gap-1 text-sm text-stone-500">
-                        <p className="tabular-nums" aria-live="polite">
+                    <div className="fade-in flex items-center gap-1 text-sm text-stone-500">
+                        <p key={now} className="fade-in tabular-nums" aria-live="polite">
                             Updated {time.format(new Date(now))}
                         </p>
                         <button
                             type="button"
-                            className="flex size-10 items-center justify-center rounded-control text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900 disabled:opacity-50"
+                            className="flex size-10 items-center justify-center rounded-control text-stone-600 transition duration-150 hover:bg-stone-100 hover:text-stone-900 active:scale-95 disabled:opacity-50"
                             aria-label="Refresh now"
                             disabled={data.isFetching}
                             onClick={() => void data.refetch()}
@@ -878,12 +968,14 @@ export function Dashboard() {
                         <Stat
                             icon={<CalendarIcon className="size-4" />}
                             label="Events today"
+                            index={2}
                             value={events.length}
                             note={liveEvents > 0 ? `${liveEvents} happening now` : 'Published only'}
                         />
                         <Stat
                             icon={<PeopleIcon className="size-4" />}
                             label="On duty now"
+                            index={3}
                             value={onDuty.length}
                             note={
                                 assignedToday > 0
@@ -895,6 +987,7 @@ export function Dashboard() {
                         <Stat
                             icon={<AlertIcon className="size-4" />}
                             label="Late to start"
+                            index={4}
                             value={late.length}
                             note="30 min past shift start"
                             tone={late.length > 0 ? 'urgent' : 'plain'}
@@ -902,6 +995,7 @@ export function Dashboard() {
                         <Stat
                             icon={<ClockIcon className="size-4" />}
                             label="Not acknowledged"
+                            index={5}
                             value={waiting.length}
                             note="Assigned, not confirmed"
                         />
@@ -913,6 +1007,7 @@ export function Dashboard() {
                         <div className="min-w-0 space-y-6 lg:col-span-2 lg:col-start-4 lg:row-start-1">
                             <Panel
                                 id="late-heading"
+                                index={7}
                                 title="Late to start"
                                 intro="Shift started 30 minutes ago. Duty not started."
                                 count={late.length}
@@ -925,6 +1020,7 @@ export function Dashboard() {
                                 ) : (
                                     <PeopleRows
                                         rows={late}
+                                        start={8}
                                         aside={(row) => (
                                             <>
                                                 {row.starts_at && (
@@ -951,6 +1047,7 @@ export function Dashboard() {
 
                             <Panel
                                 id="waiting-heading"
+                                index={8}
                                 title="Not acknowledged"
                                 intro="Assigned to an upcoming duty, not confirmed yet."
                                 count={waiting.length}
@@ -963,6 +1060,7 @@ export function Dashboard() {
                                 ) : (
                                     <PeopleRows
                                         rows={waiting}
+                                        start={9}
                                         aside={(row) => (
                                             <>
                                                 <span
@@ -985,6 +1083,7 @@ export function Dashboard() {
                         <div className="min-w-0 space-y-6 lg:col-span-3 lg:row-start-1">
                             <Panel
                                 id="today-heading"
+                                index={6}
                                 title="Today's events"
                                 intro="Open an event to see its duties and people."
                                 count={events.length}
@@ -998,11 +1097,12 @@ export function Dashboard() {
                                     </Link>
                                 }
                             >
-                                <TodayEvents events={events} now={now} />
+                                <TodayEvents events={events} now={now} start={7} />
                             </Panel>
 
                             <Panel
                                 id="on-duty-heading"
+                                index={7}
                                 title="On duty now"
                                 intro="Started duty and have not ended it."
                                 count={onDuty.length}
@@ -1015,6 +1115,7 @@ export function Dashboard() {
                                 ) : (
                                     <PeopleRows
                                         rows={onDuty}
+                                        start={8}
                                         aside={(row) => (
                                             <>
                                                 <span
@@ -1037,8 +1138,12 @@ export function Dashboard() {
                         </div>
                     </div>
 
-                    <Attention data={data.data} />
-                    <Statistics stats={data.data.stats} />
+                    <OnView>
+                        <Attention data={data.data} start={0} />
+                    </OnView>
+                    <OnView>
+                        <Statistics stats={data.data.stats} start={0} />
+                    </OnView>
                 </>
             )}
 

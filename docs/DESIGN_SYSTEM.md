@@ -288,6 +288,11 @@ Every email uses one shared layout: `app/Modules/Notifications/Views/email.blade
 - Short and quiet: 150 ms for hovers and color changes, 200 to 250 ms for sheets and dialogs, ease out.
 - Only one thing pulses: the live dot next to "On duty".
 - `prefers-reduced-motion` turns animation off. This is already handled in `app.css`.
+- Admin screens may use the entrance helpers in `app.css` and `shared/ui/motion.ts`. Blocks rise 10 px and fade in once (`enter`), one after another (`stagger(i)`). Bars grow from their start, charts wipe in from the left.
+- Numbers roll to their value with `useCountUp`. Screen readers get the final number only.
+- A row that a refresh adds tints orange once and fades back (`row-new`). Rows that were already there hold still.
+- Blocks below the fold wait until they scroll into view (`useInView` with `motion-paused`).
+- Hover lifts a card with `shadow-raised` only. Pressing a link row darkens it one step. No bounces, no scaling of cards, no motion that loops.
 
 ## 10. Accessibility
 
