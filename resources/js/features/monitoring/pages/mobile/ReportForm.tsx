@@ -71,7 +71,9 @@ export function ReportForm() {
 
     return (
         <div className="mx-auto max-w-2xl">
-            <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Site report</h1>
+            <h1 className="text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
+                Site report
+            </h1>
             <p className="mt-1 text-base text-pretty text-stone-600">
                 {slot.event} · due {clock.format(new Date(slot.due_at))}
                 {slot.status === 'overdue' && ' (overdue)'}

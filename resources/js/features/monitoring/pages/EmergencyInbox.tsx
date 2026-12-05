@@ -12,6 +12,7 @@ import { SegmentedControl } from '@/shared/ui/SegmentedControl';
 import {
     acknowledgeEmergency,
     emergencyPhotoUrl,
+    emergencySource,
     getEmergency,
     listEmergencies,
     resolveEmergency,
@@ -198,7 +199,9 @@ function Detail({
 
                 <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
                     <Fact label="Reported by">{e.reporter ?? 'Unknown'}</Fact>
-                    <Fact label="Event">{e.event.title ?? 'Event'}</Fact>
+                    <Fact label={e.routine ? 'Duty' : 'Event'}>
+                        {emergencySource({ routine: e.routine, event: e.event.title })}
+                    </Fact>
                     <div className="sm:col-span-2">
                         <dt className={eyebrow}>Place</dt>
                         <dd className="mt-1">
@@ -332,7 +335,8 @@ function Row({
                     </span>
                 </span>
                 <span className="mt-0.5 block text-sm text-stone-600">
-                    {e.reporter ?? 'Unknown'} · {e.event.title ?? 'Event'}
+                    {e.reporter ?? 'Unknown'} ·{' '}
+                    {emergencySource({ routine: e.routine, event: e.event.title })}
                 </span>
                 <span className="mt-1.5 block">
                     <StatusChip kind={chip.kind} label={chip.label} />

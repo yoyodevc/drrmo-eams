@@ -16,24 +16,76 @@ export type PingPoint = {
     captured_at: string;
 };
 
+// What a tracker sends points for: an event assignment, or a routine duty session.
+export type TrackTarget = { kind: 'event' | 'routine'; id: string };
+
+const pingUrl = (target: TrackTarget) =>
+    target.kind === 'routine'
+        ? `/api/me/duty-sessions/${target.id}/pings`
+        : `/api/me/assignments/${target.id}/pings`;
+
 export async function uploadPings(
-    assignmentId: string,
+    target: TrackTarget,
     points: PingPoint[],
 ): Promise<{ accepted: number; rejected: number }> {
-    const response = await api<{ data: { accepted: number; rejected: number } }>(
-        `/api/me/assignments/${assignmentId}/pings`,
-        { method: 'POST', body: JSON.stringify({ points }) },
-    );
+    const response = await api<{ data: { accepted: number; rejected: number } }>(pingUrl(target), {
+        method: 'POST',
+        body: JSON.stringify({ points }),
+    });
     return response.data;
+}
+
+// Routine duty: on duty without an event (for example a daily gate post). Needs `duty.routine`.
+export type DutySession = {
+    id: string;
+    post: { id: string; name: string } | null;
+    started_at: string;
+    ended_at: string | null;
+    end_source: 'user' | 'system' | 'admin' | 'switched' | 'withdrawn' | null;
+    auto_end_at: string;
+};
+
+export type MyDutySession = {
+    session: DutySession | null;
+    max_hours: number;
+};
+
+export async function getMyDutySession(): Promise<MyDutySession> {
+    const response = await api<{ data: MyDutySession }>('/api/me/duty-session');
+    return response.data;
+}
+
+// No post to pick: people move around on routine duty.
+export async function startRoutineDuty(): Promise<DutySession> {
+    const response = await api<{ data: DutySession }>('/api/me/duty-session/start', {
+        method: 'POST',
+    });
+    return response.data;
+}
+
+export async function endRoutineDuty(): Promise<void> {
+    await api('/api/me/duty-session/end', { method: 'POST' });
+}
+
+// An admin ends someone's routine duty from the live map.
+export async function endRoutineDutyFor(sessionId: string): Promise<void> {
+    await api(`/api/duty-sessions/${sessionId}/end`, { method: 'POST' });
 }
 
 // Live map and ping trail (S4.3, S4.4). Admin only: needs `location.view`.
 export type MapState = 'live' | 'stale' | 'none';
 
 export type MapPerson = {
-    assignment_id: string;
-    event_id: string;
+    // The assignment or session code. Unique across both kinds.
+    id: string;
+    kind: 'event' | 'routine';
+    assignment_id: string | null;
+    session_id: string | null;
+    event_id: string | null;
     event_title: string | null;
+    // The post of a routine duty, if the person picked one.
+    post: string | null;
+    started_at: string | null;
     name: string;
     state: MapState;
     ping: PingPoint | null;
@@ -41,14 +93,19 @@ export type MapPerson = {
 
 export type LatestMap = { people: MapPerson[]; stale_after_seconds: number; generated_at: string };
 
-export async function getLatestMap(eventId?: string): Promise<LatestMap> {
-    const query = eventId ? `?event_id=${eventId}` : '';
+// The filter: undefined for everyone, 'routine' for routine duty, otherwise an event code.
+export async function getLatestMap(filter?: string): Promise<LatestMap> {
+    const query = !filter ? '' : filter === 'routine' ? '?kind=routine' : `?event_id=${filter}`;
     const response = await api<{ data: LatestMap }>(`/api/map/latest${query}`);
     return response.data;
 }
 
-export async function getTrail(assignmentId: string): Promise<PingPoint[]> {
-    const response = await api<{ data: { points: PingPoint[] } }>(`/api/map/trail/${assignmentId}`);
+export async function getTrail(person: Pick<MapPerson, 'kind' | 'id'>): Promise<PingPoint[]> {
+    const url =
+        person.kind === 'routine'
+            ? `/api/map/trail/session/${person.id}`
+            : `/api/map/trail/${person.id}`;
+    const response = await api<{ data: { points: PingPoint[] } }>(url);
     return response.data.points;
 }
 
@@ -133,6 +190,8 @@ export type MyEmergency = {
     type: EmergencyType;
     note: string | null;
     event: string | null;
+    // Sent from routine duty, so there is no event.
+    routine: boolean;
     has_photo: boolean;
     status: MyEmergencyStatus;
     sent_at: string;
@@ -143,7 +202,7 @@ export type MyEmergency = {
 };
 
 export async function sendEmergency(input: {
-    assignmentId: string;
+    target: TrackTarget;
     clientId: string;
     type: EmergencyType;
     note: string;
@@ -155,7 +214,9 @@ export async function sendEmergency(input: {
     if (input.note) form.set('note', input.note);
     if (input.photo) form.set('photo', input.photo, 'photo.jpg');
     const response = await api<{ data: MyEmergency }>(
-        `/api/me/assignments/${input.assignmentId}/emergencies`,
+        input.target.kind === 'routine'
+            ? `/api/me/duty-sessions/${input.target.id}/emergencies`
+            : `/api/me/assignments/${input.target.id}/emergencies`,
         { method: 'POST', body: form },
     );
     return response.data;
@@ -176,7 +237,8 @@ export type ReviewEmergency = {
     escalated: boolean;
     sent_at: string;
     escalated_at: string | null;
-    event: { id: string; title: string | null };
+    event: { id: string | null; title: string | null };
+    routine: boolean;
     reporter: string | null;
     acknowledged_by: string | null;
     acknowledged_at: string | null;
@@ -262,6 +324,7 @@ export type Attention = {
         escalated: boolean;
         sent_at: string;
         event: string | null;
+        routine: boolean;
         reporter: string | null;
         acknowledged_by: string | null;
     }[];
@@ -285,4 +348,9 @@ export type Attention = {
 export async function getAttention(): Promise<Attention> {
     const response = await api<{ data: Attention }>('/api/attention');
     return response.data;
+}
+
+// Where an emergency came from, for lists and detail views.
+export function emergencySource(e: { routine: boolean; event: string | null }): string {
+    return e.routine ? 'Routine duty' : (e.event ?? 'Event');
 }

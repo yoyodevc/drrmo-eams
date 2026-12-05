@@ -1,12 +1,18 @@
 // Points captured on the phone wait here until the server has them. Kept in localStorage so a
 // reload or a dead signal does not lose them. Uploads go out in batches of up to 50 (S4.2).
-import type { PingPoint } from './api';
+import type { PingPoint, TrackTarget } from './api';
 
 export const BATCH_SIZE = 50;
 // Hard cap so a phone offline all day cannot fill its storage. Oldest points go first.
 export const MAX_QUEUED = 1000;
 
-const key = (assignmentId: string) => `drrmo.pings.${assignmentId}`;
+const key = (queueId: string) => `drrmo.pings.${queueId}`;
+
+// One queue per duty. Event duty keeps the old key (the assignment code) so points queued before an
+// update still go out. Routine duty gets its own prefix, so the two queues never mix.
+export function queueId(target: TrackTarget): string {
+    return target.kind === 'routine' ? `routine.${target.id}` : target.id;
+}
 
 export function readQueue(assignmentId: string): PingPoint[] {
     try {

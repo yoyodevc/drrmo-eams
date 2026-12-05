@@ -5,7 +5,10 @@ import type { EmergencyType } from './api';
 
 export interface QueuedEmergency {
     client_id: string;
+    // The assignment code, or the routine duty session code when kind is 'routine'.
     assignment_id: string;
+    // Missing on items queued before routine duty existed, which were all event duty.
+    kind?: 'event' | 'routine';
     type: EmergencyType;
     note: string;
     // A data URL of the resized photo, or null. Dropped first when the storage is full.

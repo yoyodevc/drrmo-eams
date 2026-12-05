@@ -85,7 +85,7 @@ it('returns the user with permissions and consent from /api/me', function () {
         ->assertJsonPath('data.consent.privacy_notice', true)
         ->assertJsonPath('data.consent.privacy_notice_outdated', false)
         ->assertJsonPath('data.consent.location_tracking', false)
-        ->assertJsonFragment(['permissions' => ['assignments.own', 'location.send_own', 'memos.view', 'messages.use', 'profile.own']])
+        ->assertJsonFragment(['permissions' => ['assignments.own', 'duty.routine', 'location.send_own', 'memos.view', 'messages.use', 'profile.own']])
         ->assertJsonMissingPath('data.password');
 });
 

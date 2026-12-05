@@ -1,6 +1,6 @@
 # Modules
 
-The app is split into seven domain modules plus a thin Core. Each of the 27 domain tables is owned by exactly one module. Only the owning module writes to its tables. Other modules read through the owner's public service or listen to its events.
+The app is split into seven domain modules plus a thin Core. Each of the 28 domain tables is owned by exactly one module. Only the owning module writes to its tables. Other modules read through the owner's public service or listen to its events.
 
 ## Rules for everyone
 
@@ -53,11 +53,11 @@ resources/js/features/<module>/
 | Access | ROLE, PERMISSION, ROLE_PERMISSION, PERMISSION_GRANT, REFRESH_TOKEN | Records |
 | Events | DUTY_TYPE, CAMPUS_LOCATION, EVENT_TYPE, EVENT, EVENT_DUTY_REQUIREMENT, ASSIGNMENT | Personnel, Access, Records |
 | Notifications | NOTIFICATION, PUSH_SUBSCRIPTION, ALERT_PREFERENCE | Events, Monitoring (listens only), Records (listens only), Personnel |
-| Monitoring | LOCATION_PING, SITE_REPORT, EMERGENCY_REPORT, REPORT_REVIEWER | Events, Access, Records |
+| Monitoring | LOCATION_PING, SITE_REPORT, EMERGENCY_REPORT, REPORT_REVIEWER, DUTY_SESSION | Events, Access, Records |
 | Information | MEMO, MESSAGE | Personnel, Records |
 | Records | AUDIT_LOG, CONSENT_RECORD | Personnel |
 
-Count: 5 + 5 + 6 + 3 + 4 + 2 + 2 = 27 tables. Each appears once. Each module also has a README in `app/Modules/<Module>/` and in `resources/js/features/<module>/`.
+Count: 5 + 5 + 6 + 3 + 5 + 2 + 2 = 28 tables. Each appears once. Each module also has a README in `app/Modules/<Module>/` and in `resources/js/features/<module>/`.
 
 ---
 
@@ -141,21 +141,23 @@ Count: 5 + 5 + 6 + 3 + 4 + 2 + 2 = 27 tables. Each appears once. Each module als
 
 ## Monitoring (GPS and site reports)
 
-- **Owns:** LOCATION_PING, SITE_REPORT, EMERGENCY_REPORT, REPORT_REVIEWER (added by the site report rework).
+- **Owns:** LOCATION_PING, SITE_REPORT, EMERGENCY_REPORT, REPORT_REVIEWER (added by the site report rework), DUTY_SESSION (routine duty without an event).
 - **Endpoints:**
-  - `POST /api/me/assignments/{assignment}/start-duty`, `POST /api/me/assignments/{assignment}/end-duty` (calls `AssignmentLookup`)
+  - `POST /api/me/assignments/{assignment}/start-duty` (ends the person's routine duty first, source `switched`), `POST /api/me/assignments/{assignment}/end-duty` (calls `AssignmentLookup`)
   - `POST /api/me/assignments/{assignment}/pings` (batch, throttled)
-  - `GET /api/map/latest?event_id=` (latest ping per on-duty person, writes audit entry)
-  - `GET /api/map/trail/{assignment}` (pings for one assignment, writes audit entry)
+  - Routine duty (`duty.routine` and `location.send_own`): `GET /api/me/duty-session` (open session or null, and the hour limit), `POST /api/me/duty-session/start` (optional `post_id`, the app sends none), `POST /api/me/duty-session/end`, `POST /api/me/duty-sessions/{duty_session}/pings` (batch, throttled), `POST /api/me/duty-sessions/{duty_session}/emergencies`. Admin: `POST /api/duty-sessions/{duty_session}/end` (`location.view`, audited)
+  - `GET /api/map/latest?event_id=` or `?kind=routine` or `?kind=event` (latest ping per on-duty person, event and routine, each with a `kind`; writes audit entry)
+  - `GET /api/map/trail/{assignment}`, `GET /api/map/trail/session/{duty_session}` (pings for one duty, writes audit entry)
   - `GET /api/me/report-slots`, `POST /api/me/report-slots/{report}` (summary, optional photo), `GET /api/me/report-slots/{report}/photo`
   - `GET /api/reports` (feed: event, location, date filters, newest first), `GET /api/reports/{report}`, `GET /api/reports/{report}/photo`
   - Emergencies: `POST /api/me/assignments/{assignment}/emergencies` (type, note, photo, `client_id`; place comes from the latest ping), `GET /api/me/emergencies`, `GET /api/me/emergencies/{emergency}/photo`, `GET /api/emergencies` (reviewers), `GET /api/emergencies/{emergency}` (adds the place, audited), `GET /api/emergencies/{emergency}/photo`, `POST /api/emergencies/{emergency}/acknowledge`, `POST /api/emergencies/{emergency}/resolve`
   - `GET /api/me/report-slots/{report}/emergencies` (emergencies of the event since the previous report, for the report form), `GET /api/attention` (open emergencies, overdue and missed reports, per event counts; audited)
   - Reviewers (admin, `access.manage`): `GET /api/report-reviewers`, `PUT /api/report-reviewers` (up to 2 active marshals, the same for every event; they hold `reports.view` for every event and get the alerts)
-- **Jobs and commands:** `monitoring:mark-missed-reports` (an empty slot closes as `missed` 60 minutes after it was due), `monitoring:remind-emergencies` (reviewers, once, 2 minutes unacknowledged), `monitoring:escalate-emergencies` (every minute, escalates after 5 minutes unacknowledged), `monitoring:create-report-slots`, `monitoring:mark-overdue-reports`, `monitoring:auto-end-duty`, `monitoring:purge-pings` (02:00, pings older than 10 working days), `monitoring:prune-photos` (02:45, report photos older than 1 year). Slot creation, overdue marking and auto end duty run every minute or every 5 minutes (see `MonitoringServiceProvider`).
-- **Policies:** `SiteReportPolicy`, `EmergencyReportPolicy`. Map and trail checks use the `location.view` permission.
+- **Jobs and commands:** `monitoring:mark-missed-reports` (an empty slot closes as `missed` 60 minutes after it was due), `monitoring:remind-emergencies` (reviewers, once, 2 minutes unacknowledged), `monitoring:escalate-emergencies` (every minute, escalates after 5 minutes unacknowledged), `monitoring:create-report-slots`, `monitoring:mark-overdue-reports`, `monitoring:auto-end-duty` (event duty 30 minutes after the shift, routine duty after `config/duty.php` `routine_max_hours`, default 12), `monitoring:purge-pings` (02:00, pings older than 10 working days), `monitoring:prune-photos` (02:45, report photos older than 1 year). Slot creation, overdue marking and auto end duty run every minute or every 5 minutes (see `MonitoringServiceProvider`).
+- **Policies:** `SiteReportPolicy`, `EmergencyReportPolicy` (`send` for event duty, `sendRoutine` for routine duty). Map and trail checks use the `location.view` permission. Routine duty start rules live in `Services/RoutineDuty::startBlocker` (active, location consent, no open routine duty, not on event duty).
+- **Listens to:** `LocationConsentWithdrawn` (Records) ends the person's open routine duty.
 - **Events fired:** `ReportSlotCreated`, `ReportOverdue`, `EmergencyReported`, `EmergencyReminder`, `EmergencyEscalated`, `ReportMissed`.
-- **Frontend:** `features/monitoring` with admin pages Live map, Reports (Needs attention, Emergencies and All reports tabs) and Report reviewers, and mobile pages My reports, Report form, Emergency inbox, plus the components Duty banner, Ping engine (hook `useDutyTracker`), Report form.
+- **Frontend:** `features/monitoring` with admin pages Live map, Reports (Needs attention, Emergencies and All reports tabs) and Report reviewers, and mobile pages My reports, Report form, Emergency inbox, plus the components Duty banner, Daily duty card (`RoutineDutyCard`, on My duties), Ping engine (hook `useDutyTracker`, takes an event or routine target), Report form.
 - **Must not touch:** ASSIGNMENT directly. Status changes go through `AssignmentLookup`.
 
 ## Information (memos and messages)

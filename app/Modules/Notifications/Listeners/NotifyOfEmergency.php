@@ -54,7 +54,7 @@ class NotifyOfEmergency
         }
     }
 
-    /** @return array{assignment_id: int, emergency_report_id: int, subject_user_id: int} */
+    /** @return array{assignment_id: int|null, emergency_report_id: int, subject_user_id: int} */
     private function about(EmergencyReport $report): array
     {
         return ['assignment_id' => $report->assignment_id, 'emergency_report_id' => $report->id, 'subject_user_id' => $report->user_id];

@@ -32,7 +32,8 @@ class AlertController
                 'emergency_report_id' => $n->emergencyReport?->public_code,
                 'site_report_id' => $n->siteReport?->public_code,
                 'about' => $n->subject->name ?? null,
-                'event' => $n->assignment?->event->title,
+                // An emergency from routine duty has no event.
+                'event' => $n->assignment?->event->title ?? ($n->emergencyReport?->duty_session_id !== null ? 'Routine duty' : null),
                 'due_at' => $n->siteReport?->due_at->toIso8601String(),
                 'created_at' => $n->created_at->toIso8601String(),
                 'read' => $n->read_at !== null,

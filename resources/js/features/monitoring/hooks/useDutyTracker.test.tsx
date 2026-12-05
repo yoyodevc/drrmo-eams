@@ -1,8 +1,11 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { uploadPings, type TrackTarget } from '../api';
 import { useDutyTracker } from './useDutyTracker';
 
 vi.mock('../api', () => ({ uploadPings: vi.fn().mockResolvedValue({ accepted: 1, rejected: 0 }) }));
+
+const EVENT: TrackTarget = { kind: 'event', id: 'a1' };
 
 type Listener = () => void;
 
@@ -46,7 +49,7 @@ describe('wake lock state', () => {
         const request = vi.fn().mockResolvedValue(sentinel);
         Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request } });
 
-        const { result, unmount } = renderHook(() => useDutyTracker('a1', true));
+        const { result, unmount } = renderHook(() => useDutyTracker(EVENT, true));
         await waitFor(() => expect(result.current.wakeLock).toBe('active'));
         expect(request).toHaveBeenCalledWith('screen');
 
@@ -62,7 +65,7 @@ describe('wake lock state', () => {
         const request = vi.fn().mockResolvedValueOnce(first).mockResolvedValueOnce(second);
         Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request } });
 
-        const { result, unmount } = renderHook(() => useDutyTracker('a1', true));
+        const { result, unmount } = renderHook(() => useDutyTracker(EVENT, true));
         await waitFor(() => expect(result.current.wakeLock).toBe('active'));
 
         // The browser drops the lock when the page is hidden.
@@ -82,7 +85,7 @@ describe('wake lock state', () => {
     });
 
     it('says unsupported when the browser has no Wake Lock', async () => {
-        const { result, unmount } = renderHook(() => useDutyTracker('a1', true));
+        const { result, unmount } = renderHook(() => useDutyTracker(EVENT, true));
         await waitFor(() => expect(result.current.wakeLock).toBe('unsupported'));
         unmount();
     });
@@ -93,8 +96,21 @@ describe('wake lock state', () => {
             .mockRejectedValue(new DOMException('Battery saver', 'NotAllowedError'));
         Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request } });
 
-        const { result, unmount } = renderHook(() => useDutyTracker('a1', true));
+        const { result, unmount } = renderHook(() => useDutyTracker(EVENT, true));
         await waitFor(() => expect(result.current.wakeLock).toBe('denied'));
+        unmount();
+    });
+});
+
+describe('targets', () => {
+    it('sends routine duty points to the routine session', async () => {
+        const { unmount } = renderHook(() => useDutyTracker({ kind: 'routine', id: 's1' }, true));
+        await waitFor(() =>
+            expect(uploadPings).toHaveBeenCalledWith(
+                { kind: 'routine', id: 's1' },
+                expect.arrayContaining([expect.objectContaining({ lat: 6.9, lng: 122 })]),
+            ),
+        );
         unmount();
     });
 });

@@ -555,3 +555,18 @@ One entry per merged story. Format in ../DOCUMENTATION_GUIDE.md section 4.
 - What was built: the unread dot on My Alerts sits on the alert icon and no longer wraps under the title
 - Evidence: type check, lint and build pass
 - Paper: Chapter 4 (mobile screens)
+
+## 2026-12-05 · Routine duty tracking (monitoring, access, records)
+
+- What was built: a Routine duty card on My duties. A marshal taps Start. There is no post to pick, because people move around on routine duty. The phone then shares its location every 30 seconds, the same way as on event duty, until End duty
+- What was built: a new `duty_sessions` table. Location pings and emergency reports now belong to an event assignment or a routine duty session, never both (a database CHECK)
+- What was built: a new `duty.routine` permission. Marshal has it by default, Volunteer does not, and an admin can switch it for either role. Other roles can never hold it
+- Rules: one duty at a time. Starting event duty ends routine duty. Routine duty cannot start during event duty. It ends by itself after 12 hours, and when the person withdraws location consent. Every start and end is audited with who or what ended it
+- What was built: the live map shows routine duty in sky blue with a Routine chip and the post, has a Routine duty filter, draws the trail, and lets an admin end a forgotten routine duty
+- What was built: people on routine duty can send emergency reports. The inbox, Needs attention, alerts and emails say "Routine duty"
+- Privacy: new notice text (version `2026-12-v2`), so everyone agrees again. The text says location is shared during an event shift or a routine duty the person started, and that times are not used for attendance
+- Decisions: built with defaults because the client has not answered yet. Marshal only, no planned shifts, times not used for attendance, emergencies on. See PLANNING_SUMMARY.md open decision 7
+- Evidence: tests/Feature/Monitoring/RoutineDutyTest.php (15 tests, including the blocked cases: a second duty, routine during event duty, roles without the permission, other people's sessions, the 12 hour auto end). All PHP and JavaScript checks pass
+- What was built: routine duty never blocks event duties. It lives in a dock above the tab bar: Start when off duty, and when on duty the time on duty, the sharing state, SOS (the emergency form in a sheet) and End. The My duties list was redesigned with tabs, full cards only for duties that need the person, and short rows for the rest. Three directions were mocked up first and the dock won. After review, three more modern directions were mocked up. The user picked the dark live dock, and its look (cool grays, soft cards, segmented tabs, label and value details) was carried to every phone page
+- Screenshots: to add (dock off and on, the SOS sheet, the Past rows, live map with a routine pin)
+- Paper: Chapter 3 (data model, privacy), Chapter 4 (monitoring screens)

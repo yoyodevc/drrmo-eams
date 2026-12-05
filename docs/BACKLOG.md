@@ -76,6 +76,7 @@ Checked against the code. Done, Partial or Not started. Update this table when a
 | S7.4 | In app sound and vibration | Done |
 | S7.5 | Opt in screen, mute and quiet hours | Done |
 | S7.6 | Push test and field check | Done |
+| R1 to R5 | Routine duty tracking (duty sessions, Daily duty card, routine pins on the map, emergencies from routine duty, docs) | Done |
 
 
 ---
@@ -370,6 +371,17 @@ Goal: urgent things reach people who are not looking at the app. This replaces S
 - Two short free tones: alarm and chime.
 - Stable tunnel for testing now, real domain later.
 - No custom sound with the app closed on the web. Vibration and stay on screen are used instead. A native wrapper is a possible later story.
+
+## Routine duty tracking
+
+Goal: a marshal on a daily post can share their location without an event. Built as R1 to R5.
+
+- R1 backend: `duty_sessions` table, pings and emergencies belong to an assignment or a session (CHECK), `duty.routine` permission (Marshal on, Volunteer off, an admin can change it), start, end and ping endpoints, admin end, auto end after 12 hours, one tracker at a time, audit.
+- R2 phone: Daily duty card on My duties, the tracker hook and ping queue take an event or routine target, new consent and notice text (`2026-12-v2`, everyone agrees again).
+- R3 admin map: routine pins in sky blue with a Routine chip, a Routine duty filter, trail and End routine duty.
+- R5 emergencies from routine duty: the emergency inbox, Needs attention and alerts say "Routine duty".
+- R4 docs.
+- Not built: R6 planned routine shifts. Start and end times are not used for attendance. Both need the client's answer first.
 
 ## Later
 

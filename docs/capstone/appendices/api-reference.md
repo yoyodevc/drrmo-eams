@@ -121,9 +121,14 @@ These tables list every other route so the reference is complete. They give the 
 
 | Route | Purpose |
 |---|---|
-| `POST /api/me/assignments/{assignment}/start-duty`, `.../end-duty` | Start and end duty |
+| `POST /api/me/assignments/{assignment}/start-duty`, `.../end-duty` | Start and end duty. Starting event duty ends the person's routine duty |
 | `POST /api/me/assignments/{assignment}/pings` | Send a batch of location pings (throttled) |
-| `GET /api/map/latest`, `GET /api/map/trail/{assignment}` | Live map and trail. Every call is audited |
+| `GET /api/me/duty-session` | Routine duty: the open session or null, the posts and the hour limit. Needs `duty.routine` |
+| `POST /api/me/duty-session/start`, `POST /api/me/duty-session/end` | Start (optional `post_id`) and end own routine duty. Refused while on event duty or already on routine duty |
+| `POST /api/me/duty-sessions/{duty_session}/pings` | Send a batch of routine duty pings (throttled) |
+| `POST /api/me/duty-sessions/{duty_session}/emergencies` | Send an emergency from routine duty (throttled) |
+| `POST /api/duty-sessions/{duty_session}/end` | Admin ends someone's routine duty. Needs `location.view`. Audited |
+| `GET /api/map/latest`, `GET /api/map/trail/{assignment}`, `GET /api/map/trail/session/{duty_session}` | Live map and trail, event and routine duty. Filter with `event_id` or `kind=routine`. Every call is audited |
 | `GET /api/me/report-slots`, `POST /api/me/report-slots/{report}`, `GET /api/me/report-slots/{report}/photo` | Own report slots. Submit a report. Read its photo |
 | `GET /api/me/report-slots/{report}/emergencies` | Emergencies since the previous report, for the report form |
 | `GET /api/reports`, `GET /api/reports/{report}`, `GET /api/reports/{report}/photo` | Report feed, one report, its photo |

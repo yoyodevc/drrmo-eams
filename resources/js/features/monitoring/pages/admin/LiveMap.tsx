@@ -1,20 +1,23 @@
 // A-Live map (S4.3) and ping trail (S4.4). Desktop first. Latest pin per on-duty person, grey after
-// 5 minutes. Polls every 30 seconds. Click a person to draw their trail for this shift.
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+// 5 minutes. Polls every 30 seconds. Click a person to draw their trail for this duty. Event duty
+// pins are ember, routine duty pins are sky blue and say "Routine".
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { useEffect, useState, type ReactNode } from 'react';
 import { CircleMarker, MapContainer, Polyline, Tooltip, useMap } from 'react-leaflet';
 import { Alert } from '@/shared/ui/Alert';
-import { getLatestMap, getTrail, type MapPerson } from '../../api';
+import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
+import { endRoutineDutyFor, getLatestMap, getTrail, type MapPerson } from '../../api';
 import { CampusMapLayers, HomeIcon } from '../../components/CampusMapLayers';
 import {
+    dutyLabel,
     eventOptions,
     lastSeen,
     MAP_HOME,
     MAP_HOME_ZOOM,
     matchesSearch,
-    pinColors,
+    pinColor,
     POLL_MS,
     splitPeople,
 } from '../../mapView';
@@ -43,9 +46,20 @@ function FitTo({ points }: { points: [number, number][] }) {
     return null;
 }
 
-function StateDot({ state }: { state: MapPerson['state'] }) {
+function StateDot({
+    state,
+    kind = 'event',
+}: {
+    state: MapPerson['state'];
+    kind?: MapPerson['kind'];
+}) {
     if (state === 'live') {
-        return <span className="size-2.5 shrink-0 rounded-full bg-ember-500" aria-hidden="true" />;
+        return (
+            <span
+                className={`size-2.5 shrink-0 rounded-full ${kind === 'routine' ? 'bg-sky-600' : 'bg-ember-500'}`}
+                aria-hidden="true"
+            />
+        );
     }
     if (state === 'stale') {
         return <span className="size-2.5 shrink-0 rounded-full bg-stone-500" aria-hidden="true" />;
@@ -71,14 +85,12 @@ function PersonRow({
 }) {
     const body = (
         <>
-            <StateDot state={person.state} />
+            <StateDot state={person.state} kind={person.kind} />
             <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium text-stone-900">
                     {person.name}
                 </span>
-                <span className="block truncate text-xs text-stone-500">
-                    {person.event_title ?? `Event ${person.event_id}`}
-                </span>
+                <span className="block truncate text-xs text-stone-500">{dutyLabel(person)}</span>
             </span>
             <span className="shrink-0 text-xs text-stone-600 tabular-nums">
                 {person.ping ? lastSeen(person.ping.captured_at, now) : 'Not yet'}
@@ -156,7 +168,11 @@ function Legend({ showTrail }: { showTrail: boolean }) {
             <ul className="space-y-1.5">
                 <li className={item}>
                     <span className="size-2.5 rounded-full bg-ember-500" />
-                    Sharing now
+                    Event duty, sharing now
+                </li>
+                <li className={item}>
+                    <span className="size-2.5 rounded-full bg-sky-600" />
+                    Routine duty, sharing now
                 </li>
                 <li className={item}>
                     <span className="size-2.5 rounded-full bg-stone-500" />
@@ -169,7 +185,7 @@ function Legend({ showTrail }: { showTrail: boolean }) {
                 {showTrail && (
                     <li className={item}>
                         <span className="h-1 w-4 rounded-full bg-ember-500" />
-                        Trail this shift
+                        Trail this duty
                     </li>
                 )}
             </ul>
@@ -219,6 +235,7 @@ function SelectedCard({
     trailLoading,
     onZoom,
     onClear,
+    onEnded,
 }: {
     person: MapPerson;
     now: number;
@@ -227,19 +244,38 @@ function SelectedCard({
     trailLoading: boolean;
     onZoom: () => void;
     onClear: () => void;
+    onEnded: () => void;
 }) {
     const ping = person.ping;
+    const [ending, setEnding] = useState(false);
+    const end = useMutation({
+        mutationFn: () => endRoutineDutyFor(person.id),
+        onSuccess: () => {
+            setEnding(false);
+            onEnded();
+        },
+    });
     return (
         <div className="border-b border-stone-200 bg-white p-4">
             <div className="flex items-start gap-3">
                 <span className="mt-1.5">
-                    <StateDot state={person.state} />
+                    <StateDot state={person.state} kind={person.kind} />
                 </span>
                 <div className="min-w-0 flex-1">
-                    <p className="truncate text-base font-semibold text-stone-900">{person.name}</p>
-                    <p className="truncate text-sm text-stone-600">
-                        {person.event_title ?? `Event ${person.event_id}`}
+                    <p className="flex items-center gap-2 text-base font-semibold text-stone-900">
+                        <span className="truncate">{person.name}</span>
+                        {person.kind === 'routine' && (
+                            <span className="shrink-0 rounded-full bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-800 ring-1 ring-sky-200 ring-inset">
+                                Routine
+                            </span>
+                        )}
                     </p>
+                    <p className="truncate text-sm text-stone-600">{dutyLabel(person)}</p>
+                    {person.started_at && (
+                        <p className="text-xs text-stone-500">
+                            On duty since {clock(person.started_at)}
+                        </p>
+                    )}
                 </div>
                 <button
                     type="button"
@@ -268,7 +304,7 @@ function SelectedCard({
                         </dd>
                     </div>
                     <div className="col-span-2">
-                        <dt className="text-xs text-stone-500">Trail this shift</dt>
+                        <dt className="text-xs text-stone-500">Trail this duty</dt>
                         <dd className="text-stone-900">
                             {trailFailed
                                 ? 'Could not load the trail.'
@@ -289,38 +325,66 @@ function SelectedCard({
                 <SearchIcon />
                 Zoom to {person.name.split(' ')[0]}
             </button>
+            {person.kind === 'routine' && (
+                <>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            end.reset();
+                            setEnding(true);
+                        }}
+                        className="mt-3 ml-2 inline-flex h-9 items-center rounded-control border border-stone-300 bg-white px-3 text-sm font-medium text-stone-800 transition-colors hover:bg-stone-50"
+                    >
+                        End routine duty
+                    </button>
+                    <ConfirmDialog
+                        open={ending}
+                        title={`End routine duty for ${person.name}?`}
+                        description="Their phone stops sharing their location. Use this when they forgot to end it."
+                        confirmLabel="End duty"
+                        loading={end.isPending}
+                        loadingLabel="Ending..."
+                        error={end.error?.message ?? null}
+                        onConfirm={() => end.mutate()}
+                        onCancel={() => setEnding(false)}
+                    />
+                </>
+            )}
         </div>
     );
 }
 
 export function LiveMap() {
-    const [eventId, setEventId] = useState<string | undefined>();
+    // undefined: everyone. 'routine': routine duty only. Otherwise an event code.
+    const [filter, setFilter] = useState<string | undefined>();
+    const queryClient = useQueryClient();
     const [selected, setSelected] = useState<string | null>(null);
     const [query, setQuery] = useState('');
     const [map, setMap] = useState<L.Map | null>(null);
 
     const latest = useQuery({
-        queryKey: ['map-latest', eventId ?? null],
-        queryFn: () => getLatestMap(eventId),
+        queryKey: ['map-latest', filter ?? null],
+        queryFn: () => getLatestMap(filter),
         refetchInterval: POLL_MS,
         placeholderData: keepPreviousData,
         // Every load is audited, so reloading when the tab regains focus would add rows for nothing.
         refetchOnWindowFocus: false,
     });
+    const people = latest.data?.people ?? [];
+    const picked = people.find((p) => p.id === selected) ?? null;
     // The trail loads once per click, not on a timer, so one click is one audit row.
     const trail = useQuery({
-        queryKey: ['map-trail', selected],
-        queryFn: () => getTrail(selected as string),
-        enabled: selected !== null,
+        queryKey: ['map-trail', picked?.kind ?? null, selected],
+        queryFn: () => getTrail(picked as MapPerson),
+        enabled: picked !== null,
         staleTime: Infinity,
     });
 
     // Times are read against the server's clock from the same response, so they match the data.
     const now = latest.data ? Date.parse(latest.data.generated_at) : 0;
-    const people = latest.data?.people ?? [];
     const { onMap, live, stale, none } = splitPeople(people);
     const options = eventOptions(people);
-    const chosen = onMap.find((p) => p.assignment_id === selected) ?? null;
+    const chosen = onMap.find((p) => p.id === selected) ?? null;
     const trailPoints: [number, number][] = (trail.data ?? []).map((p) => [p.lat, p.lng]);
     const focus: [number, number][] =
         trailPoints.length > 0
@@ -340,11 +404,11 @@ export function LiveMap() {
 
     const row = (p: MapPerson) => (
         <PersonRow
-            key={p.assignment_id}
+            key={p.id}
             person={p}
             now={now}
-            selected={selected === p.assignment_id}
-            onSelect={() => toggle(p.assignment_id)}
+            selected={selected === p.id}
+            onSelect={() => toggle(p.id)}
         />
     );
 
@@ -394,22 +458,23 @@ export function LiveMap() {
                                 type="search"
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
-                                placeholder="Name or event"
+                                placeholder="Name, event or post"
                                 className={`${control} w-52 pl-9`}
                             />
                         </span>
                     </label>
                     <label className="flex flex-col gap-1 text-sm font-medium text-stone-800">
-                        Event
+                        Duty
                         <select
                             className={`${control} w-52`}
-                            value={eventId ?? ''}
+                            value={filter ?? ''}
                             onChange={(e) => {
-                                setEventId(e.target.value || undefined);
+                                setFilter(e.target.value || undefined);
                                 setSelected(null);
                             }}
                         >
-                            <option value="">All events</option>
+                            <option value="">All duty</option>
+                            <option value="routine">Routine duty</option>
                             {options.map((o) => (
                                 <option key={o.id} value={o.id}>
                                     {o.title}
@@ -467,19 +532,19 @@ export function LiveMap() {
                         )}
                         {onMap.map((p) => {
                             if (!p.ping) return null;
-                            const isSelected = selected === p.assignment_id;
+                            const isSelected = selected === p.id;
                             return (
                                 <CircleMarker
-                                    key={`${p.assignment_id}-${isSelected}`}
+                                    key={`${p.id}-${isSelected}`}
                                     center={[p.ping.lat, p.ping.lng]}
                                     radius={isSelected ? 10 : 7}
                                     pathOptions={{
                                         color: isSelected ? SELECTED_RING : '#ffffff',
                                         weight: isSelected ? 3 : 2,
-                                        fillColor: pinColors[p.state],
+                                        fillColor: pinColor(p),
                                         fillOpacity: 1,
                                     }}
-                                    eventHandlers={{ click: () => setSelected(p.assignment_id) }}
+                                    eventHandlers={{ click: () => setSelected(p.id) }}
                                 >
                                     <Tooltip
                                         direction="top"
@@ -488,6 +553,9 @@ export function LiveMap() {
                                         className="eams-tip"
                                     >
                                         <span className="font-semibold">{p.name}</span>
+                                        {p.kind === 'routine' && (
+                                            <span className="text-sky-800"> Routine</span>
+                                        )}
                                         <span className="text-stone-500">
                                             {' '}
                                             {lastSeen(p.ping.captured_at, now)}
@@ -525,6 +593,7 @@ export function LiveMap() {
                 >
                     {chosen && (
                         <SelectedCard
+                            key={chosen.id}
                             person={chosen}
                             now={now}
                             trailCount={trail.data ? trail.data.length : null}
@@ -532,6 +601,10 @@ export function LiveMap() {
                             trailLoading={trail.isFetching}
                             onZoom={zoomToChosen}
                             onClear={() => setSelected(null)}
+                            onEnded={() => {
+                                setSelected(null);
+                                void queryClient.invalidateQueries({ queryKey: ['map-latest'] });
+                            }}
                         />
                     )}
                     <div className="min-h-0 flex-1 overflow-y-auto">

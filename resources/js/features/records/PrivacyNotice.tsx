@@ -4,8 +4,8 @@
 // so everyone is asked to agree again on their next sign in.
 import type { ReactNode } from 'react';
 
-export const NOTICE_VERSION = '2026-11-v1';
-export const NOTICE_UPDATED = '10 November 2026';
+export const NOTICE_VERSION = '2026-12-v2';
+export const NOTICE_UPDATED = '5 December 2026';
 
 function Icon({ children }: { children: ReactNode }) {
     return (
@@ -39,7 +39,7 @@ const summary: { title: string; text: string; icon: ReactNode }[] = [
     },
     {
         title: 'Your location',
-        text: 'Shared only while you are on duty, and deleted after 10 working days.',
+        text: 'Shared only during an event shift or a routine duty you started, and deleted after 10 working days.',
         icon: (
             <path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Zm0-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
         ),
@@ -60,6 +60,7 @@ const summary: { title: string; text: string; icon: ReactNode }[] = [
 
 const retention: [string, string][] = [
     ['Location while on duty', '10 working days'],
+    ['Routine duty start and end times', 'Kept with your duty records'],
     ['Site report photos', '1 year'],
     ['Email log', '6 months'],
     ['Activity log', '3 years'],
@@ -131,7 +132,8 @@ export function PrivacyNoticeBody() {
                             'Your name, email, role, team and department.',
                             'Your contact number and the emergency contacts you add.',
                             'Your duties: which events you are assigned to, when you acknowledge, start and end duty, and whether you showed up.',
-                            'Your location, only while you are on duty.',
+                            'Routine duty, if your role has it: when you start and end it and the post you picked.',
+                            'Your location, only during an event shift or a routine duty you started.',
                             'Site reports and photos, if DRRMO asks you to send them.',
                             'Messages you send to the office.',
                             'Sign in records: when you sign in and from which internet address. We use these to protect your account.',
@@ -158,7 +160,15 @@ export function PrivacyNoticeBody() {
                     <p>
                         When you tap Start duty, the system asks you separately before it shares
                         your location. After you agree, your phone sends your position about every
-                        30 seconds until you end duty. Nothing is sent before or after your shift.
+                        30 seconds until you end duty. This works the same for an event shift and
+                        for a routine duty, such as a daily post, that you start yourself. Nothing
+                        is sent before you tap Start duty or after you tap End duty, and only while
+                        the app is open. A routine duty you forget to end stops by itself after 12
+                        hours.
+                    </p>
+                    <p>
+                        Your location and your start and end times are not used to check attendance
+                        or to rate your work.
                     </p>
                     <p>
                         Only DRRMO admins can see the map, plus a person they give access to for one

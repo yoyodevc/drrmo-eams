@@ -1,6 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { PingPoint } from './api';
-import { BATCH_SIZE, dropSent, enqueue, MAX_QUEUED, nextBatch, readQueue } from './pingQueue';
+import {
+    BATCH_SIZE,
+    dropSent,
+    enqueue,
+    MAX_QUEUED,
+    nextBatch,
+    queueId,
+    readQueue,
+} from './pingQueue';
 
 const point = (n: number): PingPoint => ({
     lat: 6.9,
@@ -12,6 +20,13 @@ const point = (n: number): PingPoint => ({
 beforeEach(() => localStorage.clear());
 
 describe('ping queue', () => {
+    it('keeps event and routine queues apart, and event keys as before', () => {
+        expect(queueId({ kind: 'event', id: 'abc' })).toBe('abc');
+        expect(queueId({ kind: 'routine', id: 'abc' })).toBe('routine.abc');
+        enqueue(queueId({ kind: 'routine', id: 'abc' }), point(1));
+        expect(readQueue(queueId({ kind: 'event', id: 'abc' }))).toEqual([]);
+    });
+
     it('keeps points in order and survives a reload', () => {
         enqueue('1', point(1));
         enqueue('1', point(2));

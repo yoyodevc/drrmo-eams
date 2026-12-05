@@ -1,5 +1,6 @@
 // M-Memos (S5.2). Mobile first at 360 px, quiet like Reports: title, a big search field, one row of
-// category chips that scrolls sideways, then one white card of hairline rows with small outline icons.
+// category chips (empty categories hidden) that wraps on a narrow phone, then one white card of rows,
+// each with a small tile for what it holds (PDF, DOC, IMG, or text only).
 // Maroon only marks the chosen chip, so the list reads calmly. Search starts
 // at 2 letters after a short pause. Each chip shows how many memos it would find. A row opens the memo
 // with its file in the preview pane. The search lives in the URL, so Back from a memo returns here as
@@ -8,7 +9,7 @@ import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { ClipboardIcon } from '@/features/events/components/icons';
-import { ChevronIcon, FileIcon, SearchIcon } from '@/features/personnel/components/ui';
+import { ChevronIcon, SearchIcon } from '@/features/personnel/components/ui';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
 import { ChatIcon } from '../../components/chat';
@@ -47,30 +48,47 @@ function Highlight({ text, term }: { text: string; term: string }) {
     );
 }
 
+// A small tile that says what the memo holds: PDF, DOC, IMG, or a page icon for text only.
+const kindTile: Record<string, { label: string; tone: string }> = {
+    PDF: { label: 'PDF', tone: 'bg-red-50 text-red-700' },
+    Word: { label: 'DOC', tone: 'bg-sky-50 text-sky-800' },
+    Image: { label: 'IMG', tone: 'bg-emerald-50 text-emerald-800' },
+    File: { label: 'FILE', tone: 'bg-stone-100 text-stone-600' },
+};
+
 function MemoRow({ memo, term, search }: { memo: Memo; term: string; search: string }) {
-    const kind = memo.file ? fileKind(memo.file.type) : null;
+    const tile = memo.file ? kindTile[fileKind(memo.file.type)] : null;
     return (
         <li>
             <Link
                 to={`/me/memos/${memo.id}`}
                 state={{ from: search }}
-                className="flex min-h-16 items-start gap-3 px-4 py-3.5 transition-colors hover:bg-stone-50 active:bg-stone-100"
+                className="flex min-h-16 items-center gap-3 px-3.5 py-3 transition-colors hover:bg-stone-50 active:bg-stone-100"
             >
-                <span className="mt-0.5 shrink-0 text-stone-400" aria-hidden="true">
-                    {kind ? <FileIcon className="size-5" /> : <ClipboardIcon className="size-5" />}
+                <span
+                    className={`flex size-11 shrink-0 items-center justify-center rounded-control text-[0.6875rem] font-bold tracking-[0.04em] ${tile ? tile.tone : 'bg-stone-100 text-stone-500'}`}
+                    aria-hidden="true"
+                >
+                    {tile ? tile.label : <ClipboardIcon className="size-5" />}
                 </span>
                 <span className="min-w-0 flex-1">
-                    <span className="line-clamp-2 font-medium text-pretty break-words text-stone-900">
+                    <span className="line-clamp-2 text-[0.9375rem] font-semibold text-pretty break-words text-stone-900">
                         <Highlight text={memo.title} term={term} />
                     </span>
-                    <span className="mt-0.5 block truncate text-sm text-stone-600 tabular-nums">
+                    <span className="mt-0.5 block truncate text-[0.8125rem] text-stone-500 tabular-nums">
                         {memo.category_label} · {postedOn(memo.posted_at)}
-                    </span>
-                    <span className="block truncate text-sm text-stone-500 tabular-nums">
-                        {contentsLine(memo)}
+                        <span className="sr-only">, {contentsLine(memo)}</span>
                     </span>
                 </span>
-                <ChevronIcon className="size-4 shrink-0 self-center text-stone-400" />
+                {memo.file && (
+                    <span
+                        className="shrink-0 text-xs text-stone-500 tabular-nums"
+                        aria-hidden="true"
+                    >
+                        {fileSize(memo.file.size)}
+                    </span>
+                )}
+                <ChevronIcon className="size-4 shrink-0 text-stone-400" />
             </Link>
         </li>
     );
@@ -80,12 +98,11 @@ function SkeletonRows() {
     return (
         <>
             {[0, 1, 2, 3].map((row) => (
-                <li key={row} aria-hidden="true" className="flex gap-3 px-4 py-3.5">
-                    <div className="mt-0.5 size-5 shrink-0 animate-pulse rounded bg-stone-200" />
+                <li key={row} aria-hidden="true" className="flex items-center gap-3 px-3.5 py-3">
+                    <div className="size-11 shrink-0 animate-pulse rounded-control bg-stone-200" />
                     <div className="flex-1 space-y-2.5">
                         <div className="h-4 w-4/5 animate-pulse rounded bg-stone-200" />
-                        <div className="h-3 w-2/5 animate-pulse rounded bg-stone-200" />
-                        <div className="h-3 w-1/4 animate-pulse rounded bg-stone-200" />
+                        <div className="h-3 w-3/5 animate-pulse rounded bg-stone-200" />
                     </div>
                 </li>
             ))}
@@ -177,12 +194,17 @@ export function MemoSearch() {
 
     const chips = [
         { value: '', label: 'All', count: memos.isSuccess ? matches : null },
-        ...categories.map((c) => ({ value: c.value, label: c.label, count: c.count })),
+        // Empty categories stay out of the way, unless one is the current filter.
+        ...categories
+            .filter((c) => c.count !== 0 || c.value === category)
+            .map((c) => ({ value: c.value, label: c.label, count: c.count })),
     ];
 
     return (
         <div className="mx-auto max-w-2xl">
-            <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Memos</h1>
+            <h1 className="text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
+                Memos
+            </h1>
             <p className="mt-1 text-base text-pretty text-stone-600">
                 Policies, procedures and advisories from DRRMO.
             </p>
@@ -211,7 +233,7 @@ export function MemoSearch() {
                 </div>
             ) : (
                 <>
-                    <form role="search" onSubmit={(e) => e.preventDefault()} className="mt-6">
+                    <form role="search" onSubmit={(e) => e.preventDefault()} className="mt-5">
                         <label htmlFor="memo-search" className="sr-only">
                             Search memos
                         </label>
@@ -227,7 +249,7 @@ export function MemoSearch() {
                                 onChange={(e) => setText(e.target.value)}
                                 placeholder="Search titles and memo text"
                                 aria-describedby="memo-search-hint"
-                                className="block min-h-12 w-full rounded-control border border-stone-300 bg-white pr-12 pl-11 text-base text-stone-900 shadow-xs transition-colors placeholder:text-stone-500 hover:border-stone-400 focus:border-maroon-700 focus:ring-3 focus:ring-maroon-700/15 focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
+                                className="block min-h-12 w-full rounded-[0.75rem] border border-transparent bg-white pr-12 pl-11 text-base text-stone-900 shadow-[0_0_0_1px_rgb(24_24_27/0.06),0_1px_2px_rgb(24_24_27/0.06)] transition-colors placeholder:text-stone-500 focus:border-maroon-700 focus:ring-3 focus:ring-maroon-700/15 focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
                             />
                             {text !== '' && (
                                 <button
@@ -258,18 +280,18 @@ export function MemoSearch() {
                         </p>
                     </form>
 
-                    {/* One row that scrolls sideways, so six categories never stack into a wall of buttons.
-                        Each chip is a 48 px tap target with a smaller pill drawn inside. */}
+                    {/* The chips wrap onto a second line on a narrow phone, so every category stays in view.
+                        Each chip is a 44 px tap target with a smaller pill drawn inside. */}
                     <div
                         role="group"
                         aria-label="Category"
-                        className="-mx-6 mt-2 flex snap-x scroll-px-6 gap-1 overflow-x-auto px-6 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden"
+                        className="mt-2 flex flex-wrap gap-x-1.5"
                     >
                         {memos.isPending
                             ? [56, 96, 88, 104].map((w) => (
                                   <span
                                       key={w}
-                                      className="flex min-h-12 items-center"
+                                      className="flex min-h-11 items-center"
                                       aria-hidden="true"
                                   >
                                       <span
@@ -286,19 +308,19 @@ export function MemoSearch() {
                                           type="button"
                                           aria-pressed={on}
                                           onClick={() => setFilter({ category: c.value })}
-                                          className="group flex min-h-12 shrink-0 snap-start items-center"
+                                          className="group flex min-h-11 shrink-0 items-center"
                                       >
                                           <span
                                               className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold whitespace-nowrap ring-1 transition-colors ${
                                                   on
-                                                      ? 'bg-maroon-50 text-maroon-800 ring-maroon-200'
+                                                      ? 'bg-stone-900 text-white ring-stone-900'
                                                       : 'bg-white text-stone-700 ring-stone-200 group-hover:ring-stone-300 group-active:bg-stone-100'
                                               }`}
                                           >
                                               {c.label}
                                               {c.count !== null && (
                                                   <span
-                                                      className={`font-medium tabular-nums ${on ? 'text-maroon-700/70' : c.count === 0 ? 'text-stone-400' : 'text-stone-500'}`}
+                                                      className={`font-medium tabular-nums ${on ? 'text-white/70' : c.count === 0 ? 'text-stone-400' : 'text-stone-500'}`}
                                                   >
                                                       {c.count}
                                                   </span>

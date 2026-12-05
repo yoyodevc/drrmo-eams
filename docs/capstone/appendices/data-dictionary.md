@@ -4,7 +4,7 @@ Filled in per milestone. See ../../DOCUMENTATION_GUIDE.md. Types are shown as La
 
 ## Public codes
 
-These tables also have `public_code` (string 16, unique, not null), the random code used in URLs and in the API: roles, permission_grants, users, departments, emergency_contacts, duty_types, campus_locations, events, event_duty_requirements, assignments, site_reports, emergency_reports, notifications, push_subscriptions and memos.
+These tables also have `public_code` (string 16, unique, not null), the random code used in URLs and in the API: roles, permission_grants, users, departments, emergency_contacts, duty_types, campus_locations, events, event_duty_requirements, assignments, site_reports, emergency_reports, duty_sessions, notifications, push_subscriptions and memos.
 
 ## M0 tables
 
@@ -214,13 +214,30 @@ Location data. Only admins and people with an active `location.view` grant can r
 | Column | Type | Notes |
 |---|---|---|
 | id | bigint | primary key |
-| assignment_id | foreign key | cascade on delete |
+| assignment_id | foreign key, nullable | event duty. Cascade on delete |
+| duty_session_id | foreign key, nullable | routine duty. Cascade on delete. Each row has exactly one of assignment_id and duty_session_id (CHECK) |
 | latitude, longitude | decimal(9,6) | |
 | accuracy_m | smallint, nullable | GPS accuracy in metres |
 | captured_at | datetime | when the phone read the position |
 | received_at | datetime | when the server got it |
 
-Indexes: (assignment_id, captured_at), captured_at.
+Indexes: (assignment_id, captured_at), (duty_session_id, captured_at), captured_at.
+
+### duty_sessions (Monitoring)
+A routine duty: a person on duty without an event, for example a daily gate post. Holds times and the post only, never a location. Only roles with `duty.routine` start one.
+
+| Column | Type | Notes |
+|---|---|---|
+| id | bigint | primary key |
+| public_code | string(16) | unique |
+| user_id | foreign key | cascade on delete |
+| campus_location_id | foreign key, nullable | the post the person picked. Set null on delete |
+| started_at | datetime | when the person tapped Start duty |
+| ended_at | datetime, nullable | null while open. One open session per person |
+| end_source | string(12), nullable | user, system (12 hour limit), admin, switched (started event duty), withdrawn (location consent withdrawn) |
+| created_at, updated_at | timestamps | |
+
+Indexes: (user_id, ended_at), (ended_at, started_at).
 
 ### site_reports (Monitoring)
 | Column | Type | Notes |
@@ -239,7 +256,9 @@ Index: (status, due_at).
 | Column | Type | Notes |
 |---|---|---|
 | id | bigint | primary key |
-| assignment_id, event_id, user_id | foreign keys | cascade on delete |
+| assignment_id, event_id | foreign keys, nullable | event duty. Cascade on delete |
+| duty_session_id | foreign key, nullable | routine duty. Cascade on delete. Each row has exactly one of assignment_id and duty_session_id (CHECK) |
+| user_id | foreign key | cascade on delete |
 | client_id | string(64) | made on the phone. Unique with user_id, so a report sent twice is saved once |
 | type | string(12) | medical, fire, security, other |
 | note | string(500), nullable | |

@@ -51,10 +51,11 @@ A campus tool for about 30 to 60 people. The DRRMO creates events, sets duty req
 4. Confirm assumptions A1 to A9 in PROJECT_PLAN.md section 4 (Admin and Director share one role, statuses, reminder times, report timing).
 5. Approve the 14 data model fixes in DATABASE.md section 1.
 6. Confirm retention for photos (1 year), audit log (3 years), notification log (6 months).
+7. Routine duty (built with defaults): confirm who does it (Marshal only by default), whether routine shifts are planned (R6, not built), that start and end times are not used for attendance, and how long routine duty rows are kept (suggested 1 year). DRRMO must sign off the new notice text.
 
 ## Module split
 
-Core plus seven modules, each owning its tables (27 in total): Personnel (5), Access (5), Events (6), Notifications (3), Monitoring (4), Information (2), Records (2). See MODULES.md and the ERD in DATABASE.md.
+Core plus seven modules, each owning its tables (28 in total): Personnel (5), Access (5), Events (6), Notifications (3), Monitoring (5), Information (2), Records (2). See MODULES.md and the ERD in DATABASE.md.
 
 ## What is next
 
