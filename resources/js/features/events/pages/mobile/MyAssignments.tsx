@@ -3,7 +3,7 @@
 // A List and Calendar switch shows the same duties on a month calendar. People whose role allows
 // routine duty also get the Daily duty card at the top.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { acknowledgeAssignment, listMyAssignments, type MyAssignment } from '@/features/events/api';
 import { DateBlock } from '@/features/events/components/DateBlock';
@@ -244,7 +244,7 @@ export function MyAssignments() {
         queryFn: listMyAssignments,
         ...ME_LIVE,
     });
-    const [params] = useSearchParams();
+    const [params, setParams] = useSearchParams();
     const linkedId = linkedAssignmentId(params.get('assignment'));
     // A link from an email always shows the list, because the card is found there.
     const showCalendar = useShowCalendar() && linkedId === null;
@@ -257,6 +257,32 @@ export function MyAssignments() {
     const past = live.filter((duty) => new Date(duty.ends_at).getTime() < now).reverse();
     const linked = findLinkedDuty(all, linkedId);
     const toAcknowledge = upcoming.filter((duty) => duty.status === 'assigned').length;
+
+    // The acknowledgement note jumps to the first duty that needs it, below the routine duty card.
+    const firstToAcknowledge = upcoming.find((duty) => duty.status === 'assigned')?.id ?? null;
+    const jumpTo = useRef<string | null>(null);
+    const scrollToDuty = (id: string) =>
+        document
+            .getElementById(`duty-card-${id}`)
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const showFirstToAcknowledge = () => {
+        if (firstToAcknowledge === null) return;
+        if (!showCalendar) return scrollToDuty(firstToAcknowledge);
+        // The calendar has no cards: switch to the list, then scroll once it is drawn.
+        jumpTo.current = firstToAcknowledge;
+        setParams(
+            (p) => {
+                p.delete('show');
+                return p;
+            },
+            { replace: true },
+        );
+    };
+    useEffect(() => {
+        if (jumpTo.current === null || showCalendar) return;
+        scrollToDuty(jumpTo.current);
+        jumpTo.current = null;
+    }, [showCalendar]);
 
     // Scroll once per linked duty, not on every refetch.
     const linkedDutyId = linked?.duty.id ?? null;
@@ -277,15 +303,20 @@ export function MyAssignments() {
             <RoutineDutyCard />
 
             {toAcknowledge > 0 && (
-                <p
-                    className="mt-4 flex items-center gap-2 rounded-control bg-sky-50 px-3 py-2.5 text-sm font-medium text-sky-800 ring-1 ring-sky-200 ring-inset"
+                <button
+                    type="button"
+                    className="mt-4 flex min-h-11 w-full items-center gap-2 rounded-control bg-sky-50 px-3 py-2.5 text-left text-sm font-medium text-sky-800 ring-1 ring-sky-200 ring-inset hover:bg-sky-100"
                     aria-live="polite"
+                    onClick={showFirstToAcknowledge}
                 >
                     <ClipboardIcon className="size-4 shrink-0" />
-                    {toAcknowledge === 1
-                        ? '1 duty needs your acknowledgement.'
-                        : `${toAcknowledge} duties need your acknowledgement.`}
-                </p>
+                    <span className="flex-1">
+                        {toAcknowledge === 1
+                            ? '1 duty needs your acknowledgement.'
+                            : `${toAcknowledge} duties need your acknowledgement.`}
+                    </span>
+                    <span className="shrink-0 font-semibold">Show</span>
+                </button>
             )}
 
             {duties.isPending && <Skeleton />}

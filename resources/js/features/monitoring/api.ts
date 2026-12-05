@@ -47,7 +47,6 @@ export type DutySession = {
 
 export type MyDutySession = {
     session: DutySession | null;
-    posts: { id: string; name: string }[];
     max_hours: number;
 };
 
@@ -56,10 +55,10 @@ export async function getMyDutySession(): Promise<MyDutySession> {
     return response.data;
 }
 
-export async function startRoutineDuty(postId: string | null): Promise<DutySession> {
+// No post to pick: people move around on routine duty.
+export async function startRoutineDuty(): Promise<DutySession> {
     const response = await api<{ data: DutySession }>('/api/me/duty-session/start', {
         method: 'POST',
-        body: JSON.stringify({ post_id: postId }),
     });
     return response.data;
 }

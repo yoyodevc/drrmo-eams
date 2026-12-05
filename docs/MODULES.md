@@ -145,7 +145,7 @@ Count: 5 + 5 + 6 + 3 + 5 + 2 + 2 = 28 tables. Each appears once. Each module als
 - **Endpoints:**
   - `POST /api/me/assignments/{assignment}/start-duty` (ends the person's routine duty first, source `switched`), `POST /api/me/assignments/{assignment}/end-duty` (calls `AssignmentLookup`)
   - `POST /api/me/assignments/{assignment}/pings` (batch, throttled)
-  - Routine duty (`duty.routine` and `location.send_own`): `GET /api/me/duty-session` (open session or null, the posts to pick from, the hour limit), `POST /api/me/duty-session/start` (optional `post_id`), `POST /api/me/duty-session/end`, `POST /api/me/duty-sessions/{duty_session}/pings` (batch, throttled), `POST /api/me/duty-sessions/{duty_session}/emergencies`. Admin: `POST /api/duty-sessions/{duty_session}/end` (`location.view`, audited)
+  - Routine duty (`duty.routine` and `location.send_own`): `GET /api/me/duty-session` (open session or null, and the hour limit), `POST /api/me/duty-session/start` (optional `post_id`, the app sends none), `POST /api/me/duty-session/end`, `POST /api/me/duty-sessions/{duty_session}/pings` (batch, throttled), `POST /api/me/duty-sessions/{duty_session}/emergencies`. Admin: `POST /api/duty-sessions/{duty_session}/end` (`location.view`, audited)
   - `GET /api/map/latest?event_id=` or `?kind=routine` or `?kind=event` (latest ping per on-duty person, event and routine, each with a `kind`; writes audit entry)
   - `GET /api/map/trail/{assignment}`, `GET /api/map/trail/session/{duty_session}` (pings for one duty, writes audit entry)
   - `GET /api/me/report-slots`, `POST /api/me/report-slots/{report}` (summary, optional photo), `GET /api/me/report-slots/{report}/photo`

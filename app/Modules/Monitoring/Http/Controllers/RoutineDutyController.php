@@ -19,7 +19,7 @@ use Illuminate\Http\Request;
  */
 class RoutineDutyController
 {
-    /** The open session, or null, and the posts to pick from. */
+    /** The open session, or null. */
     public function show(Request $request, RoutineDuty $duty): JsonResponse
     {
         $user = $this->allowed($request);
@@ -27,8 +27,6 @@ class RoutineDutyController
 
         return response()->json(['data' => [
             'session' => $open === null ? null : RoutineDuty::row($open),
-            'posts' => CampusLocation::query()->where('active', true)->orderBy('name')->get(['public_code', 'name'])
-                ->map(fn (CampusLocation $l) => ['id' => $l->public_code, 'name' => $l->name])->values(),
             'max_hours' => RoutineDuty::maxHours(),
         ]]);
     }
@@ -36,6 +34,7 @@ class RoutineDutyController
     public function start(Request $request, RoutineDuty $duty): JsonResponse
     {
         $user = $this->allowed($request);
+        // The app sends no post (people move around on routine duty). A post stays optional here.
         $data = $request->validate(['post_id' => ['nullable', 'string', 'max:32']]);
 
         $post = null;
