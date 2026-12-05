@@ -190,7 +190,8 @@ function AlertsBell() {
     );
 }
 
-// Mobile first (DESIGN_SYSTEM.md section 7): white top bar with the bell, stone-50 page, one column,
+// Mobile first (DESIGN_SYSTEM.md section 7): white top bar with the bell, a light gray page (the
+// phone-ui scope in app.css swaps in cool grays and softer cards), one column,
 // bottom tab bar with 48 px or larger tap targets. From 768 px the tabs move into the top bar
 // and the content gets a wider column, so marshals and volunteers can use a desktop too.
 // On a phone, Sign out lives on the Me page. From 768 px it also sits in the top bar.
@@ -206,7 +207,7 @@ export function MobileLayout({ children }: { children?: ReactNode }) {
     };
 
     return (
-        <div className="min-h-dvh bg-stone-50">
+        <div className="phone-ui min-h-dvh bg-stone-100">
             <header className="sticky top-0 z-20 border-b border-stone-200 bg-white pt-[env(safe-area-inset-top)]">
                 <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 pr-2 pl-4 md:gap-8 md:px-10">
                     <BrandLink to="/me">
@@ -259,7 +260,7 @@ export function MobileLayout({ children }: { children?: ReactNode }) {
             <main
                 id="main"
                 tabIndex={-1}
-                className="mx-auto max-w-6xl px-6 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none md:px-10 md:pt-10 md:pb-16"
+                className="mx-auto max-w-6xl px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none md:px-10 md:pt-10 md:pb-16"
             >
                 <EmergencyAlertBanner to="/me/emergencies" />
                 <AlertSoundWatcher to="/me/emergencies" />

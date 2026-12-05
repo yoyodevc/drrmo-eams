@@ -77,7 +77,7 @@ export function MyAvailability() {
                 </svg>
                 Me
             </Link>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900">
+            <h1 className="mt-2 text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
                 My availability
             </h1>
             <p className="mt-1 text-base text-pretty text-stone-600">
@@ -121,7 +121,7 @@ export function MyAvailability() {
                     <section aria-labelledby="availability-history" className="mt-8">
                         <h2
                             id="availability-history"
-                            className="text-xs font-semibold tracking-[0.14em] text-stone-500 uppercase"
+                            className="text-[0.8125rem] font-semibold text-stone-500"
                         >
                             History
                         </h2>

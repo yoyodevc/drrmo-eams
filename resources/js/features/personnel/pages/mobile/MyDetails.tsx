@@ -27,7 +27,7 @@ function Fact({ label, value }: { label: string; value: string | null | undefine
     );
 }
 
-const eyebrow = 'text-xs font-semibold tracking-[0.14em] text-stone-500 uppercase';
+const eyebrow = 'text-[0.8125rem] font-semibold text-stone-500';
 
 function Skeleton() {
     return (
@@ -82,7 +82,7 @@ export function MyDetails() {
     return (
         <div className="mx-auto max-w-2xl">
             <BackLink to="/me/profile">Me</BackLink>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900">
+            <h1 className="mt-2 text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
                 My details
             </h1>
             <p className="mt-1 text-base text-pretty text-stone-600">

@@ -46,7 +46,7 @@ function Row({
                 to={to}
                 className="flex min-h-16 items-center gap-3 px-4 py-3 transition-colors hover:bg-stone-50 active:bg-stone-100"
             >
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-control border border-stone-200 text-maroon-700">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-stone-100 text-stone-700">
                     {icon}
                 </span>
                 <span className="min-w-0 flex-1">
@@ -99,10 +99,7 @@ function StopLocationConsent() {
 
     return (
         <section aria-labelledby="me-location" className="mt-8">
-            <h2
-                id="me-location"
-                className="text-xs font-semibold tracking-[0.14em] text-stone-500 uppercase"
-            >
+            <h2 id="me-location" className="text-[0.8125rem] font-semibold text-stone-500">
                 Location
             </h2>
             <p className="mt-2 text-sm text-pretty text-stone-600">
@@ -146,10 +143,7 @@ function DownloadMyData() {
 
     return (
         <section aria-labelledby="me-data" className="mt-8">
-            <h2
-                id="me-data"
-                className="text-xs font-semibold tracking-[0.14em] text-stone-500 uppercase"
-            >
+            <h2 id="me-data" className="text-[0.8125rem] font-semibold text-stone-500">
                 Your data
             </h2>
             <p className="mt-2 text-sm text-pretty text-stone-600">
@@ -184,7 +178,7 @@ export function MyProfile() {
             <div>
                 {me ? (
                     <>
-                        <h1 className="text-2xl font-semibold tracking-tight text-balance text-stone-900">
+                        <h1 className="text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-balance text-stone-900">
                             {me.name}
                         </h1>
                         {about.some(Boolean) && (
@@ -200,10 +194,7 @@ export function MyProfile() {
             </div>
 
             <section aria-labelledby="me-account" className="mt-8">
-                <h2
-                    id="me-account"
-                    className="text-xs font-semibold tracking-[0.14em] text-stone-500 uppercase"
-                >
+                <h2 id="me-account" className="text-[0.8125rem] font-semibold text-stone-500">
                     Your account
                 </h2>
                 <ul className="mt-2 divide-y divide-stone-100 overflow-hidden rounded-card bg-white ring-1 ring-stone-200">

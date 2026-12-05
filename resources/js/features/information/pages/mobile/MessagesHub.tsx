@@ -29,7 +29,7 @@ const card =
 
 function SectionLabel({ children }: { children: string }) {
     return (
-        <h2 className="pt-6 pb-2 text-xs font-semibold tracking-wide text-stone-500 uppercase md:px-4 md:pt-5">
+        <h2 className="pt-6 pb-2 text-[0.8125rem] font-semibold text-stone-500 md:px-4 md:pt-5">
             {children}
         </h2>
     );
@@ -121,7 +121,9 @@ function ChatList() {
     return (
         <>
             <div className="shrink-0 px-6 pt-6 md:border-b md:border-stone-200 md:px-4 md:pt-5 md:pb-4">
-                <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Messages</h1>
+                <h1 className="text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
+                    Messages
+                </h1>
                 <p className="mt-1 text-base text-pretty text-stone-600 md:text-sm">
                     Ask the DRRMO office, or chat with anyone on duty with you.
                 </p>

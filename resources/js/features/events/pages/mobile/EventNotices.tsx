@@ -77,7 +77,7 @@ function NoticeCard({ notice }: { notice: EventNotice }) {
                 </div>
                 {notice.description && (
                     <div className="border-t border-stone-100 px-4 py-3">
-                        <p className="text-xs font-semibold tracking-[0.14em] text-stone-500 uppercase">
+                        <p className="text-[0.8125rem] font-semibold text-stone-500">
                             About this event
                         </p>
                         <p className="mt-1 text-base text-pretty whitespace-pre-line text-stone-700">
@@ -125,7 +125,9 @@ export function EventNotices() {
 
     return (
         <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Event notices</h1>
+            <h1 className="text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
+                Event notices
+            </h1>
             <p className="mt-1 text-base text-pretty text-stone-600">
                 Upcoming DRRMO events for your department and campus wide, soonest first. For your
                 information only.

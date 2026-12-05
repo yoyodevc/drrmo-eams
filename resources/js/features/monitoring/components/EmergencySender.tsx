@@ -46,7 +46,7 @@ export function MyEmergencyList() {
 
     return (
         <section className="mt-6" aria-label="My emergency reports">
-            <h3 className="text-xs font-semibold tracking-wide text-stone-500 uppercase">
+            <h3 className="text-[0.8125rem] font-semibold text-stone-500">
                 Your emergency reports
             </h3>
             <ul className="mt-2 divide-y divide-stone-100 rounded-card bg-white ring-1 ring-stone-200">
@@ -200,8 +200,10 @@ export function EmergencySender({
                     )}
                     <div className={sheet ? '' : 'p-4'}>
                         <fieldset>
-                            <legend className="text-sm font-medium text-stone-800">
-                                What kind of emergency?
+                            <legend
+                                className={`text-sm ${sheet ? 'font-semibold text-stone-500' : 'font-medium text-stone-800'}`}
+                            >
+                                {sheet ? 'Type' : 'What kind of emergency?'}
                             </legend>
                             <div className="mt-2 grid grid-cols-2 gap-2">
                                 {emergencyTypes.map((t) => {
@@ -209,7 +211,7 @@ export function EmergencySender({
                                     return (
                                         <label
                                             key={t.value}
-                                            className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-control border px-3 text-base transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-maroon-600 ${on ? 'border-stone-900 bg-stone-50 font-semibold text-stone-900 ring-1 ring-stone-900 ring-inset' : 'border-stone-300 bg-white font-medium text-stone-700 hover:bg-stone-50 active:bg-stone-100'}`}
+                                            className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-control border px-3 text-base transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-maroon-600 ${sheet ? (on ? 'border-transparent bg-white font-semibold text-stone-900 ring-2 ring-stone-900 ring-inset' : 'border-transparent bg-stone-100 font-medium text-stone-700 hover:bg-stone-200/70 active:bg-stone-200') : on ? 'border-stone-900 bg-stone-50 font-semibold text-stone-900 ring-1 ring-stone-900 ring-inset' : 'border-stone-300 bg-white font-medium text-stone-700 hover:bg-stone-50 active:bg-stone-100'}`}
                                         >
                                             <input
                                                 type="radio"
@@ -232,9 +234,9 @@ export function EmergencySender({
 
                         <label
                             htmlFor="emergency-note"
-                            className="mt-4 block text-sm font-medium text-stone-800"
+                            className={`mt-4 block text-sm ${sheet ? 'font-semibold text-stone-500' : 'font-medium text-stone-800'}`}
                         >
-                            Short note{' '}
+                            {sheet ? 'Note' : 'Short note'}{' '}
                             <span className="font-normal text-stone-500">(optional)</span>
                         </label>
                         <textarea
@@ -244,7 +246,7 @@ export function EmergencySender({
                             maxLength={500}
                             rows={2}
                             placeholder="What happened and who needs help"
-                            className="mt-1.5 block w-full rounded-control border border-stone-300 bg-white px-3.5 py-3 text-base text-stone-900 transition-colors placeholder:text-stone-400 hover:border-stone-400 focus:border-maroon-700 focus:ring-3 focus:ring-maroon-700/15 focus:outline-none"
+                            className={`mt-1.5 block w-full rounded-control border px-3.5 py-3 ${sheet ? 'border-transparent bg-stone-100 focus:bg-white' : 'border-stone-300 bg-white'} text-base text-stone-900 transition-colors placeholder:text-stone-400 hover:border-stone-400 focus:border-maroon-700 focus:ring-3 focus:ring-maroon-700/15 focus:outline-none`}
                         />
 
                         <input
@@ -256,13 +258,15 @@ export function EmergencySender({
                             tabIndex={-1}
                             onChange={(e) => void onPhoto(e.target.files?.[0])}
                         />
-                        <button
-                            type="button"
-                            className="mt-2 inline-flex min-h-12 items-center text-sm font-semibold text-maroon-700"
-                            onClick={() => fileInput.current?.click()}
-                        >
-                            {photo ? 'Photo added. Change photo' : 'Add a photo (optional)'}
-                        </button>
+                        {!sheet && (
+                            <button
+                                type="button"
+                                className="mt-2 inline-flex min-h-12 items-center text-sm font-semibold text-maroon-700"
+                                onClick={() => fileInput.current?.click()}
+                            >
+                                {photo ? 'Photo added. Change photo' : 'Add a photo (optional)'}
+                            </button>
+                        )}
                         {photoError && <p className="text-sm text-red-700">{photoError}</p>}
 
                         {send.isError && (
@@ -275,15 +279,27 @@ export function EmergencySender({
                             </div>
                         )}
 
-                        <Button
-                            type="submit"
-                            variant="danger"
-                            block
-                            className={sheet ? 'mt-5' : 'mt-3'}
-                            loading={send.isPending}
-                        >
-                            {send.isPending ? 'Sending...' : 'Send emergency'}
-                        </Button>
+                        <div className={sheet ? 'mt-4 flex gap-2' : 'mt-3'}>
+                            {sheet && (
+                                <button
+                                    type="button"
+                                    onClick={() => fileInput.current?.click()}
+                                    className="inline-flex min-h-12 shrink-0 items-center rounded-control bg-stone-100 px-4 text-sm font-semibold text-stone-800 hover:bg-stone-200/70 active:bg-stone-200"
+                                >
+                                    {photo ? 'Photo added' : 'Add photo'}
+                                    {photo && <span className="sr-only">. Change photo</span>}
+                                </button>
+                            )}
+                            <Button
+                                type="submit"
+                                variant="danger"
+                                block
+                                className={sheet ? 'flex-1' : ''}
+                                loading={send.isPending}
+                            >
+                                {send.isPending ? 'Sending...' : 'Send emergency'}
+                            </Button>
+                        </div>
                         {!sheet && (
                             <>
                                 <Button

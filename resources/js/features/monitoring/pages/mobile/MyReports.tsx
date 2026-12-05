@@ -14,7 +14,7 @@ import { useMyDutySession } from '../../hooks/useMyDutySession';
 import { useOpenEmergencies } from '../../hooks/useOpenEmergencies';
 import { ME_LIVE } from '@/shared/api/live';
 
-const eyebrow = 'text-xs font-semibold tracking-wide text-stone-500 uppercase';
+const eyebrow = 'text-[0.8125rem] font-semibold text-stone-500';
 const card = 'mt-2 rounded-card bg-white ring-1 ring-stone-200';
 const clock = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
@@ -250,7 +250,9 @@ export function MyReports() {
 
     return (
         <div className="mx-auto max-w-2xl">
-            <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Reports</h1>
+            <h1 className="text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
+                Reports
+            </h1>
             <p className="mt-1 text-pretty text-stone-600">
                 Send an emergency or write the site report that is due.
             </p>

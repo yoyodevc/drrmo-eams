@@ -182,7 +182,9 @@ export function MemoSearch() {
 
     return (
         <div className="mx-auto max-w-2xl">
-            <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Memos</h1>
+            <h1 className="text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
+                Memos
+            </h1>
             <p className="mt-1 text-base text-pretty text-stone-600">
                 Policies, procedures and advisories from DRRMO.
             </p>
@@ -291,14 +293,14 @@ export function MemoSearch() {
                                           <span
                                               className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold whitespace-nowrap ring-1 transition-colors ${
                                                   on
-                                                      ? 'bg-maroon-50 text-maroon-800 ring-maroon-200'
+                                                      ? 'bg-stone-900 text-white ring-stone-900'
                                                       : 'bg-white text-stone-700 ring-stone-200 group-hover:ring-stone-300 group-active:bg-stone-100'
                                               }`}
                                           >
                                               {c.label}
                                               {c.count !== null && (
                                                   <span
-                                                      className={`font-medium tabular-nums ${on ? 'text-maroon-700/70' : c.count === 0 ? 'text-stone-400' : 'text-stone-500'}`}
+                                                      className={`font-medium tabular-nums ${on ? 'text-white/70' : c.count === 0 ? 'text-stone-400' : 'text-stone-500'}`}
                                                   >
                                                       {c.count}
                                                   </span>

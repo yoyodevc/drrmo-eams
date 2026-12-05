@@ -85,10 +85,8 @@ export function MemoRead() {
             {back}
 
             <header className="mt-4">
-                <p className="text-xs font-semibold tracking-wide text-stone-500 uppercase">
-                    {m.category_label}
-                </p>
-                <h1 className="mt-2 text-2xl font-semibold tracking-tight text-balance break-words text-stone-900">
+                <p className="text-[0.8125rem] font-semibold text-stone-500">{m.category_label}</p>
+                <h1 className="mt-2 text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-balance break-words text-stone-900">
                     {m.title}
                 </h1>
                 <p className="mt-2 text-sm text-stone-600">

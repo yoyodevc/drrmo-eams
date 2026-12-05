@@ -4,7 +4,7 @@
 // full cards with one main button. The rest are short rows that open into the full card.
 // Routine duty lives in a dock above the tab bar (RoutineDutyDock), so it never covers duties.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { acknowledgeAssignment, listMyAssignments, type MyAssignment } from '@/features/events/api';
 import { PersonalCalendar, useShowCalendar } from '@/features/events/components/PersonalCalendar';
@@ -13,8 +13,6 @@ import {
     CheckIcon,
     ChevronIcon,
     ClipboardIcon,
-    ClockIcon,
-    PinIcon,
 } from '@/features/events/components/icons';
 import { findLinkedDuty, linkedAssignmentId } from '@/features/events/dutyLink';
 import { assignmentStatuses, chipClass } from '@/features/events/format';
@@ -29,6 +27,11 @@ import { Button } from '@/shared/ui/Button';
 import { ME_LIVE } from '@/shared/api/live';
 
 const weekday = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
+const todayLine = new Intl.DateTimeFormat(undefined, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+});
 const shortDay = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
 const monthName = new Intl.DateTimeFormat(undefined, { month: 'short' });
 const clock = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
@@ -82,6 +85,28 @@ function rowStatus(duty: MyAssignment): { label: string; dot: string; text: stri
     }
 }
 
+// One small label over its value, in the two-column details grid of a duty card.
+function Detail({
+    label,
+    wide = false,
+    children,
+}: {
+    label: string;
+    wide?: boolean;
+    children: ReactNode;
+}) {
+    return (
+        <div className={`min-w-0 ${wide ? 'col-span-2' : ''}`}>
+            <dt className="text-[0.6875rem] font-semibold tracking-[0.06em] text-stone-500 uppercase">
+                {label}
+            </dt>
+            <dd className="mt-0.5 text-[0.9375rem] font-medium text-pretty break-words text-stone-900 tabular-nums">
+                {children}
+            </dd>
+        </div>
+    );
+}
+
 function DutyCard({
     duty,
     now,
@@ -105,6 +130,8 @@ function DutyCard({
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['my-assignments'] }),
     });
     const headingId = `duty-${duty.id}`;
+    const happening = !cancelled && !ended && start.getTime() <= now && now < end.getTime();
+    const sameDay = start.toDateString() === end.toDateString();
     const status = cancelled
         ? { label: 'Cancelled', chip: 'bg-stone-100 text-stone-600 ring-stone-200' }
         : duty.status === 'assigned' || duty.status === 'acknowledged'
@@ -127,92 +154,88 @@ function DutyCard({
             <div className="p-4">
                 {!inRow && (
                     <>
-                        <div className="flex items-center justify-between gap-2">
-                            <p
-                                className={`text-sm font-semibold tabular-nums ${cancelled || ended ? 'text-stone-500' : 'text-maroon-700'}`}
-                            >
-                                {ended || cancelled
-                                    ? `${weekday.format(start)}, ${shortDay.format(start)}`
-                                    : dayLine(start, end, now)}
-                            </p>
-                            {status && (
+                        <div className="flex min-h-6 items-center justify-between gap-2">
+                            {happening ? (
+                                <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-ember-50 px-2.5 text-xs font-semibold text-ember-800 ring-1 ring-ember-200 ring-inset">
+                                    <span
+                                        className="size-1.5 rounded-full bg-ember-500"
+                                        aria-hidden="true"
+                                    />
+                                    Happening now
+                                </span>
+                            ) : (
+                                <p
+                                    className={`text-[0.8125rem] font-semibold tabular-nums ${cancelled || ended ? 'text-stone-500' : 'text-maroon-700'}`}
+                                >
+                                    {ended || cancelled
+                                        ? `${weekday.format(start)}, ${shortDay.format(start)}`
+                                        : dayLine(start, end, now)}
+                                </p>
+                            )}
+                            {status ? (
                                 <span className={`${chipClass} shrink-0 ${status.chip}`}>
                                     {status.label}
                                 </span>
+                            ) : (
+                                happening && (
+                                    <span className="text-xs font-medium text-stone-500 tabular-nums">
+                                        Ends {clock.format(end)}
+                                    </span>
+                                )
                             )}
                         </div>
                         <h3
                             id={headingId}
-                            className={`mt-1.5 text-xl leading-snug font-bold tracking-tight text-balance ${cancelled ? 'text-stone-500' : 'text-stone-900'}`}
+                            className={`mt-2.5 text-[1.1875rem] leading-snug font-semibold tracking-[-0.015em] text-balance ${cancelled ? 'text-stone-500' : 'text-stone-900'}`}
                         >
                             {duty.event.title}
                         </h3>
                     </>
                 )}
-                <dl className={`space-y-1.5 text-base text-stone-700 ${inRow ? '' : 'mt-3'}`}>
-                    <div className="flex items-start gap-2.5">
-                        <dt className="pt-0.5 text-stone-500">
-                            <ClockIcon className="size-5" />
-                            <span className="sr-only">When</span>
-                        </dt>
-                        <dd className="tabular-nums">
-                            <span className="sr-only">
-                                {weekday.format(start)}, {shortDay.format(start)},{' '}
-                            </span>
-                            {shiftTime(start, end)}
-                        </dd>
-                    </div>
-                    <div className="flex items-start gap-2.5">
-                        <dt className="pt-0.5 text-stone-500">
-                            <PinIcon className="size-5" />
-                            <span className="sr-only">Where</span>
-                        </dt>
-                        <dd className="min-w-0">
-                            {duty.event.location ?? 'Place to be confirmed'}
-                        </dd>
-                    </div>
-                    <div className="flex items-start gap-2.5">
-                        <dt className="pt-0.5 text-stone-500">
-                            <ClipboardIcon className="size-5" />
-                            <span className="sr-only">Duty</span>
-                        </dt>
-                        <dd className="min-w-0">
-                            {duty.duty_type ?? 'Duty to be confirmed'}
-                            {duty.team_needed ? `, ${duty.team_needed}` : ''}
-                        </dd>
-                    </div>
+                <dl className={`grid grid-cols-2 gap-x-4 gap-y-3 ${inRow ? '' : 'mt-3.5'}`}>
+                    <Detail label="Time" wide={!sameDay}>
+                        <span className="sr-only">
+                            {weekday.format(start)}, {shortDay.format(start)},{' '}
+                        </span>
+                        {shiftTime(start, end)}
+                    </Detail>
+                    <Detail label="Place">{duty.event.location ?? 'To be confirmed'}</Detail>
+                    <Detail label="Duty">{duty.duty_type ?? 'To be confirmed'}</Detail>
+                    {duty.team_needed && <Detail label="Team">{duty.team_needed}</Detail>}
                 </dl>
             </div>
             {duty.instructions && (
                 <div className="border-t border-stone-100 px-4 py-3">
-                    <p className="text-xs font-semibold tracking-[0.14em] text-stone-500 uppercase">
+                    <p className="text-[0.6875rem] font-semibold tracking-[0.06em] text-stone-500 uppercase">
                         Instructions
                     </p>
-                    <p className="mt-1 text-base text-pretty whitespace-pre-line text-stone-700">
+                    <p className="mt-1 text-[0.9375rem] text-pretty whitespace-pre-line text-stone-700">
                         {duty.instructions}
                     </p>
                 </div>
             )}
             {!cancelled && !ended && duty.status === 'assigned' && (
-                <div className="border-t border-maroon-100 bg-maroon-50 px-4 py-3">
-                    <p className="text-sm text-pretty text-stone-700">
-                        New duty. Let DRRMO know you will be there.
-                    </p>
+                <div className="border-t border-stone-100 px-4 py-3">
                     {acknowledge.isError && (
-                        <div className="mt-3">
+                        <div className="mb-3">
                             <Alert tone="error">
                                 That did not save. Check your connection and try again.
                             </Alert>
                         </div>
                     )}
-                    <Button
-                        block
-                        className="mt-3"
-                        loading={acknowledge.isPending}
-                        onClick={() => acknowledge.mutate()}
-                    >
-                        {acknowledge.isPending ? 'Saving...' : 'Acknowledge duty'}
-                    </Button>
+                    <div className="flex items-center gap-3">
+                        <p className="min-w-0 flex-1 text-sm text-pretty text-stone-600">
+                            New duty. Confirm you will be there.
+                        </p>
+                        <Button
+                            className="min-h-11! shrink-0 px-4! text-sm!"
+                            loading={acknowledge.isPending}
+                            onClick={() => acknowledge.mutate()}
+                        >
+                            {acknowledge.isPending ? 'Saving...' : 'Acknowledge'}
+                            <span className="sr-only"> duty</span>
+                        </Button>
+                    </div>
                 </div>
             )}
             {!cancelled &&
@@ -257,23 +280,26 @@ function DutyRow({
                 aria-expanded={open}
                 aria-controls={panelId}
                 onClick={onToggle}
-                className="flex min-h-16 w-full items-center gap-3.5 px-4 py-3 text-left transition-colors hover:bg-stone-50 active:bg-stone-100"
+                className="flex min-h-16 w-full items-center gap-3 px-3.5 py-3 text-left transition-colors hover:bg-stone-50 active:bg-stone-100"
             >
-                <span className="w-10 shrink-0 text-center" aria-hidden="true">
+                <span
+                    className="flex size-11 shrink-0 flex-col items-center justify-center rounded-control bg-stone-100"
+                    aria-hidden="true"
+                >
                     <span
-                        className={`block text-[0.6875rem] font-semibold tracking-wider uppercase ${ended || isCancelled(duty) ? 'text-stone-500' : 'text-maroon-700'}`}
+                        className={`text-[0.625rem] leading-none font-semibold tracking-[0.06em] uppercase ${ended || isCancelled(duty) ? 'text-stone-500' : 'text-maroon-700'}`}
                     >
                         {monthName.format(start)}
                     </span>
-                    <span className="block text-xl leading-tight font-bold text-stone-900 tabular-nums">
+                    <span className="mt-0.5 text-base leading-none font-bold text-stone-900 tabular-nums">
                         {start.getDate()}
                     </span>
                 </span>
                 <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold text-stone-900">
+                    <span className="block truncate text-[0.9375rem] font-semibold text-stone-900">
                         {duty.event.title}
                     </span>
-                    <span className="block truncate text-sm text-stone-600 tabular-nums">
+                    <span className="block truncate text-[0.8125rem] text-stone-500 tabular-nums">
                         <span className="sr-only">{shortDay.format(start)}, </span>
                         {shiftTime(start, end)}
                         {duty.event.location ? `, ${duty.event.location}` : ''}
@@ -450,10 +476,10 @@ export function MyAssignments() {
 
     return (
         <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-stone-900">My duties</h1>
-            <p className="mt-1 text-base text-pretty text-stone-600">
-                Where to be and when, soonest first.
-            </p>
+            <p className="text-[0.8125rem] font-medium text-stone-500">{todayLine.format(now)}</p>
+            <h1 className="mt-0.5 text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
+                My duties
+            </h1>
 
             <ReportDueCard />
 
@@ -497,9 +523,13 @@ export function MyAssignments() {
             )}
 
             {duties.isSuccess && all.length > 0 && (
-                <div className="mt-5 flex items-center gap-6 border-b border-stone-200">
+                <div className="mt-5 flex items-center gap-2">
                     {!showCalendar && (
-                        <div role="tablist" aria-label="Which duties" className="flex gap-6">
+                        <div
+                            role="tablist"
+                            aria-label="Which duties"
+                            className="flex min-w-0 flex-1 gap-0.5 rounded-[0.75rem] bg-stone-200/70 p-[3px]"
+                        >
                             {tabs.map((t) => {
                                 const selected = t.id === tab;
                                 return (
@@ -511,11 +541,11 @@ export function MyAssignments() {
                                         aria-selected={selected}
                                         aria-controls="duties-panel"
                                         onClick={() => setPicked(t.id)}
-                                        className={`-mb-px flex min-h-12 items-center gap-1.5 border-b-2 text-base transition-colors ${selected ? 'border-maroon-700 font-semibold text-stone-900' : 'border-transparent font-medium text-stone-600 hover:text-stone-900'}`}
+                                        className={`flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1 rounded-[0.5625rem] px-1 text-sm font-semibold transition-colors ${selected ? 'bg-white text-stone-900 shadow-[0_1px_2px_rgb(24_24_27/0.1)]' : 'text-stone-600 hover:text-stone-900'}`}
                                     >
                                         {t.label}
                                         <span
-                                            className={`text-sm tabular-nums ${selected ? 'text-stone-600' : 'text-stone-500'}`}
+                                            className={`text-xs tabular-nums ${'text-stone-500'}`}
                                         >
                                             {t.count}
                                         </span>
@@ -525,7 +555,7 @@ export function MyAssignments() {
                         </div>
                     )}
                     {showCalendar && (
-                        <p className="flex min-h-12 items-center text-base font-semibold text-stone-900">
+                        <p className="flex min-h-[2.875rem] flex-1 items-center text-base font-semibold text-stone-900">
                             Calendar
                         </p>
                     )}
@@ -534,7 +564,7 @@ export function MyAssignments() {
                         aria-pressed={showCalendar}
                         aria-label={showCalendar ? 'Show the list' : 'Show the calendar'}
                         onClick={() => setCalendar(!showCalendar)}
-                        className={`-mr-3 ml-auto flex size-12 items-center justify-center rounded-control transition-colors ${showCalendar ? 'text-maroon-700' : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'}`}
+                        className={`flex size-[2.875rem] shrink-0 items-center justify-center rounded-[0.75rem] transition-colors ${showCalendar ? 'bg-maroon-700 text-white' : 'bg-stone-200/70 text-stone-700 hover:bg-stone-200 hover:text-stone-900'}`}
                     >
                         <CalendarIcon className="size-5" />
                     </button>
@@ -590,7 +620,7 @@ export function MyAssignments() {
                                     <section aria-labelledby="later-heading" className="mt-6">
                                         <h2
                                             id="later-heading"
-                                            className="mb-2.5 text-xs font-semibold tracking-[0.14em] text-stone-500 uppercase"
+                                            className="mb-2 text-[0.8125rem] font-semibold text-stone-500"
                                         >
                                             Later
                                         </h2>
