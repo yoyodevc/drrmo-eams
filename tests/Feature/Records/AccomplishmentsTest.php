@@ -95,6 +95,25 @@ it('caps a duty left running at its shift, and a routine session at 12 hours', f
         ->assertJsonPath('data.totals.event_hours', 4)->assertJsonPath('data.totals.routine_hours', 12);
 });
 
+it('lists the office work of an admin, in their summary and Word report', function () {
+    $admin = User::factory()->role(RoleCode::Admin)->create();
+    $marshal = User::factory()->role(RoleCode::Marshal)->create();
+    $a = reportAssignment($marshal, '2026-11-12 00:00:00', 2, 'completed');
+    $a->event->update(['created_by' => $admin->id]);
+    $a->update(['assigned_by' => $admin->id]);
+    $as = $this->withAuthCookies(loginCookies($admin));
+
+    $as->getJson('/api/accomplishments/me?'.period())->assertOk()->assertJsonCount(2, 'data.office_work');
+    $res = $as->get('/api/accomplishments/me/report.docx?'.period())->assertOk();
+    $file = tempnam(sys_get_temp_dir(), 'ar');
+    file_put_contents($file, $res->getContent());
+    $zip = new ZipArchive;
+    $zip->open($file);
+    expect($zip->getFromName('word/document.xml'))->toContain('Set up the event')->toContain('Assigned 1 person to');
+    $zip->close();
+    unlink($file);
+});
+
 it('downloads an editable Word report with Monday to Saturday weeks and the Director as signatory', function () {
     $marshal = User::factory()->role(RoleCode::Marshal)->create();
     doneDuty($marshal, '2026-11-10 00:00:00', 4);

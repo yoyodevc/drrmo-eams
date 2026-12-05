@@ -106,7 +106,50 @@ class AccomplishmentSummary
             'events' => $events,
             'routine' => $routine,
             'reports' => $reports,
+            'office_work' => $this->officeWork($person, $start, $end),
         ];
+    }
+
+    /**
+     * Office work done in the system, mostly by admins: events set up, personnel assigned,
+     * memos posted, emergencies resolved and access requests reviewed. One line for each.
+     *
+     * @return list<array{date: string, kind: string, text: string}>
+     */
+    private function officeWork(User $person, CarbonImmutable $start, CarbonImmutable $end): array
+    {
+        $day = fn (CarbonInterface $t): string => $t->setTimezone(self::TIMEZONE)->toDateString();
+        $items = collect();
+
+        Event::query()->where('created_by', $person->id)->where('created_at', '>=', $start)->where('created_at', '<', $end)
+            ->get(['id', 'title', 'created_at'])
+            ->each(fn (Event $e) => $items->push(['date' => $day($e->created_at), 'kind' => 'event', 'text' => "Set up the event {$e->title}."]));
+
+        Assignment::query()->where('assigned_by', $person->id)->where('created_at', '>=', $start)->where('created_at', '<', $end)
+            ->with('event:id,title')->get(['id', 'event_id', 'created_at'])
+            ->groupBy(fn (Assignment $a) => $a->event_id.'|'.$day($a->created_at))
+            ->each(function (Collection $rows) use ($items, $day) {
+                $first = $rows->first();
+                $n = $rows->count();
+                $items->push(['date' => $day($first->created_at), 'kind' => 'assignment',
+                    'text' => 'Assigned '.$n.' '.($n === 1 ? 'person' : 'personnel')." to {$first->event->title}."]);
+            });
+
+        Memo::query()->where('posted_by', $person->id)->where('posted_at', '>=', $start)->where('posted_at', '<', $end)
+            ->get(['id', 'title', 'posted_at'])
+            ->each(fn (Memo $m) => $items->push(['date' => $day($m->posted_at), 'kind' => 'memo', 'text' => "Posted the memo {$m->title}."]));
+
+        EmergencyReport::query()->where('resolved_by', $person->id)->where('resolved_at', '>=', $start)->where('resolved_at', '<', $end)
+            ->get(['id', 'type', 'resolved_at'])
+            ->each(fn (EmergencyReport $r) => $items->push(['date' => $day($r->resolved_at), 'kind' => 'emergency',
+                'text' => 'Resolved a '.$r->type->value.' emergency report.']));
+
+        User::query()->where('reviewed_by', $person->id)->where('reviewed_at', '>=', $start)->where('reviewed_at', '<', $end)
+            ->get(['id', 'reviewed_at'])->groupBy(fn (User $u) => $day($u->reviewed_at))
+            ->each(fn (Collection $rows, string $date) => $items->push(['date' => $date, 'kind' => 'access',
+                'text' => 'Reviewed '.$rows->count().' access '.($rows->count() === 1 ? 'request' : 'requests').'.']));
+
+        return $items->sortBy('date')->values()->all();
     }
 
     /** @return array<string, mixed> */

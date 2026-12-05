@@ -8,7 +8,12 @@ import { ApiError } from '@/shared/api/client';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
 import { MotionGate, stagger, useCountUp, useInView } from '@/shared/ui/motion';
-import { downloadOfficeCsv, getOfficeAccomplishments, type OfficeSummary } from '../../api';
+import {
+    downloadOfficeCsv,
+    downloadWordReport,
+    getOfficeAccomplishments,
+    type OfficeSummary,
+} from '../../api';
 import { PeriodPicker, RangeLine } from '../../components/PeriodPicker';
 import { PrintIcon, Icon } from '../../components/PersonSummaryView';
 import { OfficePrintSheet } from '../../components/PrintSheets';
@@ -377,6 +382,21 @@ export function Accomplishments() {
     });
     const canExport = me?.permissions.includes('data.export') ?? false;
 
+    const [savingWord, setSavingWord] = useState(false);
+
+    // The admin's own accomplishment report, built from what they did in the system.
+    async function myWordReport() {
+        setSavingWord(true);
+        setExportError(null);
+        try {
+            await downloadWordReport(null, range);
+        } catch {
+            setExportError('Could not download your Word report. Try again.');
+        } finally {
+            setSavingWord(false);
+        }
+    }
+
     async function exportCsv() {
         setExporting(true);
         setExportError(null);
@@ -417,6 +437,17 @@ export function Accomplishments() {
                     <RangeLine range={range} />
                 </div>
                 <div className="flex items-center gap-2.5">
+                    <Button
+                        variant="secondary"
+                        size="md"
+                        loading={savingWord}
+                        onClick={() => void myWordReport()}
+                    >
+                        <Icon>
+                            <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14" />
+                        </Icon>
+                        My Word report
+                    </Button>
                     {canExport && (
                         <Button
                             variant="secondary"

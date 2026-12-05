@@ -84,6 +84,10 @@ class AccomplishmentReportDocx
             'Events served: %d. Routine duty sessions: %d. Site reports filed: %d. Emergency reports filed: %d.',
             $t['events_served'], $t['routine_sessions'], $t['site_reports'], $t['emergency_reports'],
         );
+        $office = count($s['office_work'] ?? []);
+        if ($office > 0) {
+            $remarks .= " Office tasks recorded: {$office}.";
+        }
         $rows[] = $this->row([$this->cell(self::LABEL_W + self::BODY_W, $this->para('REMARKS / RECOMMENDATION', 24, bold: true).$this->para($remarks, 24, serif: true), span: true)]);
         $rows[] = $this->row([$this->cell(self::LABEL_W + self::BODY_W, $this->signatures((string) $person['name'], (string) ($person['role_name'] ?? 'Personnel')), span: true)], height: 1933);
 
@@ -107,6 +111,9 @@ class AccomplishmentReportDocx
             $where = $e['location'] ? " ({$e['location']})" : '';
             $lead = $e['duty_type'] ? 'Assigned to '.$this->duty($e['duty_type']).' duty at' : 'Served at';
             $lines[$key($e['date'])]['events'][] = "{$lead} {$e['title']}{$where} on ".CarbonImmutable::parse($e['date'])->format('M j').'.';
+        }
+        foreach ($s['office_work'] ?? [] as $w) {
+            $lines[$key($w['date'])]['events'][] = $w['text'];
         }
         foreach ($s['routine'] as $r) {
             $lines[$key($r['date'])]['routine'][] = $r;
@@ -177,6 +184,9 @@ class AccomplishmentReportDocx
         $items = [];
         foreach ($s['events'] as $e) {
             $items[] = [$e['date'], "{$e['title']}".($e['duty_type'] ? " ({$e['duty_type']})" : '')];
+        }
+        foreach ($s['office_work'] ?? [] as $w) {
+            $items[] = [$w['date'], rtrim($w['text'], '.')];
         }
         foreach ($s['routine'] as $r) {
             $items[] = [$r['date'], 'Routine duty'.($r['sessions'] > 1 ? " ({$r['sessions']} sessions)" : '')];
