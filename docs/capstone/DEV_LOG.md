@@ -570,3 +570,13 @@ One entry per merged story. Format in ../DOCUMENTATION_GUIDE.md section 4.
 - What was built: routine duty never blocks event duties. It lives in a dock above the tab bar: Start when off duty, and when on duty the time on duty, the sharing state, SOS (the emergency form in a sheet) and End. The My duties list was redesigned with tabs, full cards only for duties that need the person, and short rows for the rest. Three directions were mocked up first and the dock won. After review, three more modern directions were mocked up. The user picked the dark live dock, and its look (cool grays, soft cards, segmented tabs, label and value details) was carried to every phone page
 - Screenshots: to add (dock off and on, the SOS sheet, the Past rows, live map with a routine pin)
 - Paper: Chapter 3 (data model, privacy), Chapter 4 (monitoring screens)
+
+## 2026-12-05 · Quiet motion on the admin dashboard (events, core)
+
+- What was built: the admin dashboard animates once on load. Blocks rise in one after another, numbers roll up to their value, bars grow and the trend line wipes in from the left
+- What was built: rows that a refresh adds glow once, so the admin sees what is new. Lower sections wait until they scroll into view
+- What was built: shared helpers in `resources/js/shared/ui/motion.ts` and entrance classes in `app.css`, so other admin screens can use the same motion
+- Decision and why: motion is short and plays once, with no loops or bounces, so it does not distract during a live event. Reduced motion in the device settings turns it all off
+- Evidence: resources/js/shared/ui/motion.test.tsx (reduced motion shows the number at once, only ids a refresh adds are marked). CI passed on PR #123
+- Screenshots: to add (dashboard mid entrance, a new row glowing)
+- Paper: Chapter 4 (admin screens)
