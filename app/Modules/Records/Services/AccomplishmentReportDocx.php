@@ -16,7 +16,7 @@ use ZipArchive;
  */
 class AccomplishmentReportDocx
 {
-    public const SIGNATORY_NAME = 'MICUAEL M. CABILES, Ed. D.';
+    public const SIGNATORY_NAME = 'MICHAEL M. CABILES, Ed. D.';
 
     public const SIGNATORY_TITLE = 'Director, DRRMO-ZPPSU';
 
