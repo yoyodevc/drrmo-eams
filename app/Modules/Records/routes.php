@@ -18,6 +18,8 @@ Route::get('/audit-logs', [AuditLogController::class, 'index']);
 Route::get('/me/data-export', MyDataExportController::class);
 
 Route::get('/accomplishments/me', [AccomplishmentController::class, 'me']);
+Route::get('/accomplishments/me/report.docx', [AccomplishmentController::class, 'meDocx']);
 Route::get('/accomplishments/people/{person}', [AccomplishmentController::class, 'person']);
+Route::get('/accomplishments/people/{person}/report.docx', [AccomplishmentController::class, 'personDocx']);
 Route::get('/accomplishments/office', [AccomplishmentController::class, 'office']);
 Route::get('/accomplishments/office.csv', [AccomplishmentController::class, 'officeCsv']);

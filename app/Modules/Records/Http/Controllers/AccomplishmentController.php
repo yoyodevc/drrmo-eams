@@ -6,10 +6,12 @@ namespace App\Modules\Records\Http\Controllers;
 
 use App\Modules\Personnel\Models\User;
 use App\Modules\Records\Contracts\AuditLogger;
+use App\Modules\Records\Services\AccomplishmentReportDocx;
 use App\Modules\Records\Services\AccomplishmentSummary;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -26,6 +28,36 @@ class AccomplishmentController
         [$from, $to] = $this->period($request);
 
         return response()->json(['data' => $summary->forPerson($user, $from, $to)]);
+    }
+
+    public function meDocx(Request $request, AccomplishmentSummary $summary, AccomplishmentReportDocx $docx): Response
+    {
+        /** @var User $user */
+        $user = $request->user();
+        abort_unless($user->hasPermission('profile.own'), 403);
+        [$from, $to] = $this->period($request);
+        $data = $summary->forPerson($user, $from, $to);
+
+        return $this->download($docx, $data);
+    }
+
+    public function personDocx(Request $request, string $person, AccomplishmentSummary $summary, AccomplishmentReportDocx $docx, AuditLogger $audit): Response
+    {
+        $this->authorizeAll($request);
+        $target = User::query()->where('public_code', $person)->firstOrFail();
+        [$from, $to] = $this->period($request);
+        $audit->log('accomplishments.exported', $target, $target->id, ['scope' => 'person', 'format' => 'docx', 'from' => $from, 'to' => $to]);
+
+        return $this->download($docx, $summary->forPerson($target, $from, $to));
+    }
+
+    /** @param array<string, mixed> $data */
+    private function download(AccomplishmentReportDocx $docx, array $data): Response
+    {
+        return response($docx->render($data), 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'Content-Disposition' => 'attachment; filename="'.$docx->filename($data).'"',
+        ]);
     }
 
     public function person(Request $request, string $person, AccomplishmentSummary $summary, AuditLogger $audit): JsonResponse

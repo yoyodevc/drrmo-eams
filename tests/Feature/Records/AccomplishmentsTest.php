@@ -84,3 +84,24 @@ it('rejects a bad or too long period', function () {
     $as->getJson('/api/accomplishments/me?from=2026-11-30&to=2026-11-01')->assertUnprocessable();
     $as->getJson('/api/accomplishments/me?from=2024-01-01&to=2026-11-01')->assertUnprocessable();
 });
+
+it('downloads an editable Word report with Monday to Saturday weeks and the Director as signatory', function () {
+    $marshal = User::factory()->role(RoleCode::Marshal)->create();
+    doneDuty($marshal, '2026-11-10 00:00:00', 4);
+    $as = $this->withAuthCookies(loginCookies($marshal));
+
+    $res = $as->get('/api/accomplishments/me/report.docx?'.period())->assertOk();
+    $res->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    $file = tempnam(sys_get_temp_dir(), 'ar');
+    file_put_contents($file, $res->getContent());
+    $zip = new ZipArchive;
+    $zip->open($file);
+    $xml = $zip->getFromName('word/document.xml');
+    expect($xml)->toContain('November 9-14, 2026')->toContain('November 30, 2026')->toContain('Director, DRRMO-ZPPSU')
+        ->toContain('ATTACHMENTS')->not->toContain('{{BODY}}');
+    expect($zip->getFromName('word/header1.xml'))->toContain('PERSONNEL ACCOMPLISHMENT REPORT');
+    unlink($file);
+
+    $other = User::factory()->role(RoleCode::Volunteer)->create();
+    $as->get("/api/accomplishments/people/{$other->public_code}/report.docx?".period())->assertForbidden();
+});
