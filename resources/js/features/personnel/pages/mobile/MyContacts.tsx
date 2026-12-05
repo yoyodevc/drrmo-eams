@@ -205,7 +205,7 @@ export function MyContacts() {
                                     reach.
                                 </p>
                             ) : (
-                                <ul className="divide-y divide-stone-100 overflow-hidden rounded-card bg-white ring-1 ring-stone-200">
+                                <ul className="enter-each divide-y divide-stone-100 overflow-hidden rounded-card bg-white ring-1 ring-stone-200">
                                     {contacts.map((c) => (
                                         <li key={c.id} className="p-4">
                                             <p className="font-semibold text-stone-900">{c.name}</p>

@@ -130,7 +130,7 @@ export function MyAvailability() {
                                 No changes yet.
                             </p>
                         ) : (
-                            <ul className="mt-2 divide-y divide-stone-100 overflow-hidden rounded-card bg-white ring-1 ring-stone-200">
+                            <ul className="enter-each mt-2 divide-y divide-stone-100 overflow-hidden rounded-card bg-white ring-1 ring-stone-200">
                                 {data.history.map((row) => (
                                     <li key={row.id} className="p-4">
                                         <div className="flex items-baseline justify-between gap-3">

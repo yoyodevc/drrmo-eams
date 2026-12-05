@@ -251,7 +251,7 @@ export function MyNotifications() {
                                 sentAt={group.items[0].sent_at}
                                 count={group.items.length}
                             />
-                            <ul className="mt-3 divide-y divide-stone-100 overflow-hidden rounded-card bg-white ring-1 ring-stone-200">
+                            <ul className="enter-each mt-3 divide-y divide-stone-100 overflow-hidden rounded-card bg-white ring-1 ring-stone-200">
                                 {group.items.map((alert) => (
                                     <AlertRow key={alert.id} alert={alert} fresh={isFresh(alert)} />
                                 ))}

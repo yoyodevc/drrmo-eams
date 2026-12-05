@@ -624,7 +624,7 @@ function DayList({
         );
     }
     return (
-        <ul className="divide-y divide-stone-100">
+        <ul className="enter-each divide-y divide-stone-100">
             {onDay.map((event) => (
                 <AgendaRow key={event.id} event={event} day={day} />
             ))}
@@ -671,7 +671,7 @@ function WeekList({
                             )}
                         </div>
                         {onDay.length > 0 && (
-                            <ul className="divide-y divide-stone-100 border-t border-stone-100">
+                            <ul className="enter-each divide-y divide-stone-100 border-t border-stone-100">
                                 {onDay.map((event) => (
                                     <AgendaRow key={event.id} event={event} day={day} />
                                 ))}

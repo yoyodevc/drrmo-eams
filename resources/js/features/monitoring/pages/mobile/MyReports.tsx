@@ -142,7 +142,7 @@ function SiteReportsSection() {
                     </p>
                 </div>
             ) : (
-                <ul className={`${card} divide-y divide-stone-100 overflow-hidden`}>
+                <ul className={`enter-each ${card} divide-y divide-stone-100 overflow-hidden`}>
                     {due.map((slot) => {
                         const late = slot.status === 'overdue';
                         return (

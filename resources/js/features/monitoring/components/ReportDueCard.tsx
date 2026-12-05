@@ -24,7 +24,7 @@ export function ReportDueCard() {
             <h2 className="px-4 pt-3 text-sm font-semibold text-ember-800">
                 {open.length === 1 ? '1 report is due' : `${open.length} reports are due`}
             </h2>
-            <ul className="divide-y divide-stone-100">
+            <ul className="enter-each divide-y divide-stone-100">
                 {open.map((slot) => (
                     <li key={slot.id}>
                         <Link

@@ -43,7 +43,7 @@ export function EmergenciesSinceLast({
                     ? '1 emergency since the last report'
                     : `${items.length} emergencies since the last report`}
             </h2>
-            <ul className="mt-3 divide-y divide-stone-100">
+            <ul className="enter-each mt-3 divide-y divide-stone-100">
                 {items.map((e) => (
                     <li key={e.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
                         <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-control text-red-700 ring-1 ring-red-200">

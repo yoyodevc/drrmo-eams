@@ -2,6 +2,7 @@
 // Phones: one column. From 1024 px the events sit on the left and the two documents on the right.
 import { useId, useState, type ReactNode } from 'react';
 import { Button } from '@/shared/ui/Button';
+import { CountUp } from '@/shared/ui/CountUp';
 import type { PersonSummary } from '../api';
 import { hours, plural, rangeLabel, shortDay } from '../period';
 import { isEmpty, summaryLines, summaryText } from '../summaryText';
@@ -120,7 +121,7 @@ function Figures({ data }: { data: PersonSummary }) {
         <section aria-label="Totals" className={`${card} p-5`}>
             <p className={sectionTitle}>Time on duty</p>
             <p className="mt-1.5 text-5xl leading-none font-bold tracking-[-0.035em] text-stone-900 tabular-nums">
-                {hours(t.total_hours)}
+                <CountUp value={t.total_hours} format={hours} />
                 <span className="ml-1.5 text-lg font-semibold tracking-normal text-stone-600">
                     hours
                 </span>
@@ -132,7 +133,7 @@ function Figures({ data }: { data: PersonSummary }) {
             {total > 0 && (
                 <>
                     <div
-                        className="mt-4 flex h-2 gap-0.5 overflow-hidden rounded-full bg-stone-200"
+                        className="reveal-x mt-4 flex h-2 gap-0.5 overflow-hidden rounded-full bg-stone-200"
                         role="img"
                         aria-label={`Events ${hours(t.event_hours)} hours, routine duty ${hours(t.routine_hours)} hours`}
                     >
@@ -155,7 +156,7 @@ function Figures({ data }: { data: PersonSummary }) {
                 {stats.map(([value, label]) => (
                     <div key={label} className="bg-white px-3.5 py-3">
                         <dd className="text-[1.625rem] leading-tight font-bold tracking-[-0.02em] text-stone-900 tabular-nums">
-                            {value}
+                            <CountUp value={value} />
                         </dd>
                         <dt className="text-[0.8125rem] text-stone-500">{label}</dt>
                     </div>
@@ -415,7 +416,9 @@ function Events({ data }: { data: PersonSummary }) {
                 Events served, {events.length}
             </h2>
 
-            <ul className={`${card} mt-2 divide-y divide-stone-100 overflow-hidden md:hidden`}>
+            <ul
+                className={`enter-each ${card} mt-2 divide-y divide-stone-100 overflow-hidden md:hidden`}
+            >
                 {shown.map((e) => (
                     <li
                         key={`${e.id}-${e.starts_at}`}
@@ -464,7 +467,7 @@ function Events({ data }: { data: PersonSummary }) {
                             <th className="px-5 py-3 text-right">Hours</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-stone-100 text-sm">
+                    <tbody className="enter-each divide-y divide-stone-100 text-sm">
                         {events.map((e) => (
                             <tr key={`${e.id}-${e.starts_at}`} className="h-12 hover:bg-stone-50">
                                 <td className="px-5 whitespace-nowrap text-stone-700 tabular-nums">

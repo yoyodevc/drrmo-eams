@@ -332,7 +332,7 @@ export function PersonProfile() {
                             </p>
                         )}
                         {contacts.data && contacts.data.length > 0 && (
-                            <ul className="-my-3 divide-y divide-stone-100">
+                            <ul className="enter-each -my-3 divide-y divide-stone-100">
                                 {contacts.data.map((c) => (
                                     <li key={c.id} className="flex items-center gap-3 py-3">
                                         <div className="min-w-0 flex-1">

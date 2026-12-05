@@ -265,7 +265,8 @@ export function MobileLayout({ children }: { children?: ReactNode }) {
                 <EmergencyAlertBanner to="/me/emergencies" />
                 <AlertSoundWatcher to="/me/emergencies" />
                 <EmergencyOutboxNotice />
-                {children ?? <Outlet />}
+                {/* Pages rise in as they open (page-motion in app.css). The wrapper adds no box. */}
+                <div className="page-motion contents">{children ?? <Outlet />}</div>
             </main>
 
             <nav

@@ -349,7 +349,7 @@ function RowList({
     linkedId: string | null;
 }) {
     return (
-        <ul className="divide-y divide-stone-100 overflow-hidden rounded-card bg-white ring-1 ring-stone-200">
+        <ul className="enter-each divide-y divide-stone-100 overflow-hidden rounded-card bg-white ring-1 ring-stone-200">
             {duties.map((duty) => (
                 <DutyRow
                     key={duty.id}
@@ -606,7 +606,7 @@ export function MyAssignments() {
                             </p>
                         ) : (
                             <>
-                                <div className="grid gap-3 lg:grid-cols-2">
+                                <div className="enter-each grid gap-3 lg:grid-cols-2">
                                     {featured.map((duty) => (
                                         <DutyCard
                                             key={duty.id}
@@ -643,7 +643,7 @@ export function MyAssignments() {
                                 No past duties yet.
                             </p>
                         ) : (
-                            <div className="space-y-3">
+                            <div className="enter-each space-y-3">
                                 {pastOpen.map((duty) => (
                                     <DutyCard
                                         key={duty.id}

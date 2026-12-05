@@ -470,7 +470,7 @@ function ListPanel({ kind, list }: { kind: ListKind; list: UseQueryResult<Unit[]
                     <span>{isLocation ? 'Events' : `Used by`}</span>
                     <span className="sr-only">Actions</span>
                 </div>
-                <ul className="divide-y divide-stone-100">
+                <ul className="enter-each divide-y divide-stone-100">
                     {shown.map((u) => {
                         const link = u.count > 0 ? peopleLink(u) : null;
                         const isFocused = isLocation && focused === u.key;

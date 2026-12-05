@@ -523,7 +523,7 @@ export function AuditLog() {
                                         <h2 className="border-b border-stone-200 bg-stone-50 px-4 py-2 text-xs font-semibold tracking-wide text-stone-500 uppercase">
                                             {group.day}
                                         </h2>
-                                        <ul className="divide-y divide-stone-100">
+                                        <ul className="enter-each divide-y divide-stone-100">
                                             {group.rows.map((row) => {
                                                 const expanded = open === rowKey(row.id);
                                                 return (
@@ -622,7 +622,7 @@ export function AuditLog() {
                                     {groups.map((group) => (
                                         <tbody
                                             key={group.day}
-                                            className="divide-y divide-stone-100 border-b border-stone-100 last:border-b-0"
+                                            className="enter-each divide-y divide-stone-100 border-b border-stone-100 last:border-b-0"
                                         >
                                             <tr className="bg-stone-50">
                                                 <th

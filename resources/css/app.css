@@ -164,6 +164,72 @@
     animation: fade-in 400ms ease-out backwards;
 }
 
+/*
+ * The same entrance on every other screen, with no wiring in the page. The admin, phone and
+ * sign-in layouts wrap their page in `page-motion`. The page's top-level blocks rise one after
+ * another when they first appear, and the header stripe grows. `enter-each` on a list rises its
+ * first rows in turn. Rows past the twelfth appear at once, which keeps long lists light on phones.
+ * A page that runs its own entrance (the admin dashboard) opts out with `motion-own`.
+ * These sit in the components layer, so `row-new` and the other utilities still win on a row.
+ */
+@layer components {
+    .page-motion > :not(.motion-own) > :nth-child(-n + 8),
+    .enter-each > :nth-child(-n + 12) {
+        animation: rise 480ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+        animation-delay: calc(var(--n, 0) * 55ms);
+    }
+    .enter-each > :nth-child(-n + 12) {
+        animation-delay: calc(110ms + var(--n, 0) * 45ms);
+    }
+    .page-motion > :not(.motion-own) .brand-stripe {
+        transform-origin: left center;
+        animation: grow-x 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+        animation-delay: 150ms;
+    }
+    :is(.page-motion > :not(.motion-own), .enter-each) > :nth-child(1) {
+        --n: 0;
+    }
+    :is(.page-motion > :not(.motion-own), .enter-each) > :nth-child(2) {
+        --n: 1;
+    }
+    :is(.page-motion > :not(.motion-own), .enter-each) > :nth-child(3) {
+        --n: 2;
+    }
+    :is(.page-motion > :not(.motion-own), .enter-each) > :nth-child(4) {
+        --n: 3;
+    }
+    :is(.page-motion > :not(.motion-own), .enter-each) > :nth-child(5) {
+        --n: 4;
+    }
+    :is(.page-motion > :not(.motion-own), .enter-each) > :nth-child(6) {
+        --n: 5;
+    }
+    :is(.page-motion > :not(.motion-own), .enter-each) > :nth-child(7) {
+        --n: 6;
+    }
+    :is(.page-motion > :not(.motion-own), .enter-each) > :nth-child(8) {
+        --n: 7;
+    }
+    .enter-each > :nth-child(9) {
+        --n: 8;
+    }
+    .enter-each > :nth-child(10) {
+        --n: 9;
+    }
+    .enter-each > :nth-child(11) {
+        --n: 10;
+    }
+    .enter-each > :nth-child(12) {
+        --n: 11;
+    }
+}
+@media print {
+    .page-motion *,
+    .enter-each > * {
+        animation: none !important;
+    }
+}
+
 @keyframes rise {
     from {
         opacity: 0;

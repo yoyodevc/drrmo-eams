@@ -293,6 +293,9 @@ Every email uses one shared layout: `app/Modules/Notifications/Views/email.blade
 - A row that a refresh adds tints orange once and fades back (`row-new`). Rows that were already there hold still.
 - Blocks below the fold wait until they scroll into view (`useInView` with `motion-paused`).
 - Hover lifts a card with `shadow-raised` only. Pressing a link row darkens it one step. No bounces, no scaling of cards, no motion that loops.
+- Every other screen gets the same entrance from its layout. The admin, phone and sign-in layouts wrap the page in `page-motion`, so its top-level blocks rise in turn and the header stripe grows. A page with its own entrance opts out with `motion-own`.
+- Put `enter-each` on a list to rise its first 12 rows in turn. Later rows appear at once, which keeps long lists light on phones.
+- Bars fill from the left with `grow-x`. Where a page shows one bar per row, each bar starts a little after the one above it.
 
 ## 10. Accessibility
 
