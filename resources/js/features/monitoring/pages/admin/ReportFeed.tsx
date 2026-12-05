@@ -393,7 +393,7 @@ export function ReportFeed() {
                             >
                                 {group.day}
                             </h2>
-                            <ul className="divide-y divide-stone-100">
+                            <ul className="enter-each divide-y divide-stone-100">
                                 {group.rows.map((report) => (
                                     <ReportRow
                                         key={report.id}

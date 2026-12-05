@@ -30,7 +30,8 @@ import { ApiError } from '@/shared/api/client';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
-import { MotionGate, stagger, useCountUp, useInView, useNewIds } from '@/shared/ui/motion';
+import { CountUp } from '@/shared/ui/CountUp';
+import { MotionGate, stagger, useInView, useNewIds } from '@/shared/ui/motion';
 
 type TodayEvent = DashboardData['today_events'][number];
 
@@ -86,17 +87,6 @@ function LiveDot({ pulse = false }: { pulse?: boolean }) {
             )}
             <span className="relative inline-flex size-1.5 rounded-full bg-ember-500" />
         </span>
-    );
-}
-
-// A number that rolls to its new value after each refresh. Screen readers get the final value.
-function CountUp({ value }: { value: number }) {
-    const shown = useCountUp(value);
-    return (
-        <>
-            <span aria-hidden="true">{shown}</span>
-            <span className="sr-only">{value}</span>
-        </>
     );
 }
 
@@ -913,7 +903,7 @@ export function Dashboard() {
     const firstName = pending?.person.split(' ')[0] ?? '';
 
     return (
-        <div className="mx-auto max-w-[1440px]">
+        <div className="motion-own mx-auto max-w-[1440px]">
             <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
                 <div>
                     <div className="brand-stripe grow-x h-1 w-12 rounded-full" aria-hidden="true" />

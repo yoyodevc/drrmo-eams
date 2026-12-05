@@ -172,7 +172,7 @@ export function EventNotices() {
                     nouns="events"
                     dotTone={() => 'bg-maroon-700'}
                     renderDay={(onDay) => (
-                        <ul className="mt-3 grid gap-3">
+                        <ul className="enter-each mt-3 grid gap-3">
                             {onDay.map((notice) => (
                                 <NoticeCard key={notice.id} notice={notice} />
                             ))}
@@ -182,7 +182,7 @@ export function EventNotices() {
             )}
 
             {notices.isSuccess && notices.data.length > 0 && !showCalendar && (
-                <ul className="mt-6 grid gap-3 lg:grid-cols-2">
+                <ul className="enter-each mt-6 grid gap-3 lg:grid-cols-2">
                     {notices.data.map((notice) => (
                         <NoticeCard key={notice.id} notice={notice} />
                     ))}

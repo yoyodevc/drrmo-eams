@@ -263,7 +263,7 @@ export function ReportReviewers() {
                         >
                             What reviewers can do
                         </h2>
-                        <ul className="mt-3 divide-y divide-stone-200 border-y border-stone-200">
+                        <ul className="enter-each mt-3 divide-y divide-stone-200 border-y border-stone-200">
                             {duties.map((duty) => (
                                 <li
                                     key={duty.text}
@@ -348,7 +348,7 @@ export function ReportReviewers() {
                             </button>
                         </div>
                     ) : (
-                        <ul className="divide-y divide-stone-100 border-t border-stone-200">
+                        <ul className="enter-each divide-y divide-stone-100 border-t border-stone-200">
                             {shown.map((c) => {
                                 const on = ids.includes(c.id);
                                 const locked = !on && full;

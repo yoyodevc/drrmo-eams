@@ -390,7 +390,7 @@ export function MemoSearch() {
                             </EmptyPanel>
                         ) : (
                             <ul
-                                className={`divide-y divide-stone-100 transition-opacity ${refreshing ? 'opacity-60' : ''}`}
+                                className={`enter-each divide-y divide-stone-100 transition-opacity ${refreshing ? 'opacity-60' : ''}`}
                             >
                                 {memos.isPending && <SkeletonRows />}
                                 {rows.map((m) => (

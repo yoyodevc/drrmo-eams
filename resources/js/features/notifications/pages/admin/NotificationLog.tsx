@@ -22,6 +22,7 @@ import {
 } from '../../components/icons';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
+import { CountUp } from '@/shared/ui/CountUp';
 
 const PER_PAGE = 25;
 
@@ -74,7 +75,7 @@ function UsageCard({ summary }: { summary: NotificationPage['summary'] | undefin
                 Emails sent today
             </h2>
             <p className="mt-1 text-2xl font-semibold tracking-tight text-stone-900 tabular-nums">
-                {sent}
+                <CountUp value={sent} />
                 <span className="text-sm font-normal tracking-normal text-stone-500">
                     {' '}
                     of {limit}
@@ -89,7 +90,7 @@ function UsageCard({ summary }: { summary: NotificationPage['summary'] | undefin
                 aria-valuenow={sent}
             >
                 <div
-                    className={`h-full rounded-full transition-[width] duration-200 ${levels[level].bar}`}
+                    className={`grow-x h-full rounded-full transition-[width] duration-200 ${levels[level].bar}`}
                     style={{ width: `${pct}%` }}
                 />
             </div>
@@ -361,7 +362,7 @@ export function NotificationLog() {
                                         </th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-stone-100">
+                                <tbody className="enter-each divide-y divide-stone-100">
                                     {list.isPending && <SkeletonRows />}
                                     {list.isSuccess && rows.length === 0 && (
                                         <tr>

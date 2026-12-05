@@ -129,7 +129,7 @@ export function AuthLayout({
 
                 <main
                     tabIndex={-1}
-                    className="relative -mt-5 outline-none rounded-t-[1.25rem] bg-white px-6 pt-8 pb-10 sm:px-10 lg:mt-0 lg:flex lg:flex-col lg:rounded-none lg:px-14 lg:py-12"
+                    className="page-motion relative -mt-5 outline-none rounded-t-[1.25rem] bg-white px-6 pt-8 pb-10 sm:px-10 lg:mt-0 lg:flex lg:flex-col lg:rounded-none lg:px-14 lg:py-12"
                 >
                     <div className="mx-auto w-full max-w-sm sm:max-w-xl lg:my-auto lg:max-w-sm">
                         <div className="brand-stripe h-1 w-12 rounded-full" aria-hidden="true" />

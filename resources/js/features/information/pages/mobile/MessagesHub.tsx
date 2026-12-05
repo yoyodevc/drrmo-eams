@@ -189,7 +189,7 @@ function ChatList() {
                             </p>
                         )}
                         {rows.length > 0 && (
-                            <ul className={`divide-y divide-stone-100 ${card}`}>
+                            <ul className={`enter-each divide-y divide-stone-100 ${card}`}>
                                 {rows.map((c) => (
                                     <ChatRow
                                         key={c.person.id}

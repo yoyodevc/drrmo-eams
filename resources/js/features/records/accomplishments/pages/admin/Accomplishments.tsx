@@ -201,7 +201,7 @@ function PeopleTable({ data, search }: { data: OfficeSummary; search: string }) 
                                 <th scope="col" className="w-20 px-5" />
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-stone-100 text-sm">
+                        <tbody className="enter-each divide-y divide-stone-100 text-sm">
                             {rows.map((p) => (
                                 <tr key={p.id} className="h-12 hover:bg-stone-50">
                                     <td className="px-5 font-semibold text-stone-900">

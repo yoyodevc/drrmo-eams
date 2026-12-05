@@ -483,7 +483,7 @@ export function AccessRequests() {
                             )}
                             {empty && emptyState}
                             {rows.length > 0 && (
-                                <ul className="divide-y divide-stone-100">
+                                <ul className="enter-each divide-y divide-stone-100">
                                     {rows.map((row) => (
                                         <li key={row.id} className="px-4 py-4">
                                             <div className="flex gap-3">

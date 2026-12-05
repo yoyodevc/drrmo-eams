@@ -453,7 +453,7 @@ export function EmergencyInbox({ embedded = false }: { embedded?: boolean }) {
                     <div className="mt-4 grid grid-cols-[minmax(300px,380px)_1fr] items-start gap-6">
                         <ul
                             aria-label="Emergencies"
-                            className="divide-y divide-stone-100 overflow-hidden rounded-card bg-white ring-1 ring-stone-200"
+                            className="enter-each divide-y divide-stone-100 overflow-hidden rounded-card bg-white ring-1 ring-stone-200"
                         >
                             {rows.map((e) => (
                                 <li
@@ -513,7 +513,7 @@ export function EmergencyInbox({ embedded = false }: { embedded?: boolean }) {
             {rows.length > 0 && (
                 <ul
                     aria-label="Emergencies"
-                    className="mt-4 divide-y divide-stone-100 overflow-hidden rounded-card bg-white ring-1 ring-stone-200"
+                    className="enter-each mt-4 divide-y divide-stone-100 overflow-hidden rounded-card bg-white ring-1 ring-stone-200"
                 >
                     {rows.map((e) => (
                         <li

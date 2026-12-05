@@ -29,7 +29,7 @@ function Reach({ held, total }: { held: number; total: number }) {
                 className="relative h-1.5 w-24 shrink-0 overflow-hidden rounded-full bg-stone-200"
             >
                 <span
-                    className="absolute inset-y-0 left-0 rounded-full bg-maroon-700"
+                    className="grow-x absolute inset-y-0 left-0 rounded-full bg-maroon-700"
                     style={{ width: `${Math.round(share * 100)}%` }}
                 />
             </span>
@@ -249,7 +249,7 @@ export function RolesList() {
                                             </th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-stone-100">
+                                    <tbody className="enter-each divide-y divide-stone-100">
                                         {roles.data?.map((r) => (
                                             <tr
                                                 key={r.id}
@@ -290,7 +290,7 @@ export function RolesList() {
                                     </tbody>
                                 </table>
 
-                                <ul className="divide-y divide-stone-100 md:hidden">
+                                <ul className="enter-each divide-y divide-stone-100 md:hidden">
                                     {roles.data?.map((r) => (
                                         <li key={r.id}>
                                             <Link

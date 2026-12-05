@@ -132,7 +132,7 @@ export function GrantsManager() {
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-stone-100">
+                            <tbody className="enter-each divide-y divide-stone-100">
                                 {rows.map((g) => (
                                     <tr key={g.id} className="align-top">
                                         <td className="px-4 py-3">

@@ -386,7 +386,7 @@ export function PeopleList() {
 
                         {/* Phones and small tablets: one tappable row per person. */}
                         {(list.isPending || rows.length > 0) && (
-                            <ul className="divide-y divide-stone-100 md:hidden">
+                            <ul className="enter-each divide-y divide-stone-100 md:hidden">
                                 {list.isPending && <SkeletonItems />}
                                 {rows.map((p) => (
                                     <li key={p.id}>
@@ -460,7 +460,7 @@ export function PeopleList() {
                                             </th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-stone-100">
+                                    <tbody className="enter-each divide-y divide-stone-100">
                                         {list.isPending && <SkeletonRows />}
                                         {rows.map((p) => (
                                             // The name link stretches over the whole row, so a click anywhere opens the profile.

@@ -6,6 +6,8 @@ import { Link } from 'react-router';
 import { Avatar } from '@/features/personnel/components/ui';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
+import { CountUp } from '@/shared/ui/CountUp';
+import { useNewIds } from '@/shared/ui/motion';
 import { acknowledgeEmergency, emergencySource, getAttention, type Attention } from '../../api';
 import { StatusChip, TypeIcon, typeTone } from '../../components/emergencyUi';
 import {
@@ -50,7 +52,7 @@ function Stat({
             <p
                 className={`mt-1 text-4xl leading-none font-semibold tracking-tight tabular-nums md:mt-2 ${on ? tone : 'text-stone-300'}`}
             >
-                {value}
+                <CountUp value={value} />
             </p>
             <p className="mt-2 text-sm text-pretty text-stone-500 max-sm:hidden">{hint}</p>
         </div>
@@ -64,7 +66,7 @@ function urgency(e: OpenEmergency): number {
     return 2;
 }
 
-function EmergencyRow({ e, now }: { e: OpenEmergency; now: number }) {
+function EmergencyRow({ e, now, fresh }: { e: OpenEmergency; now: number; fresh: boolean }) {
     const queryClient = useQueryClient();
     const ack = useMutation({
         mutationFn: () => acknowledgeEmergency(e.id),
@@ -79,7 +81,7 @@ function EmergencyRow({ e, now }: { e: OpenEmergency; now: number }) {
 
     return (
         <li
-            className={`relative px-4 py-4 md:px-5 ${waiting ? 'before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-red-700' : ''}`}
+            className={`${fresh ? 'row-new ' : ''}relative px-4 py-4 md:px-5 ${waiting ? 'before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-red-700' : ''}`}
         >
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-4">
                 <div className="flex min-w-0 flex-1 items-start gap-3 md:items-center">
@@ -142,7 +144,20 @@ function EmergencyRow({ e, now }: { e: OpenEmergency; now: number }) {
     );
 }
 
+// A report or emergency that a refresh adds glows once (row-new). Rows already shown hold still.
+function EmergencyList({ emergencies, now }: { emergencies: OpenEmergency[]; now: number }) {
+    const fresh = useNewIds(emergencies.map((e) => e.id));
+    return (
+        <ul className="enter-each divide-y divide-stone-100">
+            {emergencies.map((e) => (
+                <EmergencyRow key={e.id} e={e} now={now} fresh={fresh.has(e.id)} />
+            ))}
+        </ul>
+    );
+}
+
 function LateReports({ reports, now }: { reports: LateReport[]; now: number }) {
+    const fresh = useNewIds(reports.map((r) => r.id));
     return (
         <Panel
             id="attention-reports"
@@ -155,13 +170,13 @@ function LateReports({ reports, now }: { reports: LateReport[]; now: number }) {
                 </Link>
             }
         >
-            <ul className="divide-y divide-stone-100">
+            <ul className="enter-each divide-y divide-stone-100">
                 {reports.map((r) => {
                     const [first, last] = nameParts(r.author);
                     return (
                         <li
                             key={r.id}
-                            className="flex min-h-16 items-center gap-3 px-4 py-3 md:gap-4 md:px-5"
+                            className={`${fresh.has(r.id) ? 'row-new ' : ''}flex min-h-16 items-center gap-3 px-4 py-3 md:gap-4 md:px-5`}
                         >
                             <Avatar first={first} last={last} />
                             <div className="min-w-0 flex-1 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-6">
@@ -195,26 +210,29 @@ const parts = [
 ] as const;
 
 // How the due reports of one event split up, as one bar. The numbers sit under it, so the bar is
-// never the only way to read them.
-function Health({ ev }: { ev: EventCounts }) {
+// never the only way to read them. The bar fills from the left like the dashboard bars, one event
+// after another from the top, so the eye can follow them in order.
+function Health({ ev, index }: { ev: EventCounts; index: number }) {
     const due = ev.on_time + ev.late + ev.overdue + ev.missed;
     return (
         <div className="min-w-0">
-            <div
-                aria-hidden="true"
-                className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-stone-100"
-            >
-                {due > 0 &&
-                    parts.map(
-                        (p) =>
-                            ev[p.key] > 0 && (
-                                <span
-                                    key={p.key}
-                                    className={`h-full ${p.bar}`}
-                                    style={{ width: `${(ev[p.key] / due) * 100}%` }}
-                                />
-                            ),
-                    )}
+            <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-stone-100">
+                <div
+                    className="grow-x flex h-full gap-0.5"
+                    style={{ animationDelay: `${250 + Math.min(index, 14) * 140}ms` }}
+                >
+                    {due > 0 &&
+                        parts.map(
+                            (p) =>
+                                ev[p.key] > 0 && (
+                                    <span
+                                        key={p.key}
+                                        className={`h-full ${p.bar}`}
+                                        style={{ width: `${(ev[p.key] / due) * 100}%` }}
+                                    />
+                                ),
+                        )}
+                </div>
             </div>
             <ul className="mt-2 grid grid-cols-4 gap-2 text-sm text-stone-600 tabular-nums sm:flex sm:flex-wrap sm:gap-x-4 sm:gap-y-1">
                 {parts.map((p) => (
@@ -258,8 +276,8 @@ function ByEvent({ events }: { events: EventCounts[] }) {
                     No site reports have fallen due yet.
                 </p>
             ) : (
-                <ul className="divide-y divide-stone-100">
-                    {events.map((ev) => {
+                <ul className="enter-each divide-y divide-stone-100">
+                    {events.map((ev, index) => {
                         const due = ev.on_time + ev.late + ev.overdue + ev.missed;
                         const share = due > 0 ? Math.round((ev.on_time / due) * 100) : null;
                         return (
@@ -279,7 +297,7 @@ function ByEvent({ events }: { events: EventCounts[] }) {
                                                     : `${due} due · ${share}% on time`}
                                             </span>
                                         </span>
-                                        {due > 0 && <Health ev={ev} />}
+                                        {due > 0 && <Health ev={ev} index={index} />}
                                     </span>
                                     <ChevronIcon className="size-5 shrink-0 text-stone-300 transition-colors group-hover:text-maroon-700" />
                                 </Link>
@@ -395,11 +413,7 @@ export function NeedsAttention() {
                         </Link>
                     }
                 >
-                    <ul className="divide-y divide-stone-100">
-                        {emergencies.map((e) => (
-                            <EmergencyRow key={e.id} e={e} now={now} />
-                        ))}
-                    </ul>
+                    <EmergencyList emergencies={emergencies} now={now} />
                 </Panel>
             )}
 

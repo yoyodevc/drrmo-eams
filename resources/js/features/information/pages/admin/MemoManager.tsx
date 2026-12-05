@@ -369,7 +369,7 @@ export function MemoManager() {
 
                         {/* Phones and small tablets: one tappable row per memo. Edit and Delete are on the memo page. */}
                         {(list.isPending || memos.length > 0) && (
-                            <ul className="divide-y divide-stone-100 md:hidden">
+                            <ul className="enter-each divide-y divide-stone-100 md:hidden">
                                 {list.isPending && <SkeletonItems />}
                                 {memos.map((memo) => (
                                     <li key={memo.id}>
@@ -427,7 +427,7 @@ export function MemoManager() {
                                             </th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-stone-100">
+                                    <tbody className="enter-each divide-y divide-stone-100">
                                         {list.isPending && <SkeletonRows />}
                                         {memos.map((memo) => (
                                             // The title link stretches over the whole row, so a click anywhere opens the memo.

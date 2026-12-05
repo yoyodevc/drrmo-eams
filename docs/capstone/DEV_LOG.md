@@ -592,3 +592,12 @@ One entry per merged story. Format in ../DOCUMENTATION_GUIDE.md section 4.
 - Evidence: tests/Feature/Records/AccomplishmentsTest.php (own summary, forbidden cases for other people and the office, audit rows, bad periods, hour caps, office work, Word download)
 - Screenshots: to add (My accomplishments, the one-page summary, the Word report open in Word, admin Accomplishments)
 - Paper: Chapter 3 (data flow, privacy), Chapter 4 (records screens)
+
+## 2026-12-05 · Page motion across the app (core, all modules)
+
+- What was built: the dashboard motion now plays on every other screen. The admin, phone and sign-in layouts give each page the same entrance: its top-level blocks rise in one after another and the header stripe grows. No page needed its own wiring for this
+- What was built: main lists rise their first 12 rows in turn (`enter-each`). Stat numbers roll up on Needs attention, the event staffing count, the email usage card and the accomplishment totals. Bars fill from the left
+- What was built: on the admin Reports page, the per event report bars fill like a battery charging, one after another from the top. New late reports and new emergencies glow once after a refresh
+- Decision and why: rows past the twelfth appear at once, and only opacity and position move, so long lists stay light on low-end phones. Reduced motion in the device settings turns it all off. Layout and colors did not change
+- Screenshots: to add (a phone list mid entrance, the Reports bars filling)
+- Paper: Chapter 4 (screens)

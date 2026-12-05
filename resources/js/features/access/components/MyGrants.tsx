@@ -18,7 +18,7 @@ export function MyGrants() {
             >
                 Extra access
             </h2>
-            <ul className="mt-2 divide-y divide-stone-100 overflow-hidden rounded-card bg-white ring-1 ring-stone-200">
+            <ul className="enter-each mt-2 divide-y divide-stone-100 overflow-hidden rounded-card bg-white ring-1 ring-stone-200">
                 {current.map((g) => (
                     <li key={g.id} className="px-4 py-3">
                         <p className="font-semibold text-stone-900">{g.permission.label}</p>

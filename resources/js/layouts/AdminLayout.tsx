@@ -565,7 +565,10 @@ export function AdminLayout() {
             >
                 <EmergencyAlertBanner to="/admin/reports/emergencies" />
                 <AlertSoundWatcher to="/admin/reports/emergencies" />
-                <Guarded />
+                {/* Pages rise in as they open (page-motion in app.css). The wrapper adds no box. */}
+                <div className="page-motion contents">
+                    <Guarded />
+                </div>
             </main>
         </div>
     );

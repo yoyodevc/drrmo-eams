@@ -195,7 +195,7 @@ function PermissionsTab({ role }: { role: Role }) {
                                     </button>
                                 )}
                             </div>
-                            <ul className="divide-y divide-stone-100">
+                            <ul className="enter-each divide-y divide-stone-100">
                                 {items.map((p) => (
                                     <PermissionRow
                                         key={p.code}
@@ -403,7 +403,7 @@ function PeopleTab({ role }: { role: Role }) {
                                 <th className={`${headCell} hidden lg:table-cell`}>Last sign in</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-stone-100">
+                        <tbody className="enter-each divide-y divide-stone-100">
                             {people.data.data.map((p) => (
                                 <tr
                                     key={p.id}

@@ -214,7 +214,7 @@ export function Events() {
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-stone-100">
+                            <tbody className="enter-each divide-y divide-stone-100">
                                 {list.isPending && <SkeletonRows />}
                                 {list.isSuccess && events.length === 0 && (
                                     <tr>

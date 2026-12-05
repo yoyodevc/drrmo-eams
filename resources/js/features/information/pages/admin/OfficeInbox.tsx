@@ -271,7 +271,7 @@ function Lists({ chats, activeId }: { chats: boolean; activeId: string | null })
                             </div>
                         )}
                         {!chats && officeRows.length > 0 && (
-                            <ul className="divide-y divide-stone-100">
+                            <ul className="enter-each divide-y divide-stone-100">
                                 {officeRows.map((row) => (
                                     <ChatRow
                                         key={row.person.id}
@@ -302,7 +302,7 @@ function Lists({ chats, activeId }: { chats: boolean; activeId: string | null })
                             </EmptyState>
                         )}
                         {chats && chatRows.length > 0 && (
-                            <ul className="divide-y divide-stone-100">
+                            <ul className="enter-each divide-y divide-stone-100">
                                 {chatRows.map((c) => (
                                     <ChatRow
                                         key={c.person.id}

@@ -42,6 +42,7 @@ import {
 import { ApiError } from '@/shared/api/client';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
+import { CountUp } from '@/shared/ui/CountUp';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { TextField } from '@/shared/ui/TextField';
 
@@ -290,7 +291,7 @@ function DutyGroup({
                     </div>
                 </div>
             </div>
-            <ul className="divide-y divide-stone-100">
+            <ul className="enter-each divide-y divide-stone-100">
                 {requirement.assignments.map((row) => {
                     const removing = remove.isPending && remove.variables?.id === row.id;
                     const out = !holdsSpot(row);
@@ -1036,7 +1037,7 @@ function RoleColumn({ event, role, requirements, editable, taskTypes }: ColumnPr
                         {needed > 0 && (
                             <p className="text-right text-sm text-stone-600 tabular-nums">
                                 <span className="text-2xl font-semibold tracking-tight text-stone-900">
-                                    {assigned}
+                                    <CountUp value={assigned} />
                                 </span>{' '}
                                 / {needed}
                             </p>
@@ -1059,7 +1060,7 @@ function RoleColumn({ event, role, requirements, editable, taskTypes }: ColumnPr
                         aria-valuenow={assigned}
                     >
                         <div
-                            className={`h-full rounded-full transition-[width] duration-200 ${assigned === needed ? 'bg-green-700' : 'bg-maroon-700'}`}
+                            className={`grow-x h-full rounded-full transition-[width] duration-200 ${assigned === needed ? 'bg-green-700' : 'bg-maroon-700'}`}
                             style={{ width: `${percent}%` }}
                         />
                     </div>
@@ -1094,7 +1095,7 @@ function RoleColumn({ event, role, requirements, editable, taskTypes }: ColumnPr
                     </div>
                 )
             ) : (
-                <ul className="flex-1">
+                <ul className="enter-each flex-1">
                     {requirements.map((requirement) => (
                         <DutyGroup
                             key={requirement.id}

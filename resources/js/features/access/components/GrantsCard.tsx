@@ -88,7 +88,7 @@ export function GrantsCard({ personId, firstName }: { personId: string; firstNam
                     </p>
                 )}
                 {grants.data && grants.data.length > 0 && (
-                    <ul className="-my-3 divide-y divide-stone-100">
+                    <ul className="enter-each -my-3 divide-y divide-stone-100">
                         {grants.data.map((g) => (
                             <li key={g.id} className="py-3">
                                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">

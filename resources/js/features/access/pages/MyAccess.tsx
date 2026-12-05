@@ -93,7 +93,7 @@ export function MyAccess() {
                                 <h2 id={`can-${block.key}`} className={eyebrow}>
                                     {block.title}
                                 </h2>
-                                <ul className="mt-2 divide-y divide-stone-100 overflow-hidden rounded-card bg-white ring-1 ring-stone-200">
+                                <ul className="enter-each mt-2 divide-y divide-stone-100 overflow-hidden rounded-card bg-white ring-1 ring-stone-200">
                                     {block.items.map((p) => (
                                         <li
                                             key={p.code}
