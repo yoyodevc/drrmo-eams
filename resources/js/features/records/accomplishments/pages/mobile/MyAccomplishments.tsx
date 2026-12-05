@@ -24,7 +24,8 @@ export function MyAccomplishments() {
                 My accomplishments
             </h1>
             <p className="mt-1.5 text-[0.9375rem] text-pretty text-stone-600">
-                Your duty work for the period, ready to paste into your accomplishment report.
+                Your duty work for the period. Download your weekly Accomplishment Report, or print
+                a one-page summary.
             </p>
             <div className="mt-4">
                 <PeriodPicker id={id} range={range} onChange={choose} />

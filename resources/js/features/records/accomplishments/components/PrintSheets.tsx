@@ -12,10 +12,13 @@ const stamp = new Intl.DateTimeFormat('en-PH', { dateStyle: 'medium', timeZone: 
 function Sheet({
     title,
     period,
+    footnote,
     children,
 }: {
     title: string;
     period: string;
+    // A line under the generated date, such as how this sheet differs from the Word report.
+    footnote?: string;
     children: ReactNode;
 }) {
     return createPortal(
@@ -39,7 +42,7 @@ function Sheet({
             <p className="mt-1 text-center text-stone-700">{period}</p>
             {children}
             <p className="mt-10 text-[10.5px] text-stone-600">
-                Generated from DRRMO EAMS on {stamp.format(new Date())}
+                Generated from DRRMO EAMS on {stamp.format(new Date())}.{footnote && ` ${footnote}`}
             </p>
         </div>,
         document.body,
@@ -70,7 +73,11 @@ function Strip({ items }: { items: [string, string][] }) {
 export function PersonPrintSheet({ data }: { data: PersonSummary }) {
     const { person, totals } = data;
     return (
-        <Sheet title="Accomplishment summary" period={rangeLabel(data.period, true)}>
+        <Sheet
+            title="Accomplishment summary"
+            period={rangeLabel(data.period, true)}
+            footnote="This is a one-page summary. The weekly Accomplishment Report is a separate Word file."
+        >
             <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-2">
                 {(
                     [

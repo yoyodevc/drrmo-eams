@@ -15,7 +15,7 @@ import {
     type OfficeSummary,
 } from '../../api';
 import { PeriodPicker, RangeLine } from '../../components/PeriodPicker';
-import { PrintIcon, Icon } from '../../components/PersonSummaryView';
+import { DownloadIcon, PrintIcon } from '../../components/PersonSummaryView';
 import { OfficePrintSheet } from '../../components/PrintSheets';
 import { hours, plural, shortDay } from '../../period';
 import { usePeriod } from '../../usePeriod';
@@ -391,7 +391,7 @@ export function Accomplishments() {
         try {
             await downloadWordReport(null, range);
         } catch {
-            setExportError('Could not download your Word report. Try again.');
+            setExportError('Could not download your Accomplishment Report. Try again.');
         } finally {
             setSavingWord(false);
         }
@@ -425,8 +425,8 @@ export function Accomplishments() {
                         Accomplishments
                     </h1>
                     <p className="mt-1 max-w-2xl text-sm text-pretty text-stone-600">
-                        What the office and each person did in a period. Use it for the office
-                        accomplishment report.
+                        What the office and each person did in a period. Print the office summary,
+                        or download your own Accomplishment Report in Word.
                     </p>
                 </div>
             </div>
@@ -436,18 +436,20 @@ export function Accomplishments() {
                     <PeriodPicker id={id} range={range} onChange={choose} withYear desktop />
                     <RangeLine range={range} />
                 </div>
-                <div className="flex items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                    {/* Personal: the admin's own weekly report, a Word file. */}
                     <Button
                         variant="secondary"
                         size="md"
                         loading={savingWord}
                         onClick={() => void myWordReport()}
+                        title="Your weekly Accomplishment Report as a Word file you can edit"
                     >
-                        <Icon>
-                            <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14" />
-                        </Icon>
-                        My Word report
+                        <DownloadIcon />
+                        {savingWord ? 'Preparing...' : 'My report (Word)'}
                     </Button>
+                    <span className="mx-1 h-6 w-px bg-stone-300" aria-hidden="true" />
+                    {/* Office: the table as CSV and the one-page office summary. */}
                     {canExport && (
                         <Button
                             variant="secondary"
@@ -455,15 +457,13 @@ export function Accomplishments() {
                             loading={exporting}
                             onClick={() => void exportCsv()}
                         >
-                            <Icon>
-                                <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14" />
-                            </Icon>
+                            <DownloadIcon />
                             {exporting ? 'Exporting...' : 'Export CSV'}
                         </Button>
                     )}
                     <Button size="md" disabled={!query.data} onClick={() => window.print()}>
                         <PrintIcon />
-                        Print summary
+                        Print office summary
                     </Button>
                 </div>
             </div>

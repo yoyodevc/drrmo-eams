@@ -1,6 +1,6 @@
 // One person's accomplishment summary. Used on the phone page (their own) and by admins (anyone).
-// Phones: one column. From 1024 px the events sit on the left and Ready to paste stays in view on the right.
-import { useState, type ReactNode } from 'react';
+// Phones: one column. From 1024 px the events sit on the left and the two documents on the right.
+import { useId, useState, type ReactNode } from 'react';
 import { Button } from '@/shared/ui/Button';
 import type { PersonSummary } from '../api';
 import { hours, plural, rangeLabel, shortDay } from '../period';
@@ -37,7 +37,7 @@ export const CopyIcon = () => (
     </Icon>
 );
 
-export const WordIcon = () => (
+export const DownloadIcon = () => (
     <Icon>
         <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14" />
     </Icon>
@@ -159,19 +159,111 @@ function Figures({ data }: { data: PersonSummary }) {
     );
 }
 
-function PasteCard({
+// The two documents a person can take away. They look different on purpose, so nobody has to guess:
+// the Accomplishment Report is the weekly Word file in the office format, to edit, sign and submit.
+// The Accomplishment Summary is one page of totals, to print, save as a PDF or paste as text.
+function DocThumb({ kind }: { kind: 'report' | 'summary' }) {
+    return (
+        <svg viewBox="0 0 40 52" className="h-[3.25rem] w-10 shrink-0" aria-hidden="true">
+            <rect
+                x="0.75"
+                y="0.75"
+                width="38.5"
+                height="50.5"
+                rx="3"
+                className="fill-white stroke-stone-300"
+                strokeWidth="1.5"
+            />
+            <circle cx="8" cy="7.5" r="2.5" className="fill-maroon-700" />
+            <circle cx="32" cy="7.5" r="2.5" className="fill-stone-400" />
+            <path
+                d="M13.5 6.5h13M15.5 9.5h9"
+                className="stroke-stone-400"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+            />
+            {kind === 'report' ? (
+                <g className="stroke-stone-400" strokeWidth="1.1" fill="none">
+                    <rect x="5" y="14" width="30" height="31" rx="1" />
+                    <path d="M13 14v31M5 20h30M5 26.5h30M5 33h30M5 39.5h30" />
+                </g>
+            ) : (
+                <g>
+                    {[5, 12.75, 20.5, 28.25].map((x) => (
+                        <rect
+                            key={x}
+                            x={x}
+                            y="14"
+                            width="6.75"
+                            height="6"
+                            rx="1"
+                            className="fill-stone-200"
+                        />
+                    ))}
+                    {[26, 31, 36].map((y, i) => (
+                        <g key={y}>
+                            <circle cx="7" cy={y} r="1.1" className="fill-maroon-700" />
+                            <path
+                                d={`M10 ${y}h${[23, 19, 21][i]}`}
+                                className="stroke-stone-400"
+                                strokeWidth="1.2"
+                                strokeLinecap="round"
+                            />
+                        </g>
+                    ))}
+                    <path
+                        d="M5 45.5h11M24 45.5h11"
+                        className="stroke-stone-400"
+                        strokeWidth="1.2"
+                        strokeLinecap="round"
+                    />
+                </g>
+            )}
+        </svg>
+    );
+}
+
+function DocHead({
+    id,
+    kind,
+    title,
+    format,
+    children,
+}: {
+    id: string;
+    kind: 'report' | 'summary';
+    title: string;
+    format: string;
+    children: ReactNode;
+}) {
+    return (
+        <div className="flex gap-3.5">
+            <DocThumb kind={kind} />
+            <div className="min-w-0 flex-1">
+                <h3 id={id} className="text-base leading-snug font-semibold text-stone-900">
+                    {title}
+                </h3>
+                <p className="text-xs font-semibold text-stone-500">{format}</p>
+                <p className="mt-1.5 text-sm text-pretty text-stone-600">{children}</p>
+            </div>
+        </div>
+    );
+}
+
+function Documents({
     data,
     onPrint,
     onWord,
-    sticky,
 }: {
     data: PersonSummary;
     onPrint: () => void;
     onWord?: () => Promise<void>;
-    sticky?: boolean;
 }) {
-    const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
+    const ids = useId();
+    const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
     const [word, setWord] = useState<'idle' | 'busy' | 'failed'>('idle');
+    const { person } = data;
+    const who = [person.name, person.role_name, person.team_name].filter(Boolean).join(', ');
 
     async function downloadWord() {
         if (!onWord) return;
@@ -183,68 +275,94 @@ function PasteCard({
             setWord('failed');
         }
     }
-    const { person } = data;
-    const who = [person.name, person.role_name, person.team_name].filter(Boolean).join(', ');
 
-    async function copy() {
+    async function copyText() {
         try {
             await navigator.clipboard.writeText(summaryText(data));
-            setState('copied');
-            window.setTimeout(() => setState('idle'), 2500);
+            setCopy('copied');
+            window.setTimeout(() => setCopy('idle'), 2500);
         } catch {
-            setState('failed');
+            setCopy('failed');
         }
     }
 
     return (
-        <section aria-labelledby="paste-title" className={sticky ? 'lg:sticky lg:top-6' : ''}>
-            <h2 id="paste-title" className={sectionTitle}>
-                Ready to paste
+        <section aria-labelledby={`${ids}-docs`}>
+            <h2 id={`${ids}-docs`} className={sectionTitle}>
+                Documents for this period
             </h2>
-            <div className={`${card} mt-2 p-4`}>
-                <div className="rounded-control bg-stone-50 p-3.5 text-sm leading-relaxed text-stone-800 ring-1 ring-stone-200">
-                    <p className="font-bold">Accomplishment summary</p>
-                    <p>{who}</p>
-                    <p className="text-stone-500">{rangeLabel(data.period, true)}</p>
-                    <ul className="mt-2 space-y-1.5">
-                        {summaryLines(data).map((line) => (
-                            <li key={line} className="relative pl-4 text-pretty">
-                                <span
-                                    className="absolute top-[0.6em] left-0.5 size-[5px] rounded-full bg-maroon-700"
-                                    aria-hidden="true"
-                                />
-                                {line}
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-                <div className="mt-3.5 grid gap-2">
-                    <Button block onClick={() => void copy()}>
-                        <CopyIcon />
-                        {state === 'copied' ? 'Copied' : 'Copy text'}
-                    </Button>
-                    {onWord && (
+
+            <div className="mt-2 space-y-3">
+                {onWord && (
+                    <section aria-labelledby={`${ids}-report`} className={`${card} p-4`}>
+                        <DocHead
+                            id={`${ids}-report`}
+                            kind="report"
+                            title="Accomplishment Report"
+                            format="Word file you can edit"
+                        >
+                            The weekly report in the office format, Monday to Saturday. Add photos
+                            on the attachment page, then print, sign and submit.
+                        </DocHead>
                         <Button
-                            variant="secondary"
                             block
+                            className="mt-4"
                             loading={word === 'busy'}
                             onClick={() => void downloadWord()}
                         >
-                            <WordIcon />
-                            Download Word report
+                            <DownloadIcon />
+                            {word === 'busy' ? 'Preparing...' : 'Download Word report'}
                         </Button>
-                    )}
-                    <Button variant="secondary" block onClick={onPrint}>
-                        <PrintIcon />
-                        Print or save as PDF
-                    </Button>
-                </div>
-                <p role="status" className="mt-2 text-sm text-stone-600">
-                    {state === 'copied' && 'Copied. Paste it into your report.'}
-                    {state === 'failed' &&
-                        'Could not copy. Select the text above and copy it yourself.'}
-                    {word === 'failed' && 'Could not download the Word report. Try again.'}
-                </p>
+                        {word === 'failed' && (
+                            <p role="alert" className="mt-2 text-sm text-red-700">
+                                Could not download the Word report. Try again.
+                            </p>
+                        )}
+                    </section>
+                )}
+
+                <section aria-labelledby={`${ids}-summary`} className={`${card} p-4`}>
+                    <DocHead
+                        id={`${ids}-summary`}
+                        kind="summary"
+                        title="Accomplishment Summary"
+                        format="One page, PDF or printout"
+                    >
+                        Totals for the period on one page. Print it, save it as a PDF, or copy the
+                        text into another document.
+                    </DocHead>
+                    <div className="mt-4 rounded-control bg-stone-50 p-3.5 text-sm leading-relaxed text-stone-800 ring-1 ring-stone-200">
+                        <p className="font-bold">Accomplishment summary</p>
+                        <p>{who}</p>
+                        <p className="text-stone-500">{rangeLabel(data.period, true)}</p>
+                        <ul className="mt-2 space-y-1.5">
+                            {summaryLines(data).map((line) => (
+                                <li key={line} className="relative pl-4 text-pretty">
+                                    <span
+                                        className="absolute top-[0.6em] left-0.5 size-[5px] rounded-full bg-maroon-700"
+                                        aria-hidden="true"
+                                    />
+                                    {line}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                    <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                        <Button variant="secondary" block onClick={onPrint}>
+                            <PrintIcon />
+                            Print or save PDF
+                        </Button>
+                        <Button variant="secondary" block onClick={() => void copyText()}>
+                            <CopyIcon />
+                            {copy === 'copied' ? 'Copied' : 'Copy text'}
+                        </Button>
+                    </div>
+                    <p role="status" className="mt-2 text-sm text-stone-600 empty:hidden">
+                        {copy === 'copied' && 'Copied. Paste it where you need it.'}
+                        {copy === 'failed' &&
+                            'Could not copy. Select the text above and copy it yourself.'}
+                    </p>
+                </section>
             </div>
         </section>
     );
@@ -402,14 +520,14 @@ export function PersonSummaryView({
             <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-6">
                 <div className="space-y-7">
                     <Figures data={data} />
-                    <div className="space-y-7 lg:hidden">
-                        <PasteCard data={data} onPrint={print} onWord={onWord} />
+                    <div className="lg:hidden">
+                        <Documents data={data} onPrint={print} onWord={onWord} />
                     </div>
                     <Events data={data} />
                     <Routine data={data} />
                 </div>
                 <div className="hidden lg:block">
-                    <PasteCard data={data} onPrint={print} onWord={onWord} sticky />
+                    <Documents data={data} onPrint={print} onWord={onWord} />
                 </div>
             </div>
             <p className="mt-6 text-[0.8125rem] text-pretty text-stone-500">

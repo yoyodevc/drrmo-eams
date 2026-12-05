@@ -201,7 +201,7 @@ export function MyProfile() {
                     <Row
                         to="/me/accomplishments"
                         title="My accomplishments"
-                        hint="Your duty hours and work, ready for your report."
+                        hint="Your Accomplishment Report and one-page summary."
                         icon={
                             <Icon>
                                 <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
