@@ -84,18 +84,20 @@ export function MemoRead() {
         <div className="mx-auto max-w-3xl">
             {back}
 
-            <header className="mt-4">
-                <p className="text-[0.8125rem] font-semibold text-stone-500">{m.category_label}</p>
-                <h1 className="mt-2 text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-balance break-words text-stone-900">
+            <header className="mt-3">
+                <span className="inline-flex h-6 items-center rounded-full bg-white px-2.5 text-xs font-semibold text-stone-700 ring-1 ring-stone-200">
+                    {m.category_label}
+                </span>
+                <h1 className="mt-3 text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-balance break-words text-stone-900">
                     {m.title}
                 </h1>
-                <p className="mt-2 text-sm text-stone-600">
+                <p className="mt-2 text-[0.8125rem] text-stone-500">
                     Posted {postedOn(m.posted_at)}
                     {m.posted_by && ` by ${m.posted_by}`}
                 </p>
             </header>
 
-            <div className="mt-6 space-y-6">
+            <div className="mt-5 space-y-4">
                 {m.body && (
                     <article
                         aria-label="Memo text"
