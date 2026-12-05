@@ -1,5 +1,5 @@
 // M-Memos (S5.2). Mobile first at 360 px, quiet like Reports: title, a big search field, one row of
-// category chips that scrolls sideways, then one white card of hairline rows with small outline icons.
+// category chips that wraps on a narrow phone, then one white card of hairline rows with small outline icons.
 // Maroon only marks the chosen chip, so the list reads calmly. Search starts
 // at 2 letters after a short pause. Each chip shows how many memos it would find. A row opens the memo
 // with its file in the preview pane. The search lives in the URL, so Back from a memo returns here as
@@ -260,18 +260,18 @@ export function MemoSearch() {
                         </p>
                     </form>
 
-                    {/* One row that scrolls sideways, so six categories never stack into a wall of buttons.
-                        Each chip is a 48 px tap target with a smaller pill drawn inside. */}
+                    {/* The chips wrap onto a second line on a narrow phone, so every category stays in view.
+                        Each chip is a 44 px tap target with a smaller pill drawn inside. */}
                     <div
                         role="group"
                         aria-label="Category"
-                        className="-mx-6 mt-2 flex snap-x scroll-px-6 gap-1 overflow-x-auto px-6 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden"
+                        className="mt-2 flex flex-wrap gap-x-1.5"
                     >
                         {memos.isPending
                             ? [56, 96, 88, 104].map((w) => (
                                   <span
                                       key={w}
-                                      className="flex min-h-12 items-center"
+                                      className="flex min-h-11 items-center"
                                       aria-hidden="true"
                                   >
                                       <span
@@ -288,7 +288,7 @@ export function MemoSearch() {
                                           type="button"
                                           aria-pressed={on}
                                           onClick={() => setFilter({ category: c.value })}
-                                          className="group flex min-h-12 shrink-0 snap-start items-center"
+                                          className="group flex min-h-11 shrink-0 items-center"
                                       >
                                           <span
                                               className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold whitespace-nowrap ring-1 transition-colors ${

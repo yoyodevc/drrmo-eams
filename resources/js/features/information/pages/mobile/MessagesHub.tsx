@@ -229,7 +229,7 @@ export function MessagesHub() {
 
     return (
         // Fills the screen between the top bar and the tab bar. On phones it runs edge to edge.
-        <div className="-mx-6 -mt-6 -mb-8 flex h-[calc(100dvh-8rem-env(safe-area-inset-bottom))] min-h-80 flex-col md:mx-0 md:mt-0 md:mb-0 md:h-[calc(100dvh-10.5rem)]">
+        <div className="-mx-4 -mt-5 -mb-8 flex h-[calc(100dvh-8rem-env(safe-area-inset-bottom))] min-h-80 flex-col md:mx-0 md:mt-0 md:mb-0 md:h-[calc(100dvh-10.5rem)]">
             <ChatFrame open={open} list={<ChatList />} listLabel="Chats" quiet>
                 <Outlet />
             </ChatFrame>

@@ -216,26 +216,26 @@ function DutyCard({
             )}
             {!cancelled && !ended && duty.status === 'assigned' && (
                 <div className="border-t border-stone-100 px-4 py-3">
+                    <p className="text-sm text-pretty text-stone-600">
+                        New duty. Confirm you will be there.
+                    </p>
                     {acknowledge.isError && (
-                        <div className="mb-3">
+                        <div className="mt-3">
                             <Alert tone="error">
                                 That did not save. Check your connection and try again.
                             </Alert>
                         </div>
                     )}
-                    <div className="flex items-center gap-3">
-                        <p className="min-w-0 flex-1 text-sm text-pretty text-stone-600">
-                            New duty. Confirm you will be there.
-                        </p>
-                        <Button
-                            className="min-h-11! shrink-0 px-4! text-sm!"
-                            loading={acknowledge.isPending}
-                            onClick={() => acknowledge.mutate()}
-                        >
-                            {acknowledge.isPending ? 'Saving...' : 'Acknowledge'}
-                            <span className="sr-only"> duty</span>
-                        </Button>
-                    </div>
+                    <Button
+                        block
+                        variant="secondary"
+                        className="mt-2.5"
+                        loading={acknowledge.isPending}
+                        onClick={() => acknowledge.mutate()}
+                    >
+                        {!acknowledge.isPending && <CheckIcon className="size-5 text-green-700" />}
+                        {acknowledge.isPending ? 'Saving...' : 'Acknowledge duty'}
+                    </Button>
                 </div>
             )}
             {!cancelled &&
