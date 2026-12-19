@@ -51,12 +51,29 @@ function initials(name: string) {
     ).toUpperCase();
 }
 
+const weekDay = new Intl.DateTimeFormat(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+});
+
+// How many rows a list shows before "Show all". Long lists made the page run on.
+const CAP = { onDuty: 5, late: 3, events: 4 } as const;
+
 // A time today reads "8:00 AM". Another day reads "Nov 9, 8:00 AM".
 function when(iso: string) {
     const date = new Date(iso);
     return date.toDateString() === new Date().toDateString()
         ? time.format(date)
         : `${day.format(date)}, ${time.format(date)}`;
+}
+
+// "Today, 8:00 AM" or "Sun, Dec 20, 8:00 AM".
+function shiftDay(iso: string) {
+    const date = new Date(iso);
+    return date.toDateString() === new Date().toDateString()
+        ? `Today, ${time.format(date)}`
+        : `${weekDay.format(date)}, ${time.format(date)}`;
 }
 
 // "35 min late" or "1 h 10 min late".
@@ -194,51 +211,231 @@ function AllClear({ icon, text }: { icon: ReactNode; text: string }) {
     );
 }
 
+// The bar under a capped list: "Show all 8" opens the rest in place, "Show fewer" closes it.
+function MoreButton({
+    open,
+    label,
+    onClick,
+}: {
+    open: boolean;
+    label: string;
+    onClick: () => void;
+}) {
+    return (
+        <button
+            type="button"
+            aria-expanded={open}
+            onClick={onClick}
+            className="flex min-h-12 w-full items-center justify-center gap-1 border-t border-stone-200 bg-stone-50 text-sm font-semibold text-maroon-700 transition-colors duration-150 hover:bg-stone-100 active:bg-stone-200"
+        >
+            {label}
+            <ChevronIcon
+                className={`size-4 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+            />
+        </button>
+    );
+}
+
 // One person per row. In a narrow list the right side drops under the name, so names never
 // get cut to a letter. From 448 px of list width it sits on the right.
 // Rows enter one after another on the first load. A row that a later refresh adds glows once.
+// With a cap, the first rows show and a button opens the rest.
 function PeopleRows({
     rows,
     aside,
     start,
+    cap,
 }: {
     rows: DashboardRow[];
     aside: (row: DashboardRow) => ReactNode;
     start: number;
+    cap?: number;
 }) {
     const fresh = useNewIds(rows.map((row) => row.id));
+    const [all, setAll] = useState(false);
+    const capped = cap !== undefined && rows.length > cap;
+    const shown = capped && !all ? rows.slice(0, cap) : rows;
     return (
-        <ul className="divide-y divide-stone-100 border-t border-stone-200">
-            {rows.map((row, index) => (
-                <li
-                    key={row.id}
-                    style={stagger(start + index)}
-                    className={`${fresh.has(row.id) ? 'row-new' : 'enter'} grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-6 @md:grid-cols-[auto_minmax(0,1fr)_auto]`}
-                >
-                    <span
-                        className="flex size-9 shrink-0 items-center justify-center rounded-full bg-maroon-50 text-sm font-semibold text-maroon-800"
-                        aria-hidden="true"
+        <>
+            <ul className="divide-y divide-stone-100 border-t border-stone-200">
+                {shown.map((row, index) => (
+                    <li
+                        key={row.id}
+                        style={stagger(start + index)}
+                        className={`${fresh.has(row.id) ? 'row-new' : 'enter'} grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-6 @md:grid-cols-[auto_minmax(0,1fr)_auto]`}
                     >
-                        {initials(row.person)}
-                    </span>
-                    <div className="min-w-0">
-                        <p className="truncate font-medium text-stone-900">{row.person}</p>
-                        <p className="truncate text-sm text-stone-600">
-                            <Link
-                                to={`/admin/events/${row.event.id}`}
-                                className="text-maroon-700 hover:underline"
+                        <span
+                            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-maroon-50 text-sm font-semibold text-maroon-800"
+                            aria-hidden="true"
+                        >
+                            {initials(row.person)}
+                        </span>
+                        <div className="min-w-0">
+                            <p className="truncate font-medium text-stone-900">{row.person}</p>
+                            <p className="truncate text-sm text-stone-600">
+                                <Link
+                                    to={`/admin/events/${row.event.id}`}
+                                    className="text-maroon-700 hover:underline"
+                                >
+                                    {row.event.title}
+                                </Link>
+                                {row.duty && <span className="text-stone-500"> · {row.duty}</span>}
+                            </p>
+                        </div>
+                        <div className="col-start-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 @md:col-start-3 @md:flex-col @md:items-end @md:justify-center @md:text-right">
+                            {aside(row)}
+                        </div>
+                    </li>
+                ))}
+            </ul>
+            {capped && (
+                <MoreButton
+                    open={all}
+                    label={all ? 'Show fewer' : `Show all ${rows.length}`}
+                    onClick={() => setAll((open) => !open)}
+                />
+            )}
+        </>
+    );
+}
+
+// The people who have not acknowledged, one line per event, soonest first. The rows come
+// sorted by shift start, so an event's first row holds its earliest shift.
+type WaitGroup = { event: DashboardRow['event']; startsAt: string | null; rows: DashboardRow[] };
+
+function groupByEvent(rows: DashboardRow[]): WaitGroup[] {
+    const groups = new Map<string, WaitGroup>();
+    for (const row of rows) {
+        const group = groups.get(row.event.id);
+        if (group) {
+            group.rows.push(row);
+            group.startsAt ??= row.starts_at;
+        } else {
+            groups.set(row.event.id, { event: row.event, startsAt: row.starts_at, rows: [row] });
+        }
+    }
+    return [...groups.values()];
+}
+
+// An event line opens to show who has not confirmed. The soonest event starts open.
+// Only the first few events show until "Show more events".
+function WaitingGroups({ rows, start }: { rows: DashboardRow[]; start: number }) {
+    const groups = groupByEvent(rows);
+    const fresh = useNewIds(groups.map((group) => group.event.id));
+    const [open, setOpen] = useState<ReadonlySet<string>>(
+        () => new Set(groups[0] ? [groups[0].event.id] : []),
+    );
+    const [all, setAll] = useState(false);
+    const extra = groups.length - CAP.events;
+    const shown = extra > 0 && !all ? groups.slice(0, CAP.events) : groups;
+    const toggle = (id: string) =>
+        setOpen((current) => {
+            const next = new Set(current);
+            if (next.has(id)) next.delete(id);
+            else next.add(id);
+            return next;
+        });
+
+    return (
+        <>
+            <ul className="divide-y divide-stone-100 border-t border-stone-200">
+                {shown.map((group, index) => {
+                    const id = group.event.id;
+                    const isOpen = open.has(id);
+                    const count = group.rows.length;
+                    return (
+                        <li
+                            key={id}
+                            style={stagger(start + index)}
+                            className={fresh.has(id) ? 'row-new' : 'enter'}
+                        >
+                            <button
+                                type="button"
+                                aria-expanded={isOpen}
+                                aria-controls={`waiting-${id}`}
+                                onClick={() => toggle(id)}
+                                className={`grid w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 px-4 py-3 text-left transition-colors duration-150 hover:bg-stone-50 active:bg-stone-100 sm:px-6 ${isOpen ? 'bg-stone-50' : ''}`}
                             >
-                                {row.event.title}
-                            </Link>
-                            {row.duty && <span className="text-stone-500"> · {row.duty}</span>}
-                        </p>
-                    </div>
-                    <div className="col-start-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 @md:col-start-3 @md:flex-col @md:items-end @md:justify-center @md:text-right">
-                        {aside(row)}
-                    </div>
-                </li>
-            ))}
-        </ul>
+                                <span className="min-w-0">
+                                    <span className="line-clamp-2 block font-semibold text-pretty text-stone-900">
+                                        {group.event.title}
+                                    </span>
+                                    <span className="block text-sm text-stone-600 tabular-nums">
+                                        {group.startsAt
+                                            ? `Shift ${shiftDay(group.startsAt)}`
+                                            : 'No shift time set'}
+                                    </span>
+                                </span>
+                                <span
+                                    className={`${chipClass} bg-sky-50 whitespace-nowrap text-sky-800 ring-sky-200`}
+                                >
+                                    {count === 1 ? '1 person' : `${count} people`}
+                                </span>
+                                <ChevronIcon
+                                    className={`size-4 text-stone-500 transition-transform duration-150 ${isOpen ? 'rotate-180' : ''}`}
+                                />
+                            </button>
+                            {isOpen && (
+                                <div id={`waiting-${id}`} className="bg-stone-50 px-4 pb-2 sm:px-6">
+                                    <ul>
+                                        {group.rows.map((row) => (
+                                            <li
+                                                key={row.id}
+                                                className="flex items-center gap-2.5 py-1.5 text-sm"
+                                            >
+                                                <span
+                                                    className="flex size-7 shrink-0 items-center justify-center rounded-full bg-maroon-50 text-xs font-semibold text-maroon-800"
+                                                    aria-hidden="true"
+                                                >
+                                                    {initials(row.person)}
+                                                </span>
+                                                <span className="min-w-0 truncate">
+                                                    <span className="font-medium text-stone-900">
+                                                        {row.person}
+                                                    </span>
+                                                    {row.duty && (
+                                                        <span className="text-stone-500">
+                                                            {' '}
+                                                            · {row.duty}
+                                                        </span>
+                                                    )}
+                                                    {row.starts_at &&
+                                                        row.starts_at !== group.startsAt && (
+                                                            <span className="text-stone-500 tabular-nums">
+                                                                {' '}
+                                                                · Shift {when(row.starts_at)}
+                                                            </span>
+                                                        )}
+                                                </span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    <Link
+                                        to={`/admin/events/${id}`}
+                                        className="inline-flex min-h-10 items-center gap-1 rounded-control text-sm font-semibold text-maroon-700 hover:underline"
+                                    >
+                                        Open event
+                                        <span className="sr-only">: {group.event.title}</span>
+                                        <ChevronIcon className="size-4 -rotate-90" />
+                                    </Link>
+                                </div>
+                            )}
+                        </li>
+                    );
+                })}
+            </ul>
+            {extra > 0 && (
+                <MoreButton
+                    open={all}
+                    label={
+                        all
+                            ? 'Show fewer events'
+                            : `Show ${extra} more ${extra === 1 ? 'event' : 'events'}`
+                    }
+                    onClick={() => setAll((current) => !current)}
+                />
+            )}
+        </>
     );
 }
 
@@ -486,11 +683,12 @@ function Attention({ data, start }: { data: DashboardData; start: number }) {
                 intro="What is waiting in the other areas. Open a count to deal with it."
                 index={start}
             />
-            <div className="mt-4 space-y-6">
+            {/* On wide screens the counts and the memos sit side by side, so the page stays short. */}
+            <div className="mt-4 grid grid-cols-1 items-start gap-6 lg:grid-cols-5">
                 {items.length > 0 && (
                     <div
                         style={stagger(start + 1)}
-                        className="enter @container overflow-hidden rounded-card bg-white ring-1 ring-stone-200"
+                        className={`enter @container min-w-0 overflow-hidden rounded-card bg-white ring-1 ring-stone-200 ${memos ? 'lg:col-span-3' : 'lg:col-span-5'}`}
                     >
                         <ul className="-mr-px -mb-px grid grid-cols-2 @xl:grid-cols-3 @4xl:grid-cols-5">
                             {items.map((item, index) => (
@@ -504,57 +702,61 @@ function Attention({ data, start }: { data: DashboardData; start: number }) {
                     </div>
                 )}
                 {memos && (
-                    <Panel
-                        id="memos-heading"
-                        index={start + 2}
-                        title="Latest memos"
-                        intro={
-                            memos.this_week === 1
-                                ? '1 posted this week.'
-                                : `${memos.this_week} posted this week.`
-                        }
-                        action={
-                            <Link
-                                to="/admin/memos"
-                                className="flex min-h-10 shrink-0 items-center gap-1 rounded-control text-sm font-semibold text-maroon-700 hover:underline"
-                            >
-                                All memos
-                                <ChevronIcon className="size-4 -rotate-90" />
-                            </Link>
-                        }
+                    <div
+                        className={`min-w-0 ${items.length > 0 ? 'lg:col-span-2' : 'lg:col-span-5'}`}
                     >
-                        {memos.recent.length === 0 ? (
-                            <AllClear
-                                icon={<MegaphoneIcon className="size-5" />}
-                                text="No memos posted yet."
-                            />
-                        ) : (
-                            <ul className="divide-y divide-stone-100 border-t border-stone-200">
-                                {memos.recent.map((memo, index) => (
-                                    <li
-                                        key={memo.id}
-                                        className="enter"
-                                        style={stagger(start + 3 + index)}
-                                    >
-                                        <Link
-                                            to={`/admin/memos/${memo.id}`}
-                                            className="group flex items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-stone-50 active:bg-stone-100 sm:px-6"
+                        <Panel
+                            id="memos-heading"
+                            index={start + 2}
+                            title="Latest memos"
+                            intro={
+                                memos.this_week === 1
+                                    ? '1 posted this week.'
+                                    : `${memos.this_week} posted this week.`
+                            }
+                            action={
+                                <Link
+                                    to="/admin/memos"
+                                    className="flex min-h-10 shrink-0 items-center gap-1 rounded-control text-sm font-semibold text-maroon-700 hover:underline"
+                                >
+                                    All memos
+                                    <ChevronIcon className="size-4 -rotate-90" />
+                                </Link>
+                            }
+                        >
+                            {memos.recent.length === 0 ? (
+                                <AllClear
+                                    icon={<MegaphoneIcon className="size-5" />}
+                                    text="No memos posted yet."
+                                />
+                            ) : (
+                                <ul className="divide-y divide-stone-100 border-t border-stone-200">
+                                    {memos.recent.map((memo, index) => (
+                                        <li
+                                            key={memo.id}
+                                            className="enter"
+                                            style={stagger(start + 3 + index)}
                                         >
-                                            <span className="min-w-0 flex-1">
-                                                <span className="block truncate font-medium text-stone-900 group-hover:text-maroon-700">
-                                                    {memo.title}
+                                            <Link
+                                                to={`/admin/memos/${memo.id}`}
+                                                className="group flex items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-stone-50 active:bg-stone-100 sm:px-6"
+                                            >
+                                                <span className="min-w-0 flex-1">
+                                                    <span className="block truncate font-medium text-stone-900 group-hover:text-maroon-700">
+                                                        {memo.title}
+                                                    </span>
+                                                    <span className="mt-0.5 block truncate text-sm text-stone-500">
+                                                        {memo.category} · {when(memo.posted_at)}
+                                                    </span>
                                                 </span>
-                                                <span className="mt-0.5 block truncate text-sm text-stone-500">
-                                                    {memo.category} · {when(memo.posted_at)}
-                                                </span>
-                                            </span>
-                                            <ChevronIcon className="size-4 shrink-0 -rotate-90 text-stone-300 transition duration-150 group-hover:translate-x-0.5 group-hover:text-maroon-700" />
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </Panel>
+                                                <ChevronIcon className="size-4 shrink-0 -rotate-90 text-stone-300 transition duration-150 group-hover:translate-x-0.5 group-hover:text-maroon-700" />
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </Panel>
+                    </div>
                 )}
             </div>
         </section>
@@ -1011,6 +1213,7 @@ export function Dashboard() {
                                     <PeopleRows
                                         rows={late}
                                         start={8}
+                                        cap={CAP.late}
                                         aside={(row) => (
                                             <>
                                                 {row.starts_at && (
@@ -1039,7 +1242,7 @@ export function Dashboard() {
                                 id="waiting-heading"
                                 index={8}
                                 title="Not acknowledged"
-                                intro="Assigned to an upcoming duty, not confirmed yet."
+                                intro="Assigned, not confirmed yet. Grouped by event, soonest first."
                                 count={waiting.length}
                             >
                                 {waiting.length === 0 ? (
@@ -1048,24 +1251,7 @@ export function Dashboard() {
                                         text="Everyone has acknowledged."
                                     />
                                 ) : (
-                                    <PeopleRows
-                                        rows={waiting}
-                                        start={9}
-                                        aside={(row) => (
-                                            <>
-                                                <span
-                                                    className={`${chipClass} bg-sky-50 text-sky-800 ring-sky-200`}
-                                                >
-                                                    Assigned
-                                                </span>
-                                                {row.starts_at && (
-                                                    <p className="text-xs text-stone-500 tabular-nums">
-                                                        Shift {when(row.starts_at)}
-                                                    </p>
-                                                )}
-                                            </>
-                                        )}
-                                    />
+                                    <WaitingGroups rows={waiting} start={9} />
                                 )}
                             </Panel>
                         </div>
@@ -1106,6 +1292,7 @@ export function Dashboard() {
                                     <PeopleRows
                                         rows={onDuty}
                                         start={8}
+                                        cap={CAP.onDuty}
                                         aside={(row) => (
                                             <>
                                                 <span

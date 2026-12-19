@@ -601,3 +601,14 @@ One entry per merged story. Format in ../DOCUMENTATION_GUIDE.md section 4.
 - Decision and why: rows past the twelfth appear at once, and only opacity and position move, so long lists stay light on low-end phones. Reduced motion in the device settings turns it all off. Layout and colors did not change
 - Screenshots: to add (a phone list mid entrance, the Reports bars filling)
 - Paper: Chapter 4 (screens)
+
+## 2026-12-19 · Shorter admin dashboard (events)
+
+- Problem met and fix: with live data the dashboard ran to about 3,420 px at 1440 px wide. No list had a limit, and Not acknowledged alone (17 people) was about 1,730 px tall in the narrow right column. The page is now about 2,040 px with the same data
+- What was built: Not acknowledged is grouped by event, soonest first. Each event is one line with a count of people and opens to show who, with a link to the event. The soonest event starts open. Four events show, then "Show N more events"
+- What was built: On duty now shows 5 people and Late to start shows 3. "Show all N" opens the rest in place and "Show fewer" closes them
+- What was built: Across the system and Latest memos sit side by side on wide screens
+- Decision and why: the look, colors, counts and the Mark no show action did not change, because the owner wanted to keep the current look. The design was shown and approved before the code changed
+- Evidence: resources/js/features/events/pages/admin/Dashboard.test.tsx (grouping, caps, show all and show fewer)
+- Screenshots: to add (admin dashboard at 1280 px with demo data)
+- Paper: Chapter 4 (admin screens)
