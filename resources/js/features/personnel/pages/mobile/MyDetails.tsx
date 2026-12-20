@@ -85,9 +85,6 @@ export function MyDetails() {
             <h1 className="mt-2 text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
                 My details
             </h1>
-            <p className="mt-1 text-base text-pretty text-stone-600">
-                What DRRMO has on file about you.
-            </p>
 
             {profile.isPending && <Skeleton />}
 
@@ -122,7 +119,7 @@ export function MyDetails() {
                         </dl>
                         <p className="mt-2 flex gap-2 px-1 text-sm text-pretty text-stone-600">
                             <LockIcon className="mt-0.5 size-4 shrink-0 text-stone-500" />
-                            To change any of these, ask the DRRMO office.
+                            Only the DRRMO office can change these.
                         </p>
                     </section>
 

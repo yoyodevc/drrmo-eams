@@ -532,10 +532,6 @@ export function AlertSettings() {
             >
                 Alerts
             </h1>
-            <p className="mt-1 max-w-xl text-base text-pretty text-stone-600">
-                How DRRMO EAMS gets your attention on this device. Mute and quiet hours never
-                silence an emergency.
-            </p>
 
             {overview.isPending && <Skeleton />}
 

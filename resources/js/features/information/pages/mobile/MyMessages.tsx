@@ -43,7 +43,7 @@ export function MyMessages() {
                 back="/me/messages"
                 avatar={<ChatAvatar office />}
                 title="ZPPSU DRRMO"
-                subtitle="Office chat. Any of our staff can answer."
+                subtitle="Office"
             />
 
             {conversation.isPending && <ThreadSkeleton />}
@@ -70,7 +70,7 @@ export function MyMessages() {
                     mine={(m) => !m.from_office}
                     theirAvatar={<ChatAvatar office size="sm" />}
                     emptyTitle="Ask the DRRMO office"
-                    emptyText="Our staff read every message and answer here. Pick a question to start, or write your own."
+                    emptyText="No messages yet. Pick a question or write your own."
                     starters={[
                         'Where do I report for my duty?',
                         'I cannot make my assigned duty.',

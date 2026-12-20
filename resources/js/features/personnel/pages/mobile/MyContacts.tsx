@@ -166,10 +166,6 @@ export function MyContacts() {
             <h1 className="mt-2 text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
                 Emergency contacts
             </h1>
-            <p className="mt-1 text-base text-pretty text-stone-600">
-                People DRRMO can call if something happens to you on duty. Only you and DRRMO admins
-                can see them.
-            </p>
 
             {editing ? (
                 <ContactForm
@@ -201,8 +197,7 @@ export function MyContacts() {
                         <div className="mt-6">
                             {contacts.length === 0 ? (
                                 <p className="rounded-card bg-white p-4 text-base text-pretty text-stone-600 ring-1 ring-stone-200">
-                                    You have not added anyone yet. Add at least one person we can
-                                    reach.
+                                    No contacts yet.
                                 </p>
                             ) : (
                                 <ul className="enter-each divide-y divide-stone-100 overflow-hidden rounded-card bg-white ring-1 ring-stone-200">
@@ -249,8 +244,7 @@ export function MyContacts() {
                                 </Button>
                                 {full && (
                                     <p className="mt-2 text-sm text-stone-600">
-                                        You can keep up to {MAX_CONTACTS} contacts. Delete one to
-                                        add another.
+                                        Limit of {MAX_CONTACTS} contacts reached.
                                     </p>
                                 )}
                             </div>

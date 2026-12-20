@@ -91,19 +91,14 @@ export function DirectChat({
     const name = chat.data.person.name;
     return (
         <>
-            <ChatHeader
-                back={back}
-                avatar={<ChatAvatar name={name} />}
-                title={name}
-                subtitle="Direct message. Only the two of you can read it."
-            />
+            <ChatHeader back={back} avatar={<ChatAvatar name={name} />} title={name} />
             <Conversation
                 key={personId}
                 messages={chat.data.data}
                 mine={(m) => m.mine === true}
                 theirAvatar={<ChatAvatar name={name} size="sm" />}
                 emptyTitle={`Message ${name}`}
-                emptyText="Only the two of you can read this chat. Keep it about your duties."
+                emptyText="No messages yet."
                 placeholder={`Message ${name}`}
                 dense={dense}
                 inset="px-4 md:px-6"
