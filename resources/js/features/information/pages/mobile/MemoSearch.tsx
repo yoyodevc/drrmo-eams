@@ -1,7 +1,7 @@
 // M-Memos (S5.2). Mobile first at 360 px, quiet like Reports: title, a big search field with a filter
 // button beside it, then one white card of rows, each with a small tile for what it holds (PDF, DOC,
-// IMG, or text only). The filter button opens a floating sheet (an island with rounded corners, inset
-// from the screen edges) that lists the categories with how many memos each would find. The chosen
+// IMG, or text only). The filter button opens a bottom sheet (full width with rounded top corners,
+// like the sign-out confirmation) that lists the categories with how many memos each would find. The chosen
 // category shows as one dark chip above the list; tapping it removes the filter. Search starts at
 // 2 letters after a short pause. A row opens the memo with its file in the preview pane. The search
 // lives in the URL, so Back from a memo returns here as it was. Every tap target is 48 px or taller.
@@ -148,8 +148,8 @@ function FilterIcon({ className }: { className?: string }) {
     );
 }
 
-// The category picker. A native <dialog> drawn as a floating island: inset 12 px from the edges with
-// fully rounded corners, so the page still shows around it. The choice only applies on "Show".
+// The category picker. A native <dialog> drawn like ConfirmDialog: a full-width bottom sheet with
+// rounded top corners on phones, a centered card from 640 px. The choice only applies on "Show".
 function FilterSheet({
     open,
     current,
@@ -202,9 +202,9 @@ function FilterSheet({
             onClick={(e) => {
                 if (e.target === e.currentTarget) onClose();
             }}
-            className="animate-dialog-in m-3 mt-auto mb-[max(0.75rem,env(safe-area-inset-bottom))] max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto rounded-[1.75rem] bg-white p-0 text-stone-900 shadow-[0_0_0_1px_rgb(24_24_27/0.06),0_20px_48px_rgb(24_24_27/0.22)] outline-none backdrop:animate-backdrop-in backdrop:bg-stone-950/30 sm:m-auto"
+            className="animate-dialog-in m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-sheet bg-white p-0 text-stone-900 shadow-raised outline-none backdrop:animate-backdrop-in backdrop:bg-stone-950/40 sm:m-auto sm:max-w-md sm:rounded-card"
         >
-            <div className="px-4 pt-2.5 pb-4">
+            <div className="px-5 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-5">
                 <div
                     aria-hidden="true"
                     className="mx-auto mb-1 h-1 w-9 rounded-full bg-stone-300"
