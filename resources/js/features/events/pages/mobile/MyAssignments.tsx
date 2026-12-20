@@ -516,9 +516,6 @@ export function MyAssignments() {
                         <ClipboardIcon className="size-5" />
                     </span>
                     <p className="mt-4 text-lg font-semibold text-stone-900">No duties yet</p>
-                    <p className="mt-1 max-w-xs text-base text-pretty text-stone-600">
-                        When DRRMO assigns you to an event, it shows up here.
-                    </p>
                 </div>
             )}
 
@@ -602,7 +599,7 @@ export function MyAssignments() {
                     {tab === 'upcoming' &&
                         (upcoming.length === 0 ? (
                             <p className="rounded-card bg-white px-4 py-4 text-base text-stone-600 ring-1 ring-stone-200">
-                                No upcoming duties. New ones show up here.
+                                No upcoming duties.
                             </p>
                         ) : (
                             <>
@@ -668,9 +665,6 @@ export function MyAssignments() {
 
                     {tab === 'cancelled' && (
                         <>
-                            <p className="mb-3 text-sm text-pretty text-stone-600">
-                                These events were called off. You do not need to report for them.
-                            </p>
                             <RowList
                                 duties={cancelled}
                                 now={now}

@@ -199,14 +199,10 @@ export function MyNotifications() {
             <h1 className="text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
                 Alerts
             </h1>
-            <p className="mt-1 text-base text-pretty text-stone-600">
-                Emails DRRMO sent you about your duties, newest first.
-            </p>
 
             {list.isSuccess && freshCount > 0 && (
                 <p className="mt-4 text-sm font-medium text-stone-700" aria-live="polite">
-                    {freshCount === 1 ? '1 new alert' : `${freshCount} new alerts`} since your last
-                    visit.
+                    {freshCount === 1 ? '1 new alert' : `${freshCount} new alerts`}
                 </p>
             )}
 
@@ -234,10 +230,6 @@ export function MyNotifications() {
                         <BellIcon className="size-5" />
                     </span>
                     <p className="mt-4 text-lg font-semibold text-stone-900">No alerts yet</p>
-                    <p className="mt-1 max-w-xs text-base text-pretty text-stone-600">
-                        When DRRMO assigns you, changes or cancels a duty, the email shows up here
-                        too.
-                    </p>
                 </div>
             )}
 
@@ -263,10 +255,7 @@ export function MyNotifications() {
             {list.isSuccess && items.length > 0 && (
                 <p className="mt-6 flex items-start gap-2 text-sm text-pretty text-stone-500">
                     <MailIcon className="mt-0.5 size-4 shrink-0" />
-                    <span>
-                        Each alert was also sent to {me.data?.email ?? 'your email'}. This list
-                        keeps your last 50.
-                    </span>
+                    <span>Also sent to {me.data?.email ?? 'your email'}. Last 50 shown.</span>
                 </p>
             )}
         </div>

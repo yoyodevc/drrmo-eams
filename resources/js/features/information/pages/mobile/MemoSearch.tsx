@@ -117,7 +117,7 @@ function EmptyPanel({
 }: {
     icon: ReactNode;
     title: string;
-    children: ReactNode;
+    children?: ReactNode;
 }) {
     return (
         <div className="flex flex-col items-center px-6 py-10 text-center md:py-14">
@@ -205,9 +205,6 @@ export function MemoSearch() {
             <h1 className="text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
                 Memos
             </h1>
-            <p className="mt-1 text-base text-pretty text-stone-600">
-                Policies, procedures and advisories from DRRMO.
-            </p>
 
             {memos.isError && !memos.data ? (
                 <div className="mt-6 space-y-3">
@@ -225,11 +222,7 @@ export function MemoSearch() {
                 </div>
             ) : nothingPosted ? (
                 <div className="mt-6 rounded-card bg-white ring-1 ring-stone-200">
-                    <EmptyPanel icon={<ClipboardIcon className="size-5" />} title="No memos yet">
-                        <p className="mt-1 max-w-xs text-base text-pretty text-stone-600">
-                            When DRRMO posts a policy, procedure or advisory, you can read it here.
-                        </p>
-                    </EmptyPanel>
+                    <EmptyPanel icon={<ClipboardIcon className="size-5" />} title="No memos yet" />
                 </div>
             ) : (
                 <>
@@ -368,9 +361,6 @@ export function MemoSearch() {
                                 icon={<SearchIcon className="size-5" />}
                                 title={`No memos match${q ? ` "${q}"` : ''}${categoryLabel ? ` in ${categoryLabel}` : ''}`}
                             >
-                                <p className="mt-1 max-w-xs text-base text-pretty text-stone-600">
-                                    Try other words, check the spelling, or look in all categories.
-                                </p>
                                 <button
                                     type="button"
                                     onClick={clear}
@@ -379,9 +369,6 @@ export function MemoSearch() {
                                     Clear search
                                 </button>
                                 <div className="mt-4 flex flex-col items-center border-t border-stone-200 pt-4">
-                                    <p className="text-sm text-pretty text-stone-600">
-                                        Still can&apos;t find it?
-                                    </p>
                                     <Link to="/me/messages/office" className={`${textLink} gap-2`}>
                                         <ChatIcon className="size-5" />
                                         Ask DRRMO
