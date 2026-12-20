@@ -380,3 +380,26 @@ it('treats leftover assignments of an already cancelled event as free', function
 
     expect($second->overlapFor($marshal->id))->toBeNull();
 });
+
+it('does not add duties or people to a cancelled or completed event', function (string $status) {
+    $admin = User::factory()->role(RoleCode::Admin)->create();
+    $marshal = User::factory()->role(RoleCode::Marshal)->create();
+    $event = Event::factory()->create(['status' => $status]);
+    $requirement = $event->requirements()->create(shift($event));
+    $cookies = loginCookies($admin);
+
+    withAuthCookies($cookies)->postJson("/api/events/{$event->public_code}/requirements", [
+        'duty_type_id' => DutyType::query()->firstOrFail()->public_code, 'role' => 'marshal', 'headcount' => 1,
+        'shift_starts_at' => $event->starts_at->toIso8601String(), 'shift_ends_at' => $event->ends_at->toIso8601String(),
+    ])->assertUnprocessable()->assertJsonPath('message', 'A cancelled or completed event cannot be changed.');
+    withAuthCookies($cookies)->postJson("/api/requirements/{$requirement->public_code}/assignments", ['user_id' => $marshal->public_code])
+        ->assertUnprocessable()->assertJsonPath('message', 'A cancelled or completed event cannot be changed.');
+})->with(['cancelled', 'completed']);
+
+it('refuses an array where a list filter expects text', function () {
+    $cookies = loginCookies(User::factory()->role(RoleCode::Admin)->create());
+
+    foreach (['/api/me/chats/people?q[]=a', '/api/admin/registrations?status[]=a', '/api/admin/volunteers?status[]=a'] as $url) {
+        withAuthCookies($cookies)->getJson($url)->assertUnprocessable();
+    }
+});

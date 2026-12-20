@@ -54,7 +54,8 @@ class SaveMemoRequest extends FormRequest
             /** @var Memo|null $memo */
             $memo = $this->route('memo');
             $keepsFile = $memo?->file_path !== null && ! $this->boolean('remove_file');
-            $hasBody = trim((string) $this->input('body')) !== '';
+            $body = $this->input('body');
+            $hasBody = is_string($body) && trim($body) !== '';
             if (! $hasBody && ! $this->hasFile('file') && ! $keepsFile) {
                 $validator->errors()->add('body', 'Write the memo text or attach a file.');
             }

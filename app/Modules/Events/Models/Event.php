@@ -84,4 +84,10 @@ class Event extends Model
     {
         return $this->hasMany(DutyRequirement::class);
     }
+
+    /** Only a draft or published event takes changes. */
+    public function isEditable(): bool
+    {
+        return in_array($this->status, [EventStatus::Draft, EventStatus::Published], true);
+    }
 }
