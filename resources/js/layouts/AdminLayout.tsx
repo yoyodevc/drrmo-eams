@@ -563,8 +563,8 @@ export function AdminLayout() {
                 tabIndex={-1}
                 className="min-w-0 flex-1 px-6 py-6 outline-none lg:px-10 lg:py-8"
             >
-                <EmergencyAlertBanner to="/admin/reports/emergencies" />
-                <AlertSoundWatcher to="/admin/reports/emergencies" />
+                <EmergencyAlertBanner to="/admin/reports?view=emergencies" />
+                <AlertSoundWatcher to="/admin/reports?view=emergencies" />
                 {/* Pages rise in as they open (page-motion in app.css). The wrapper adds no box. */}
                 <div className="page-motion contents">
                     <Guarded />
