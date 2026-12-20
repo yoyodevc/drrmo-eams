@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alertLine } from './alertLine';
+import { alertLine, alertSummary } from './alertLine';
 import type { InAppAlert } from './api';
 
 const alert = (type: string): InAppAlert => ({
@@ -34,5 +34,48 @@ describe('alertLine', () => {
         const line = alertLine(alert('emergency.reported'), '/me/emergencies', '/me/emergencies');
         expect(line.red).toBe(true);
         expect(line.to).toBe('/me/emergencies');
+    });
+});
+
+describe('alertSummary', () => {
+    const missed = (id: string, about: string): InAppAlert => ({
+        ...alert('report.missed'),
+        id,
+        about,
+    });
+
+    it('counts missed reports of one event in one line', () => {
+        const s = alertSummary(
+            [missed('a1', 'Jessa'), missed('a2', 'Jerome'), missed('a3', 'Jose')],
+            '/admin/reports/emergencies',
+            '/admin/reports',
+        );
+        expect(s).toEqual({
+            red: false,
+            text: '3 missed site reports · Foundation Week',
+            to: '/admin/reports',
+        });
+    });
+
+    it('shows the full line when there is only one alert', () => {
+        const s = alertSummary([missed('a1', 'Jessa')], '/me/emergencies', '/me/emergencies');
+        expect(s?.text).toBe('Jessa missed a site report for Foundation Week.');
+    });
+
+    it('puts emergencies first and makes the strip red', () => {
+        const s = alertSummary(
+            [missed('a1', 'Jessa'), alert('emergency.reported'), alert('emergency.escalated')],
+            '/admin/reports/emergencies',
+            '/admin/reports',
+        );
+        expect(s).toEqual({
+            red: true,
+            text: '2 emergencies need attention',
+            to: '/admin/reports/emergencies',
+        });
+    });
+
+    it('returns nothing when there are no alerts', () => {
+        expect(alertSummary([], '/me/emergencies', '/me/emergencies')).toBeNull();
     });
 });
