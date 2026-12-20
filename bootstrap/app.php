@@ -18,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // There is no `login` route (the SPA owns /login). Without this a guest who does not ask for JSON gets a 500.
+        $middleware->redirectGuestsTo('/login');
         // JWT in HttpOnly cookies (config/jwt.php). Every state changing API call must come from our origin.
         $middleware->api(append: [VerifyApiRequestOrigin::class, EnsurePrivacyConsent::class]);
         // Global, so even the 401 and 403 answers from the auth middleware carry it.
