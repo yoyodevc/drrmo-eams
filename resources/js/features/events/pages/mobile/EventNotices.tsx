@@ -128,6 +128,9 @@ export function EventNotices() {
             <h1 className="text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
                 Event notices
             </h1>
+            <p className="mt-1 text-base text-pretty text-stone-600">
+                Upcoming DRRMO events for your department.
+            </p>
 
             {notices.isPending && <Skeleton />}
 
@@ -153,6 +156,7 @@ export function EventNotices() {
                         <MegaphoneIcon className="size-5" />
                     </span>
                     <p className="mt-4 text-lg font-semibold text-stone-900">No upcoming events</p>
+                    <p className="mt-1 text-base text-stone-600">New events show up here.</p>
                 </div>
             )}
 

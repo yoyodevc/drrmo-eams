@@ -30,11 +30,13 @@ function Row({
     to,
     icon,
     title,
+    hint,
     aside,
 }: {
     to: string;
     icon: ReactNode;
     title: string;
+    hint?: string;
     aside?: ReactNode;
 }) {
     return (
@@ -46,7 +48,7 @@ function Row({
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-stone-100 text-stone-700">
                     {icon}
                 </span>
-                <span className="min-w-0 flex-1 font-semibold text-stone-900">{title}</span>
+                <Label title={title} hint={hint} />
                 {aside}
                 <Icon className="size-5 shrink-0 text-stone-400">
                     <path d="m9 6 6 6-6 6" />
@@ -56,16 +58,29 @@ function Row({
     );
 }
 
+function Label({ title, hint, danger }: { title: string; hint?: string; danger?: boolean }) {
+    return (
+        <span className="min-w-0 flex-1">
+            <span className={`block font-semibold ${danger ? 'text-red-700' : 'text-stone-900'}`}>
+                {title}
+            </span>
+            {hint && <span className="block text-sm text-stone-600">{hint}</span>}
+        </span>
+    );
+}
+
 // A list row that runs an action on this page instead of opening another one.
 function ActionRow({
     icon,
     title,
+    hint,
     onClick,
     disabled,
     tone = 'default',
 }: {
     icon: ReactNode;
     title: string;
+    hint?: string;
     onClick: () => void;
     disabled?: boolean;
     tone?: 'default' | 'danger';
@@ -83,11 +98,7 @@ function ActionRow({
                 >
                     {icon}
                 </span>
-                <span
-                    className={`min-w-0 flex-1 font-semibold ${tone === 'danger' ? 'text-red-700' : 'text-stone-900'}`}
-                >
-                    {title}
-                </span>
+                <Label title={title} hint={hint} danger={tone === 'danger'} />
             </button>
         </li>
     );
@@ -132,6 +143,7 @@ function StopLocationConsent() {
         <>
             <ActionRow
                 title="Stop location sharing"
+                hint="Shared only while on duty"
                 tone="danger"
                 onClick={() => setAsking(true)}
                 icon={
@@ -144,7 +156,7 @@ function StopLocationConsent() {
             <ConfirmDialog
                 open={asking}
                 title="Stop sharing your location?"
-                description="You cannot start duty until you agree again."
+                description="You cannot start duty until you agree again. Tell your coordinator."
                 confirmLabel="Stop sharing"
                 tone="danger"
                 loading={saving}
@@ -175,6 +187,7 @@ function DownloadMyData({ onError }: { onError: (message: string | null) => void
     return (
         <ActionRow
             title={saving ? 'Preparing...' : 'Download my data'}
+            hint="Profile, contacts and duties in one file"
             disabled={saving}
             onClick={() => void download()}
             icon={
@@ -220,6 +233,7 @@ export function MyProfile() {
                     <Row
                         to="/me/accomplishments"
                         title="My accomplishments"
+                        hint="Report and one-page summary"
                         icon={
                             <Icon>
                                 <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
@@ -229,6 +243,7 @@ export function MyProfile() {
                     <Row
                         to="/me/availability"
                         title="My availability"
+                        hint={active ? 'Available for duty' : 'Not available for duty'}
                         icon={
                             <Icon>
                                 <rect x="4" y="5" width="16" height="15" rx="2" />
@@ -248,6 +263,7 @@ export function MyProfile() {
                     <Row
                         to="/me/details"
                         title="My details"
+                        hint="Contact number and record"
                         icon={
                             <Icon>
                                 <circle cx="12" cy="8" r="3.5" />
@@ -258,6 +274,7 @@ export function MyProfile() {
                     <Row
                         to="/me/contacts"
                         title="Emergency contacts"
+                        hint="Who DRRMO can call"
                         icon={
                             <Icon>
                                 <path d="M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5L16 13l4 1.5v3a2 2 0 0 1-2 2A14 14 0 0 1 4.5 6a2 2 0 0 1 2-2Z" />
@@ -267,6 +284,11 @@ export function MyProfile() {
                     <Row
                         to="/me/access"
                         title="My access"
+                        hint={
+                            me?.role_name
+                                ? `What you can do as ${me.role_name}`
+                                : 'What your account can do'
+                        }
                         icon={
                             <Icon>
                                 <rect x="4.5" y="10.5" width="15" height="10" rx="2" />
@@ -284,6 +306,7 @@ export function MyProfile() {
                     <Row
                         to="/me/alert-settings"
                         title="Alerts"
+                        hint="Notifications and quiet hours"
                         icon={
                             <Icon>
                                 <path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z" />
@@ -299,6 +322,7 @@ export function MyProfile() {
                     <Row
                         to="/admin"
                         title="Admin screens"
+                        hint="Office screens for your access"
                         icon={
                             <Icon>
                                 <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
@@ -319,6 +343,7 @@ export function MyProfile() {
                     <Row
                         to="/privacy"
                         title="Privacy notice"
+                        hint="What DRRMO keeps and why"
                         icon={
                             <Icon>
                                 <path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6Z" />

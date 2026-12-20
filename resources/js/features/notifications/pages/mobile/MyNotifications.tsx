@@ -199,6 +199,9 @@ export function MyNotifications() {
             <h1 className="text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
                 Alerts
             </h1>
+            <p className="mt-1 text-base text-pretty text-stone-600">
+                Duty emails from DRRMO, newest first.
+            </p>
 
             {list.isSuccess && freshCount > 0 && (
                 <p className="mt-4 text-sm font-medium text-stone-700" aria-live="polite">
@@ -230,6 +233,7 @@ export function MyNotifications() {
                         <BellIcon className="size-5" />
                     </span>
                     <p className="mt-4 text-lg font-semibold text-stone-900">No alerts yet</p>
+                    <p className="mt-1 text-base text-stone-600">Duty emails show up here.</p>
                 </div>
             )}
 

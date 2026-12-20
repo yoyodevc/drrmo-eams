@@ -98,7 +98,7 @@ export function DirectChat({
                 mine={(m) => m.mine === true}
                 theirAvatar={<ChatAvatar name={name} size="sm" />}
                 emptyTitle={`Message ${name}`}
-                emptyText="No messages yet."
+                emptyText="No messages yet. Only you two can read this."
                 placeholder={`Message ${name}`}
                 dense={dense}
                 inset="px-4 md:px-6"

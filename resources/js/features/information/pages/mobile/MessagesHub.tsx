@@ -73,7 +73,11 @@ export function PeopleResults({
         );
     }
     if (people.data.data.length === 0) {
-        return <EmptyState title={`No one matches "${term}"`} />;
+        return (
+            <EmptyState title={`No one matches "${term}"`}>
+                <p className="mt-1 text-base text-stone-600">Try a first or last name.</p>
+            </EmptyState>
+        );
     }
     return (
         <>
@@ -118,6 +122,9 @@ function ChatList() {
                 <h1 className="text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
                     Messages
                 </h1>
+                <p className="mt-1 text-base text-pretty text-stone-600 md:text-sm">
+                    Chat with the office or your team.
+                </p>
                 <div className="mt-4">
                     <SearchField
                         id="people-find"
@@ -176,7 +183,7 @@ function ChatList() {
                         )}
                         {chats.isSuccess && rows.length === 0 && (
                             <p className="rounded-card bg-white p-4 text-sm text-pretty text-stone-600 ring-1 ring-stone-200 md:rounded-none md:bg-transparent md:px-4 md:pt-0 md:pb-6 md:ring-0">
-                                No chats yet.
+                                No chats yet. Search a name to start one.
                             </p>
                         )}
                         {rows.length > 0 && (
@@ -205,7 +212,11 @@ function ChatList() {
 
 // Shown on the right from 768 px while no chat is open.
 export function PickChat() {
-    return <EmptyState title="Pick a chat" />;
+    return (
+        <EmptyState title="Pick a chat">
+            <p className="mt-1 text-base text-stone-600">Choose one from the list.</p>
+        </EmptyState>
+    );
 }
 
 export function MessagesHub() {

@@ -205,6 +205,9 @@ export function MemoSearch() {
             <h1 className="text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
                 Memos
             </h1>
+            <p className="mt-1 text-base text-pretty text-stone-600">
+                Policies and advisories from DRRMO.
+            </p>
 
             {memos.isError && !memos.data ? (
                 <div className="mt-6 space-y-3">
@@ -222,7 +225,9 @@ export function MemoSearch() {
                 </div>
             ) : nothingPosted ? (
                 <div className="mt-6 rounded-card bg-white ring-1 ring-stone-200">
-                    <EmptyPanel icon={<ClipboardIcon className="size-5" />} title="No memos yet" />
+                    <EmptyPanel icon={<ClipboardIcon className="size-5" />} title="No memos yet">
+                        <p className="mt-1 text-base text-stone-600">New memos show up here.</p>
+                    </EmptyPanel>
                 </div>
             ) : (
                 <>
@@ -361,6 +366,9 @@ export function MemoSearch() {
                                 icon={<SearchIcon className="size-5" />}
                                 title={`No memos match${q ? ` "${q}"` : ''}${categoryLabel ? ` in ${categoryLabel}` : ''}`}
                             >
+                                <p className="mt-1 text-base text-stone-600">
+                                    Try other words or check the spelling.
+                                </p>
                                 <button
                                     type="button"
                                     onClick={clear}

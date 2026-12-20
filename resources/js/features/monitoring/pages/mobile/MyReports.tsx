@@ -144,6 +144,9 @@ function SiteReportsSection() {
                 ) : due.length === 0 ? (
                     <div className={`${card} p-4`}>
                         <p className="font-medium text-stone-900">No report due</p>
+                        <p className="mt-0.5 text-sm text-stone-600">
+                            Reports are due every 2 hours on duty.
+                        </p>
                     </div>
                 ) : (
                     <ul className="enter-each mt-2 space-y-3">
@@ -390,6 +393,9 @@ export function MyReports() {
             <h1 className="text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
                 Reports
             </h1>
+            <p className="mt-1 text-base text-pretty text-stone-600">
+                Emergencies and site reports.
+            </p>
 
             {reviewer && (
                 <div
