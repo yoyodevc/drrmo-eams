@@ -4,6 +4,7 @@
 // Quiet on purpose: soft white cards with hairline rows, and red only where something is urgent.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
+import { useState } from 'react';
 import { useMe } from '@/app/auth';
 import { listMyAssignments } from '@/features/events/api';
 import {
@@ -290,6 +291,8 @@ function ReviewTab() {
         refetchInterval: 30_000,
     });
     const late = attention.data?.reports ?? [];
+    const [allLate, setAllLate] = useState(false);
+    const shownLate = allLate ? late : late.slice(0, 5);
     const sorted = [...open].sort(
         (a, b) =>
             Number(b.status === 'sent') - Number(a.status === 'sent') ||
@@ -338,21 +341,30 @@ function ReviewTab() {
                     </div>
                 ) : (
                     <ul className={`${card} divide-y divide-stone-100 overflow-hidden`}>
-                        {late.map((r) => (
+                        {shownLate.map((r) => (
                             <li key={r.id} className="flex min-h-16 items-center gap-3 px-4 py-3">
                                 <span className="min-w-0 flex-1">
                                     <span className="block truncate font-semibold text-stone-900">
                                         {r.author ?? 'Reporter'}
                                     </span>
                                     <span className="block truncate text-sm text-stone-600 tabular-nums">
-                                        {r.event ?? 'Event'} · due{' '}
-                                        {clock.format(new Date(r.due_at))}
+                                        Due {clock.format(new Date(r.due_at))} ·{' '}
+                                        {r.event ?? 'Event'}
                                     </span>
                                 </span>
                                 <ReportChip status={r.status} />
                             </li>
                         ))}
                     </ul>
+                )}
+                {late.length > shownLate.length && (
+                    <button
+                        type="button"
+                        onClick={() => setAllLate(true)}
+                        className="mt-1 inline-flex min-h-12 items-center text-sm font-semibold text-maroon-700"
+                    >
+                        Show all {late.length}
+                    </button>
                 )}
             </section>
         </>

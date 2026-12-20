@@ -210,10 +210,12 @@ function dayOrClock(iso: string, now: number): string {
 
 function ReportRow({
     r,
+    now,
     selected,
     onSelect,
 }: {
     r: PaneReport;
+    now: number;
     selected: boolean;
     onSelect: () => void;
 }) {
@@ -230,7 +232,9 @@ function ReportRow({
             time={
                 r.submitted_at
                     ? clock.format(new Date(at))
-                    : `Due ${clock.format(new Date(r.due_at))}`
+                    : dayLabel(r.due_at, now) === 'Today'
+                      ? `Due ${clock.format(new Date(r.due_at))}`
+                      : `Due ${dayLabel(r.due_at, now).replace('Yesterday', 'yesterday')}`
             }
         />
     );
@@ -410,6 +414,7 @@ export function ReportsInbox() {
                 <ReportRow
                     key={r.id}
                     r={r}
+                    now={now}
                     selected={selected?.key === `r:${r.id}`}
                     onSelect={() => select(`r:${r.id}`)}
                 />
