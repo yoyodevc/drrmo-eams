@@ -71,6 +71,26 @@ export function alertLine(a: InAppAlert, emergenciesTo: string, reportsTo: strin
     }
 }
 
+// One short line for all unread alerts, for the thin strip on chat screens. Emergencies come first:
+// while any is unread the strip is red and only counts those.
+export function alertSummary(alerts: InAppAlert[], emergenciesTo: string, reportsTo: string) {
+    const all = alerts.map((a) => ({ a, l: alertLine(a, emergenciesTo, reportsTo) }));
+    const red = all.filter((x) => x.l.red);
+    const shown = red.length > 0 ? red : all;
+    const first = shown[0];
+    if (!first) return null;
+    if (shown.length === 1) return { red: first.l.red, text: first.l.text, to: first.l.to };
+
+    const n = shown.length;
+    const sameEvent = first.a.event && shown.every((x) => x.a.event === first.a.event);
+    const event = sameEvent ? ` · ${first.a.event}` : '';
+    let text = `${n} alerts${event}`;
+    if (red.length > 0) text = `${n} emergencies need attention`;
+    else if (shown.every((x) => x.a.type === 'report.missed'))
+        text = `${n} missed site reports${event}`;
+    return { red: first.l.red, text, to: first.l.to };
+}
+
 function duty(text: string) {
     return { red: false, text, to: '/me', open: 'Open my duties' };
 }
