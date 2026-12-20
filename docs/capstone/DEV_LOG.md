@@ -612,3 +612,11 @@ One entry per merged story. Format in ../DOCUMENTATION_GUIDE.md section 4.
 - Evidence: resources/js/features/events/pages/admin/Dashboard.test.tsx (grouping, caps, show all and show fewer)
 - Screenshots: to add (admin dashboard at 1280 px with demo data)
 - Paper: Chapter 4 (admin screens)
+
+## 2026-12-20 · Reports inbox redesign (monitoring)
+- What was built: one admin Reports inbox in place of the Needs attention, Emergencies and All reports tabs. A switch picks Needs action, Emergencies or Site reports, and the picked item opens on the right. The phone Reports page now shows the emergency button, the report that is due and what was sent today. Reviewer marshals get a My reports and Review switch.
+- Decision and why: the owner found the three tabs hard to use. Two layouts were mocked up first (an inbox and a one page overview) and the owner picked the inbox
+- Decision and why: an emergency opens from the list data only. Its place and photo load when the reviewer presses Show, because the server audits both
+- Decision and why: the old tab addresses redirect to the new view, so saved links and alert banners keep working
+- Evidence: resources/js/features/monitoring/pages/admin/ReportsInbox.tsx, mockups at https://claude.ai/artifact/VTGgk5WBm15T6C5qbJ6eBU
+- Paper: Chapter 4 (user interface, monitoring screens)

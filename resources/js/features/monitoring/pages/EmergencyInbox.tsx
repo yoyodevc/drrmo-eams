@@ -1,8 +1,7 @@
-// Emergency inbox for the people who review emergencies: the two global reviewer marshals (on their
-// phone, /me/emergencies) and admins (the Emergencies tab of Reports). One component for both.
-// Opening a report loads its place, and the server audits that, so nothing ever opens by itself.
-// From 1024 px inside Reports the list and the open report sit side by side; otherwise a report
-// opens under its row. `?open=<id>` opens one, so Needs attention can link straight to it.
+// Emergency inbox for the two global reviewer marshals, on their phone (/me/emergencies). Admins use
+// the Reports inbox instead. Opening a report loads its place, and the server audits that, so
+// nothing opens by itself. A report opens under its row. `?open=<id>` opens one, so the Review tab
+// of the phone Reports page can link straight to it.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
@@ -29,7 +28,6 @@ import {
     useNow,
     when,
 } from '../components/reportsUi';
-import { useMediaQuery } from '../hooks/useMediaQuery';
 
 function chipFor(e: ReviewEmergency): { kind: ChipKey; label: string } {
     if (e.status === 'resolved') return { kind: 'resolved', label: 'Resolved' };
@@ -346,12 +344,10 @@ function Row({
     );
 }
 
-export function EmergencyInbox({ embedded = false }: { embedded?: boolean }) {
+export function EmergencyInbox() {
     const queryClient = useQueryClient();
     const now = useNow();
     const [params, setParams] = useSearchParams();
-    const wide = useMediaQuery('(min-width: 1024px)');
-    const split = embedded && wide;
     const [filter, setFilter] = useState<'open' | 'all'>('open');
     const openParam = params.get('open') || null;
     const [openId, setOpenIdState] = useState<string | null>(openParam);
@@ -377,7 +373,6 @@ export function EmergencyInbox({ embedded = false }: { embedded?: boolean }) {
     const rows = list.data ?? [];
     const waiting = rows.filter((e) => e.status === 'sent').length;
     // Nothing opens by itself: opening one loads the place, and that is audited.
-    const shown = openId;
 
     const toolbar = (
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -444,70 +439,12 @@ export function EmergencyInbox({ embedded = false }: { embedded?: boolean }) {
         </>
     );
 
-    if (split) {
-        return (
-            <div>
-                {toolbar}
-                {states}
-                {rows.length > 0 && (
-                    <div className="mt-4 grid grid-cols-[minmax(300px,380px)_1fr] items-start gap-6">
-                        <ul
-                            aria-label="Emergencies"
-                            className="enter-each divide-y divide-stone-100 overflow-hidden rounded-card bg-white ring-1 ring-stone-200"
-                        >
-                            {rows.map((e) => (
-                                <li
-                                    key={e.id}
-                                    className={`relative p-4 transition-colors ${shown === e.id ? 'bg-maroon-50 before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-maroon-700' : `hover:bg-stone-50 ${e.status === 'sent' ? 'before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-red-700' : ''}`}`}
-                                >
-                                    <Row
-                                        e={e}
-                                        now={now}
-                                        selected={shown === e.id}
-                                        onSelect={() => setOpenId(e.id)}
-                                    />
-                                </li>
-                            ))}
-                        </ul>
-                        <section
-                            aria-label="Open emergency"
-                            className="sticky top-6 rounded-card bg-white p-6 ring-1 ring-stone-200"
-                        >
-                            {shown !== null ? (
-                                <Detail key={shown} id={shown} onChanged={changed} panel />
-                            ) : (
-                                <div className="flex flex-col items-center py-16 text-center">
-                                    <span className="flex size-12 items-center justify-center rounded-control border border-stone-200 text-stone-500">
-                                        <PinIcon className="size-6" />
-                                    </span>
-                                    <p className="mt-4 font-semibold text-stone-900">
-                                        Pick an emergency to open it
-                                    </p>
-                                    <p className="mt-1 max-w-xs text-sm text-pretty text-stone-600">
-                                        You will see the note, the place and the photo. Opening one
-                                        is recorded, because it shows where the person was.
-                                    </p>
-                                </div>
-                            )}
-                        </section>
-                    </div>
-                )}
-            </div>
-        );
-    }
-
     return (
-        <div className={embedded ? '' : 'mx-auto max-w-3xl'}>
-            {!embedded && (
-                <>
-                    <h1 className="text-2xl font-semibold tracking-tight text-stone-900">
-                        Emergencies
-                    </h1>
-                    <p className="mt-1 mb-5 text-base text-pretty text-stone-600">
-                        Sent by people on duty. Open one to see where it came from.
-                    </p>
-                </>
-            )}
+        <div className="mx-auto max-w-3xl">
+            <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Emergencies</h1>
+            <p className="mt-1 mb-5 text-base text-pretty text-stone-600">
+                Sent by people on duty. Open one to see where it came from.
+            </p>
             {toolbar}
             {states}
             {rows.length > 0 && (
