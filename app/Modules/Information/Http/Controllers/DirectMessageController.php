@@ -63,6 +63,7 @@ class DirectMessageController
     public function people(Request $request): JsonResponse
     {
         Gate::authorize('useOwn', Message::class);
+        $request->validate(['q' => ['nullable', 'string', 'max:100']]);
         $q = addcslashes(trim((string) $request->query('q', '')), '%_\\');
 
         $users = User::query()

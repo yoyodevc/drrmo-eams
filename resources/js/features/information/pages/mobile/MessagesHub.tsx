@@ -73,13 +73,7 @@ export function PeopleResults({
         );
     }
     if (people.data.data.length === 0) {
-        return (
-            <EmptyState title={`No one matches "${term}"`}>
-                <p className="mt-1 max-w-xs text-base text-pretty text-stone-600">
-                    Check the spelling, or try a first or last name.
-                </p>
-            </EmptyState>
-        );
+        return <EmptyState title={`No one matches "${term}"`} />;
     }
     return (
         <>
@@ -124,9 +118,6 @@ function ChatList() {
                 <h1 className="text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
                     Messages
                 </h1>
-                <p className="mt-1 text-base text-pretty text-stone-600 md:text-sm">
-                    Ask the DRRMO office, or chat with anyone on duty with you.
-                </p>
                 <div className="mt-4">
                     <SearchField
                         id="people-find"
@@ -185,7 +176,7 @@ function ChatList() {
                         )}
                         {chats.isSuccess && rows.length === 0 && (
                             <p className="rounded-card bg-white p-4 text-sm text-pretty text-stone-600 ring-1 ring-stone-200 md:rounded-none md:bg-transparent md:px-4 md:pt-0 md:pb-6 md:ring-0">
-                                No chats yet. Search for a name above to message a teammate.
+                                No chats yet.
                             </p>
                         )}
                         {rows.length > 0 && (
@@ -214,13 +205,7 @@ function ChatList() {
 
 // Shown on the right from 768 px while no chat is open.
 export function PickChat() {
-    return (
-        <EmptyState title="Pick a chat">
-            <p className="mt-1 max-w-xs text-base text-pretty text-stone-600">
-                Open the DRRMO office or a teammate on the left, or search for someone to message.
-            </p>
-        </EmptyState>
-    );
+    return <EmptyState title="Pick a chat" />;
 }
 
 export function MessagesHub() {
@@ -229,7 +214,7 @@ export function MessagesHub() {
 
     return (
         // Fills the screen between the top bar and the tab bar. On phones it runs edge to edge.
-        <div className="-mx-4 -mt-5 -mb-8 flex min-h-80 flex-1 flex-col md:mx-0 md:mt-0 md:mb-0">
+        <div className="-mx-4 -mt-5 -mb-8 flex min-h-0 flex-1 flex-col md:mx-0 md:mt-0 md:mb-0">
             <ChatFrame open={open} list={<ChatList />} listLabel="Chats" quiet>
                 <Outlet />
             </ChatFrame>

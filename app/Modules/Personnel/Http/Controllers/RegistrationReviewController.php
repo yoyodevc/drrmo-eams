@@ -21,6 +21,7 @@ class RegistrationReviewController
     {
         Gate::authorize('reviewRegistrations', User::class);
 
+        $request->validate(['status' => ['nullable', 'string']]);
         $filter = (string) $request->query('status', AccountStatus::PendingApproval->value);
 
         $query = User::query()

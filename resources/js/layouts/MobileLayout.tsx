@@ -265,9 +265,13 @@ export function MobileLayout({ children }: { children?: ReactNode }) {
                 tabIndex={-1}
                 className={`mx-auto max-w-6xl px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none md:px-10 md:pt-10 md:pb-16 ${chat ? 'flex h-[calc(100dvh-4rem-env(safe-area-inset-top))] flex-col' : ''}`}
             >
-                <EmergencyAlertBanner to="/me/emergencies" />
-                <AlertSoundWatcher to="/me/emergencies" />
-                <EmergencyOutboxNotice />
+                {/* On a chat screen the banners scroll in their own short strip, so however many
+                    there are the message box stays above the tab bar. */}
+                <div className={chat ? 'max-h-[22dvh] shrink-0 overflow-y-auto' : 'contents'}>
+                    <EmergencyAlertBanner to="/me/emergencies" />
+                    <AlertSoundWatcher to="/me/emergencies" />
+                    <EmergencyOutboxNotice />
+                </div>
                 {/* Pages rise in as they open (page-motion in app.css). The wrapper adds no box. */}
                 <div className="page-motion contents">{children ?? <Outlet />}</div>
             </main>

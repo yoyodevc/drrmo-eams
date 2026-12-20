@@ -47,6 +47,7 @@ class AssignmentController
 
     public function store(StoreAssignmentRequest $request, DutyRequirement $requirement, AuditLogger $audit, AssignmentNotifier $notifier): JsonResponse
     {
+        abort_unless($requirement->event->isEditable(), 422, 'A cancelled or completed event cannot be changed.');
         /** @var User $actor */
         $actor = $request->user();
         $override = $requirement->isFull() ? $request->validated('override_reason') : null;

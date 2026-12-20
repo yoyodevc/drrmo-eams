@@ -18,6 +18,7 @@ class RequirementController
 {
     public function store(StoreRequirementRequest $request, Event $event, AuditLogger $audit): JsonResponse
     {
+        abort_unless($event->isEditable(), 422, 'A cancelled or completed event cannot be changed.');
         $requirement = $event->requirements()->create($request->utcData());
         $audit->log('requirement.created', $requirement, meta: ['event_id' => $event->id]);
 

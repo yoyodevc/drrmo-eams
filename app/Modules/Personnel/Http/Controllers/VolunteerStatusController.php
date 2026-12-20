@@ -28,6 +28,7 @@ class VolunteerStatusController
             ->whereHas('role', fn ($q) => $q->where('code', RoleCode::Volunteer->value))
             ->where('account_status', AccountStatus::Active->value);
 
+        $request->validate(['status' => ['nullable', 'string']]);
         $filter = $request->query('status');
         if ($filter !== null && $filter !== '') {
             $status = AvailabilityStatus::tryFrom((string) $filter);
