@@ -166,6 +166,9 @@ export function MyContacts() {
             <h1 className="mt-2 text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
                 Emergency contacts
             </h1>
+            <p className="mt-1 text-base text-pretty text-stone-600">
+                Who DRRMO calls if something happens to you.
+            </p>
 
             {editing ? (
                 <ContactForm
@@ -197,7 +200,7 @@ export function MyContacts() {
                         <div className="mt-6">
                             {contacts.length === 0 ? (
                                 <p className="rounded-card bg-white p-4 text-base text-pretty text-stone-600 ring-1 ring-stone-200">
-                                    No contacts yet.
+                                    No contacts yet. Add at least one.
                                 </p>
                             ) : (
                                 <ul className="enter-each divide-y divide-stone-100 overflow-hidden rounded-card bg-white ring-1 ring-stone-200">

@@ -71,7 +71,7 @@ export function alertLine(a: InAppAlert, emergenciesTo: string, reportsTo: strin
     }
 }
 
-// One short line for all unread alerts, for the thin strip on chat screens. Emergencies come first:
+// One short line for all unread alerts, shown at the top of every screen. Emergencies come first:
 // while any is unread the strip is red and only counts those.
 export function alertSummary(alerts: InAppAlert[], emergenciesTo: string, reportsTo: string) {
     const all = alerts.map((a) => ({ a, l: alertLine(a, emergenciesTo, reportsTo) }));

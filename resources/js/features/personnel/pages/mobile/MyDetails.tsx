@@ -85,6 +85,9 @@ export function MyDetails() {
             <h1 className="mt-2 text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
                 My details
             </h1>
+            <p className="mt-1 text-base text-pretty text-stone-600">
+                Your record on file with DRRMO.
+            </p>
 
             {profile.isPending && <Skeleton />}
 

@@ -80,6 +80,9 @@ export function MyAvailability() {
             <h1 className="mt-2 text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
                 My availability
             </h1>
+            <p className="mt-1 text-base text-pretty text-stone-600">
+                Your duty status and its history.
+            </p>
 
             {query.isPending && <Skeleton />}
 
@@ -107,11 +110,11 @@ export function MyAvailability() {
                                 <p className="text-sm font-medium text-stone-800">Current status</p>
                                 <Chip status={data.status} />
                             </div>
-                            {data.status !== 'active' && (
-                                <p className="mt-2 text-base text-pretty text-stone-700">
-                                    Contact the DRRMO office to return to duty.
-                                </p>
-                            )}
+                            <p className="mt-2 text-base text-pretty text-stone-700">
+                                {data.status === 'active'
+                                    ? 'You can be assigned to duties.'
+                                    : 'Contact the DRRMO office to return to duty.'}
+                            </p>
                         </Card>
                     </div>
 

@@ -23,6 +23,9 @@ export function MyAccomplishments() {
             <h1 className="mt-3 text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
                 My accomplishments
             </h1>
+            <p className="mt-1.5 text-[0.9375rem] text-pretty text-stone-600">
+                Your duty work and reports for the period.
+            </p>
             <div className="mt-4">
                 <PeriodPicker id={id} range={range} onChange={choose} />
             </div>

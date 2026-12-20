@@ -4,7 +4,7 @@
 // Quiet on purpose: soft white cards with hairline rows, and red only where something is urgent.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useMe } from '@/app/auth';
 import { listMyAssignments } from '@/features/events/api';
 import {
@@ -39,6 +39,65 @@ function Skeleton() {
     return <div aria-hidden="true" className="mt-2 h-20 animate-pulse rounded-card bg-stone-200" />;
 }
 
+// A square tile for an icon or a time, like the date tile on My duties.
+function Tile({ children, tone = 'bg-stone-100' }: { children: ReactNode; tone?: string }) {
+    return (
+        <span
+            aria-hidden="true"
+            className={`flex size-11 shrink-0 flex-col items-center justify-center rounded-control ${tone}`}
+        >
+            {children}
+        </span>
+    );
+}
+
+// The live duty, in the same shape as the "Happening now" card on My duties.
+function OnDutyCard({
+    title,
+    since,
+    children,
+}: {
+    title: string;
+    since: string | null;
+    children: ReactNode;
+}) {
+    return (
+        <article className="mt-2 overflow-hidden rounded-card bg-white p-4 ring-2 ring-ember-500">
+            <div className="flex min-h-6 items-center justify-between gap-2">
+                <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-ember-50 px-2.5 text-xs font-semibold text-ember-800 ring-1 ring-ember-200 ring-inset">
+                    <span className="size-1.5 rounded-full bg-ember-500" aria-hidden="true" />
+                    On duty
+                </span>
+                {since && (
+                    <span className="text-xs font-medium text-stone-500 tabular-nums">
+                        Since {clock.format(new Date(since))}
+                    </span>
+                )}
+            </div>
+            <h3 className="mt-2.5 text-[1.1875rem] leading-snug font-semibold tracking-[-0.015em] text-balance text-stone-900">
+                {title}
+            </h3>
+            {children}
+        </article>
+    );
+}
+
+function TimeTile({ iso }: { iso: string }) {
+    const [time, half] = clock.format(new Date(iso)).split(' ');
+    return (
+        <Tile>
+            <span className="text-[0.8125rem] leading-none font-bold text-stone-900 tabular-nums">
+                {time}
+            </span>
+            {half && (
+                <span className="mt-0.5 text-[0.625rem] leading-none font-semibold tracking-[0.06em] text-stone-500 uppercase">
+                    {half}
+                </span>
+            )}
+        </Tile>
+    );
+}
+
 function EmergencySection() {
     const duties = useQuery({
         queryKey: ['my-assignments'],
@@ -57,60 +116,47 @@ function EmergencySection() {
             {duties.isPending ? (
                 <Skeleton />
             ) : onDuty.length === 0 && !session ? (
-                <div className={`${card} flex items-start gap-3 p-4`}>
-                    <ClockIcon className="mt-0.5 size-5 shrink-0 text-stone-400" />
-                    <div className="min-w-0">
-                        <p className="font-medium text-stone-900">You are not on duty</p>
-                        <Link
-                            to="/me"
-                            className="mt-1 inline-flex min-h-12 items-center text-sm font-semibold text-maroon-700"
-                        >
-                            Go to my duties
-                        </Link>
-                    </div>
-                </div>
+                <Link
+                    to="/me"
+                    className={`${card} flex min-h-16 items-center gap-3 px-4 py-3 hover:bg-stone-50 active:bg-stone-100`}
+                >
+                    <Tile>
+                        <ClockIcon className="size-5 text-stone-500" />
+                    </Tile>
+                    <span className="min-w-0 flex-1">
+                        <span className="block font-semibold text-stone-900">
+                            You are not on duty
+                        </span>
+                        <span className="block text-sm text-stone-600">
+                            Start a duty to send an emergency.
+                        </span>
+                    </span>
+                    <ChevronIcon className="size-5 shrink-0 text-stone-400" />
+                </Link>
             ) : (
                 <>
                     {session && (
-                        <div className={`${card} p-4`}>
-                            <p className="flex items-center gap-2 text-sm text-stone-600">
-                                <span
-                                    aria-hidden="true"
-                                    className="size-2 rounded-full bg-ember-600"
-                                />
-                                <span className="min-w-0 truncate">
-                                    On duty since {clock.format(new Date(session.started_at))}
-                                </span>
-                            </p>
-                            <p className="mt-1 font-semibold text-stone-900">
-                                Routine duty{session.post ? `, ${session.post.name}` : ''}
-                            </p>
+                        <OnDutyCard
+                            title={`Routine duty${session.post ? `, ${session.post.name}` : ''}`}
+                            since={session.started_at}
+                        >
                             <EmergencySender
                                 target={{ kind: 'routine', id: session.id }}
                                 showList={false}
                             />
-                        </div>
+                        </OnDutyCard>
                     )}
                     {onDuty.map((duty) => (
-                        <div key={duty.id} className={`${card} p-4`}>
-                            <p className="flex items-center gap-2 text-sm text-stone-600">
-                                <span
-                                    aria-hidden="true"
-                                    className="size-2 rounded-full bg-ember-600"
-                                />
-                                <span className="min-w-0 truncate">
-                                    On duty
-                                    {duty.duty_started_at
-                                        ? ` since ${clock.format(new Date(duty.duty_started_at))}`
-                                        : ''}
-                                </span>
-                            </p>
-                            <p className="mt-1 font-semibold text-stone-900">{duty.event.title}</p>
+                        <OnDutyCard
+                            key={duty.id}
+                            title={duty.event.title}
+                            since={duty.duty_started_at}
+                        >
                             <EmergencySender
                                 target={{ kind: 'event', id: duty.id }}
                                 showList={false}
                             />
-                        </div>
+                        </OnDutyCard>
                     ))}
                 </>
             )}
@@ -142,35 +188,38 @@ function SiteReportsSection() {
                 {slots.isPending ? (
                     <Skeleton />
                 ) : due.length === 0 ? (
-                    <div className={`${card} p-4`}>
-                        <p className="font-medium text-stone-900">No report due</p>
+                    <div className={`${card} flex min-h-16 items-center gap-3 px-4 py-3`}>
+                        <Tile tone="bg-green-50">
+                            <CheckIcon className="size-5 text-green-700" />
+                        </Tile>
+                        <div className="min-w-0">
+                            <p className="font-semibold text-stone-900">No report due</p>
+                            <p className="text-sm text-stone-600">
+                                Reports are due every 2 hours on duty.
+                            </p>
+                        </div>
                     </div>
                 ) : (
                     <ul className="enter-each mt-2 space-y-3">
                         {due.map((slot) => {
                             const late = slot.status === 'overdue';
                             return (
-                                <li key={slot.id} className={`${card} mt-0 p-4`}>
-                                    <div className="flex items-start justify-between gap-3">
-                                        <div className="min-w-0">
-                                            <p className="font-semibold text-stone-900">
-                                                Site report
-                                            </p>
-                                            <p className="mt-0.5 truncate text-sm text-stone-600">
-                                                {slot.event ?? 'Event'}
-                                            </p>
-                                        </div>
-                                        <div className="shrink-0 text-right">
-                                            <p className="font-semibold text-stone-900 tabular-nums">
-                                                {clock.format(new Date(slot.due_at))}
-                                            </p>
-                                            <p
-                                                className={`mt-0.5 text-sm font-semibold ${late ? 'text-ember-700' : 'text-stone-600'}`}
-                                            >
-                                                {late ? 'Overdue' : 'Due'}
-                                            </p>
-                                        </div>
+                                <li
+                                    key={slot.id}
+                                    className={`overflow-hidden rounded-card bg-white p-4 ${late ? 'ring-2 ring-ember-500' : 'ring-1 ring-stone-200'}`}
+                                >
+                                    <div className="flex min-h-6 items-center justify-between gap-2">
+                                        <p
+                                            className={`text-[0.8125rem] font-semibold tabular-nums ${late ? 'text-ember-700' : 'text-maroon-700'}`}
+                                        >
+                                            {late ? 'Was due' : 'Due'}{' '}
+                                            {clock.format(new Date(slot.due_at))}
+                                        </p>
+                                        <ReportChip status={slot.status} />
                                     </div>
+                                    <h3 className="mt-2.5 text-[1.1875rem] leading-snug font-semibold tracking-[-0.015em] text-balance text-stone-900">
+                                        {slot.event ?? 'Site report'}
+                                    </h3>
                                     <Link
                                         to={`/me/reports/${slot.id}`}
                                         className="mt-4 flex min-h-12 items-center justify-center rounded-control bg-maroon-700 px-5 text-base font-semibold text-white transition-colors hover:bg-maroon-800 active:bg-maroon-900"
@@ -194,13 +243,16 @@ function SiteReportsSection() {
                             <li key={slot.id}>
                                 <Link
                                     to={`/me/reports/${slot.id}`}
-                                    className="flex min-h-14 items-center gap-3 px-4 py-3 hover:bg-stone-50 active:bg-stone-100"
+                                    className="flex min-h-16 items-center gap-3 px-3.5 py-3 transition-colors hover:bg-stone-50 active:bg-stone-100"
                                 >
-                                    <span className="w-[4.5rem] shrink-0 text-sm font-semibold text-stone-900 tabular-nums">
-                                        {clock.format(new Date(slot.due_at))}
-                                    </span>
-                                    <span className="min-w-0 flex-1 truncate text-sm text-stone-600">
-                                        {slot.event ?? 'Site report'}
+                                    <TimeTile iso={slot.submitted_at ?? slot.due_at} />
+                                    <span className="min-w-0 flex-1">
+                                        <span className="block truncate text-[0.9375rem] font-semibold text-stone-900">
+                                            Site report
+                                        </span>
+                                        <span className="block truncate text-sm text-stone-600">
+                                            {slot.event ?? 'Event'}
+                                        </span>
                                     </span>
                                     <ReportChip status={slot.status} />
                                 </Link>
@@ -228,10 +280,12 @@ function ReviewEmergencyRow({ e, now }: { e: ReviewEmergency; now: number }) {
     return (
         <li className="px-4 py-3.5">
             <div className="flex items-start gap-3">
-                <TypeIcon
-                    type={e.type}
-                    className={`mt-0.5 size-5 shrink-0 ${waiting ? 'text-red-700' : 'text-stone-400'}`}
-                />
+                <Tile tone={waiting ? 'bg-red-50' : 'bg-stone-100'}>
+                    <TypeIcon
+                        type={e.type}
+                        className={`size-5 ${waiting ? 'text-red-700' : 'text-stone-500'}`}
+                    />
+                </Tile>
                 <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-3">
                         <p className="font-semibold text-stone-900">{typeName(e.type)} emergency</p>
@@ -390,12 +444,15 @@ export function MyReports() {
             <h1 className="text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
                 Reports
             </h1>
+            <p className="mt-1 text-base text-pretty text-stone-600">
+                Emergencies and site reports.
+            </p>
 
             {reviewer && (
                 <div
-                    role="group"
-                    aria-label="Show"
-                    className="mt-4 grid grid-cols-2 gap-1 rounded-control bg-stone-100 p-1"
+                    role="tablist"
+                    aria-label="Which reports"
+                    className="mt-5 flex gap-0.5 rounded-[0.75rem] bg-stone-200/70 p-[3px]"
                 >
                     {(
                         [
@@ -408,13 +465,14 @@ export function MyReports() {
                             <button
                                 key={id}
                                 type="button"
-                                aria-pressed={on}
+                                role="tab"
+                                aria-selected={on}
                                 onClick={() => pick(id)}
-                                className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[8px] text-[0.9375rem] font-semibold transition-colors ${on ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-600'}`}
+                                className={`flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1 rounded-[0.5625rem] px-1 text-sm font-semibold transition-colors ${on ? 'bg-white text-stone-900 shadow-[0_1px_2px_rgb(24_24_27/0.1)]' : 'text-stone-600 hover:text-stone-900'}`}
                             >
                                 {label}
                                 {id === 'review' && waiting > 0 && (
-                                    <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-700 px-1.5 text-xs text-white tabular-nums">
+                                    <span className="text-xs font-bold text-red-700 tabular-nums">
                                         {waiting}
                                         <span className="sr-only"> not acknowledged</span>
                                     </span>

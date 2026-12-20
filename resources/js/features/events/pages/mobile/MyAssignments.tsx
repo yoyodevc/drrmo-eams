@@ -516,6 +516,7 @@ export function MyAssignments() {
                         <ClipboardIcon className="size-5" />
                     </span>
                     <p className="mt-4 text-lg font-semibold text-stone-900">No duties yet</p>
+                    <p className="mt-1 text-base text-stone-600">New assignments show up here.</p>
                 </div>
             )}
 

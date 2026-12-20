@@ -532,6 +532,9 @@ export function AlertSettings() {
             >
                 Alerts
             </h1>
+            <p className="mt-1 max-w-xl text-base text-pretty text-stone-600">
+                Emergencies always ring, even when muted.
+            </p>
 
             {overview.isPending && <Skeleton />}
 

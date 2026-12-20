@@ -1,19 +1,19 @@
-// M-Memos (S5.2). Mobile first at 360 px, quiet like Reports: title, a big search field, one row of
-// category chips (empty categories hidden) that wraps on a narrow phone, then one white card of rows,
-// each with a small tile for what it holds (PDF, DOC, IMG, or text only).
-// Maroon only marks the chosen chip, so the list reads calmly. Search starts
-// at 2 letters after a short pause. Each chip shows how many memos it would find. A row opens the memo
-// with its file in the preview pane. The search lives in the URL, so Back from a memo returns here as
-// it was. Every tap target is 48 px or taller.
+// M-Memos (S5.2). Mobile first at 360 px, quiet like Reports: title, a big search field with a filter
+// button beside it, then one white card of rows, each with a small tile for what it holds (PDF, DOC,
+// IMG, or text only). The filter button opens a bottom sheet (full width with rounded top corners,
+// like the sign-out confirmation) that lists the categories with how many memos each would find. The chosen
+// category shows as one dark chip above the list; tapping it removes the filter. Search starts at
+// 2 letters after a short pause. A row opens the memo with its file in the preview pane. The search
+// lives in the URL, so Back from a memo returns here as it was. Every tap target is 48 px or taller.
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { ClipboardIcon } from '@/features/events/components/icons';
 import { ChevronIcon, SearchIcon } from '@/features/personnel/components/ui';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
 import { ChatIcon } from '../../components/chat';
-import { fileKind, fileSize, listMemos, postedOn, type Memo } from '../../api';
+import { fileKind, fileSize, listMemos, postedOn, type Category, type Memo } from '../../api';
 
 const MIN_TERM = 2;
 const DEBOUNCE_MS = 300;
@@ -130,6 +130,140 @@ function EmptyPanel({
     );
 }
 
+function FilterIcon({ className }: { className?: string }) {
+    return (
+        <svg
+            viewBox="0 0 24 24"
+            className={className}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            aria-hidden="true"
+        >
+            <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+            <circle cx="16" cy="7" r="2" />
+            <circle cx="10" cy="17" r="2" />
+        </svg>
+    );
+}
+
+// The category picker. A native <dialog> drawn like ConfirmDialog: a full-width bottom sheet with
+// rounded top corners on phones, a centered card from 640 px. The choice only applies on "Show".
+function FilterSheet({
+    open,
+    current,
+    all,
+    categories,
+    onApply,
+    onClose,
+}: {
+    open: boolean;
+    current: string;
+    all: number;
+    categories: Category[];
+    onApply: (category: string) => void;
+    onClose: () => void;
+}) {
+    const ref = useRef<HTMLDialogElement>(null);
+    const opener = useRef<HTMLElement | null>(null);
+    const titleId = useId();
+    const [pending, setPending] = useState(current);
+
+    useEffect(() => {
+        const dialog = ref.current;
+        if (!dialog) return;
+        if (open && !dialog.open) {
+            opener.current = document.activeElement as HTMLElement | null;
+            setPending(current);
+            dialog.showModal();
+        } else if (!open && dialog.open) {
+            dialog.close();
+            opener.current?.focus();
+            opener.current = null;
+        }
+    }, [open, current]);
+
+    const options = [
+        { value: '', label: 'All memos', count: all },
+        ...categories.map((c) => ({ value: c.value, label: c.label, count: c.count })),
+    ];
+    const found = options.find((o) => o.value === pending)?.count ?? 0;
+
+    return (
+        <dialog
+            ref={ref}
+            aria-labelledby={titleId}
+            onCancel={(e) => {
+                e.preventDefault();
+                onClose();
+            }}
+            // The dialog has no padding of its own, so a click on it is a click on the backdrop.
+            onClick={(e) => {
+                if (e.target === e.currentTarget) onClose();
+            }}
+            className="animate-dialog-in m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-sheet bg-white p-0 text-stone-900 shadow-raised outline-none backdrop:animate-backdrop-in backdrop:bg-stone-950/40 sm:m-auto sm:max-w-md sm:rounded-card"
+        >
+            <div className="px-5 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-5">
+                <div
+                    aria-hidden="true"
+                    className="mx-auto mb-1 h-1 w-9 rounded-full bg-stone-300"
+                />
+                <div className="flex min-h-12 items-center justify-between">
+                    <h2 id={titleId} className="text-lg font-semibold">
+                        Filter memos
+                    </h2>
+                    <button
+                        type="button"
+                        onClick={() => setPending('')}
+                        className={`${textLink} -mr-2 text-[0.9375rem]`}
+                    >
+                        Reset
+                    </button>
+                </div>
+                <fieldset className="mt-1">
+                    <legend className="px-1 pb-1.5 text-[0.8125rem] font-semibold text-stone-500">
+                        Category
+                    </legend>
+                    {options.map((o) => {
+                        const on = pending === o.value;
+                        const empty = o.count === 0 && o.value !== current;
+                        return (
+                            <label
+                                key={o.value}
+                                className={`flex min-h-13 items-center gap-3 border-t border-stone-100 px-1 text-base ${empty ? 'text-stone-400' : 'cursor-pointer'}`}
+                            >
+                                <input
+                                    type="radio"
+                                    name="memo-category"
+                                    value={o.value}
+                                    checked={on}
+                                    disabled={empty}
+                                    onChange={() => setPending(o.value)}
+                                    className="size-5 shrink-0 accent-maroon-700"
+                                />
+                                <span className={`flex-1 ${on ? 'font-semibold' : ''}`}>
+                                    {o.label}
+                                </span>
+                                <span className="text-sm text-stone-500 tabular-nums">
+                                    {o.count}
+                                </span>
+                            </label>
+                        );
+                    })}
+                </fieldset>
+                <button
+                    type="button"
+                    onClick={() => onApply(pending)}
+                    className="mt-3 flex min-h-12 w-full items-center justify-center rounded-full bg-maroon-700 px-5 text-base font-semibold text-white transition-colors hover:bg-maroon-800 active:bg-maroon-800"
+                >
+                    Show {found} {found === 1 ? 'memo' : 'memos'}
+                </button>
+            </div>
+        </dialog>
+    );
+}
+
 export function MemoSearch() {
     const [params, setParams] = useSearchParams();
     const q = params.get('q') ?? '';
@@ -190,21 +324,18 @@ export function MemoSearch() {
 
     const summary = memos.isPending
         ? 'Loading memos...'
-        : `${total} ${total === 1 ? 'memo' : 'memos'}${q ? ` for "${q}"` : ''}${categoryLabel ? ` in ${categoryLabel}` : ''}`;
+        : `${total} ${total === 1 ? 'memo' : 'memos'}${q ? ` for "${q}"` : ''}`;
 
-    const chips = [
-        { value: '', label: 'All', count: memos.isSuccess ? matches : null },
-        // Empty categories stay out of the way, unless one is the current filter.
-        ...categories
-            .filter((c) => c.count !== 0 || c.value === category)
-            .map((c) => ({ value: c.value, label: c.label, count: c.count })),
-    ];
+    const [sheetOpen, setSheetOpen] = useState(false);
 
     return (
         <div className="mx-auto max-w-2xl">
             <h1 className="text-[1.625rem] leading-tight font-bold tracking-[-0.025em] text-stone-900">
                 Memos
             </h1>
+            <p className="mt-1 text-base text-pretty text-stone-600">
+                Policies and advisories from DRRMO.
+            </p>
 
             {memos.isError && !memos.data ? (
                 <div className="mt-6 space-y-3">
@@ -222,106 +353,81 @@ export function MemoSearch() {
                 </div>
             ) : nothingPosted ? (
                 <div className="mt-6 rounded-card bg-white ring-1 ring-stone-200">
-                    <EmptyPanel icon={<ClipboardIcon className="size-5" />} title="No memos yet" />
+                    <EmptyPanel icon={<ClipboardIcon className="size-5" />} title="No memos yet">
+                        <p className="mt-1 text-base text-stone-600">New memos show up here.</p>
+                    </EmptyPanel>
                 </div>
             ) : (
                 <>
-                    <form role="search" onSubmit={(e) => e.preventDefault()} className="mt-5">
-                        <label htmlFor="memo-search" className="sr-only">
-                            Search memos
-                        </label>
-                        <div className="relative">
-                            <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-stone-500" />
-                            <input
-                                ref={input}
-                                id="memo-search"
-                                type="search"
-                                enterKeyHint="search"
-                                autoComplete="off"
-                                value={text}
-                                onChange={(e) => setText(e.target.value)}
-                                placeholder="Search titles and memo text"
-                                aria-describedby="memo-search-hint"
-                                className="block min-h-12 w-full rounded-[0.75rem] border border-transparent bg-white pr-12 pl-11 text-base text-stone-900 shadow-[0_0_0_1px_rgb(24_24_27/0.06),0_1px_2px_rgb(24_24_27/0.06)] transition-colors placeholder:text-stone-500 focus:border-maroon-700 focus:ring-3 focus:ring-maroon-700/15 focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
-                            />
-                            {text !== '' && (
-                                <button
-                                    type="button"
-                                    onClick={clear}
-                                    className="absolute top-0 right-0 flex size-12 items-center justify-center rounded-control text-stone-500 transition-colors hover:text-stone-900 active:bg-stone-100"
-                                >
-                                    <svg
-                                        viewBox="0 0 24 24"
-                                        className="size-5"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="1.8"
-                                        strokeLinecap="round"
-                                        aria-hidden="true"
-                                    >
-                                        <path d="M6 6l12 12M18 6 6 18" />
-                                    </svg>
-                                    <span className="sr-only">Clear search</span>
-                                </button>
-                            )}
-                        </div>
-                        <p
-                            id="memo-search-hint"
-                            className={`mt-1.5 text-sm text-stone-600 ${tooShort ? '' : 'sr-only'}`}
+                    {/* Search and the filter button share one row. The button turns dark while a
+                        category is chosen. */}
+                    <div className="mt-5 flex items-start gap-2">
+                        <form
+                            role="search"
+                            onSubmit={(e) => e.preventDefault()}
+                            className="min-w-0 flex-1"
                         >
-                            Type at least {MIN_TERM} letters to search.
-                        </p>
-                    </form>
-
-                    {/* The chips wrap onto a second line on a narrow phone, so every category stays in view.
-                        Each chip is a 44 px tap target with a smaller pill drawn inside. */}
-                    <div
-                        role="group"
-                        aria-label="Category"
-                        className="mt-2 flex flex-wrap gap-x-1.5"
-                    >
-                        {memos.isPending
-                            ? [56, 96, 88, 104].map((w) => (
-                                  <span
-                                      key={w}
-                                      className="flex min-h-11 items-center"
-                                      aria-hidden="true"
-                                  >
-                                      <span
-                                          className="h-9 animate-pulse rounded-full bg-stone-200"
-                                          style={{ width: w }}
-                                      />
-                                  </span>
-                              ))
-                            : chips.map((c) => {
-                                  const on = category === c.value;
-                                  return (
-                                      <button
-                                          key={c.value}
-                                          type="button"
-                                          aria-pressed={on}
-                                          onClick={() => setFilter({ category: c.value })}
-                                          className="group flex min-h-11 shrink-0 items-center"
-                                      >
-                                          <span
-                                              className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold whitespace-nowrap ring-1 transition-colors ${
-                                                  on
-                                                      ? 'bg-stone-900 text-white ring-stone-900'
-                                                      : 'bg-white text-stone-700 ring-stone-200 group-hover:ring-stone-300 group-active:bg-stone-100'
-                                              }`}
-                                          >
-                                              {c.label}
-                                              {c.count !== null && (
-                                                  <span
-                                                      className={`font-medium tabular-nums ${on ? 'text-white/70' : c.count === 0 ? 'text-stone-400' : 'text-stone-500'}`}
-                                                  >
-                                                      {c.count}
-                                                  </span>
-                                              )}
-                                          </span>
-                                      </button>
-                                  );
-                              })}
+                            <label htmlFor="memo-search" className="sr-only">
+                                Search memos
+                            </label>
+                            <div className="relative">
+                                <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-stone-500" />
+                                <input
+                                    ref={input}
+                                    id="memo-search"
+                                    type="search"
+                                    enterKeyHint="search"
+                                    autoComplete="off"
+                                    value={text}
+                                    onChange={(e) => setText(e.target.value)}
+                                    placeholder="Search titles and memo text"
+                                    aria-describedby="memo-search-hint"
+                                    className="block min-h-12 w-full rounded-[0.75rem] border border-transparent bg-white pr-12 pl-11 text-base text-stone-900 shadow-[0_0_0_1px_rgb(24_24_27/0.06),0_1px_2px_rgb(24_24_27/0.06)] transition-colors placeholder:text-stone-500 focus:border-maroon-700 focus:ring-3 focus:ring-maroon-700/15 focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
+                                />
+                                {text !== '' && (
+                                    <button
+                                        type="button"
+                                        onClick={clear}
+                                        className="absolute top-0 right-0 flex size-12 items-center justify-center rounded-control text-stone-500 transition-colors hover:text-stone-900 active:bg-stone-100"
+                                    >
+                                        <svg
+                                            viewBox="0 0 24 24"
+                                            className="size-5"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="1.8"
+                                            strokeLinecap="round"
+                                            aria-hidden="true"
+                                        >
+                                            <path d="M6 6l12 12M18 6 6 18" />
+                                        </svg>
+                                        <span className="sr-only">Clear search</span>
+                                    </button>
+                                )}
+                            </div>
+                            <p
+                                id="memo-search-hint"
+                                className={`mt-1.5 text-sm text-stone-600 ${tooShort ? '' : 'sr-only'}`}
+                            >
+                                Type at least {MIN_TERM} letters to search.
+                            </p>
+                        </form>
+                        <button
+                            type="button"
+                            aria-haspopup="dialog"
+                            disabled={memos.isPending}
+                            onClick={() => setSheetOpen(true)}
+                            className={`flex size-12 shrink-0 items-center justify-center rounded-[0.75rem] shadow-[0_0_0_1px_rgb(24_24_27/0.06),0_1px_2px_rgb(24_24_27/0.06)] transition-colors disabled:opacity-60 ${
+                                category
+                                    ? 'bg-stone-900 text-white active:bg-stone-800'
+                                    : 'bg-white text-stone-700 hover:text-stone-900 active:bg-stone-100'
+                            }`}
+                        >
+                            <FilterIcon className="size-[1.375rem]" />
+                            <span className="sr-only">
+                                Filter by category{categoryLabel ? `, ${categoryLabel} chosen` : ''}
+                            </span>
+                        </button>
                     </div>
 
                     {/* The count sits above the card, like the section labels on Reports. */}
@@ -332,13 +438,28 @@ export function MemoSearch() {
                         >
                             {summary}
                         </p>
-                        {filtered && (
+                        {/* The chosen category, as one chip. Tapping it removes the filter. */}
+                        {categoryLabel && (
                             <button
                                 type="button"
-                                onClick={clear}
-                                className={`${textLink} -mr-2 shrink-0 text-sm`}
+                                onClick={() => setFilter({ category: '' })}
+                                className="-mr-1 flex min-h-11 shrink-0 items-center"
                             >
-                                Clear
+                                <span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-stone-900 px-3.5 text-sm font-semibold whitespace-nowrap text-white active:bg-stone-800">
+                                    {categoryLabel}
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        className="size-3.5"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2.2"
+                                        strokeLinecap="round"
+                                        aria-hidden="true"
+                                    >
+                                        <path d="M6 6l12 12M18 6 6 18" />
+                                    </svg>
+                                </span>
+                                <span className="sr-only">, remove filter</span>
                             </button>
                         )}
                     </div>
@@ -361,6 +482,9 @@ export function MemoSearch() {
                                 icon={<SearchIcon className="size-5" />}
                                 title={`No memos match${q ? ` "${q}"` : ''}${categoryLabel ? ` in ${categoryLabel}` : ''}`}
                             >
+                                <p className="mt-1 text-base text-stone-600">
+                                    Try other words or check the spelling.
+                                </p>
                                 <button
                                     type="button"
                                     onClick={clear}
@@ -414,6 +538,18 @@ export function MemoSearch() {
                             </Alert>
                         </div>
                     )}
+
+                    <FilterSheet
+                        open={sheetOpen}
+                        current={category}
+                        all={matches}
+                        categories={categories}
+                        onApply={(next) => {
+                            setFilter({ category: next });
+                            setSheetOpen(false);
+                        }}
+                        onClose={() => setSheetOpen(false)}
+                    />
                 </>
             )}
         </div>

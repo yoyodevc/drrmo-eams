@@ -35,6 +35,7 @@ export function MyAccess() {
         <div className="mx-auto max-w-2xl">
             <BackLink to="/me/profile">Me</BackLink>
             <h1 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900">My access</h1>
+            <p className="mt-1 text-base text-pretty text-stone-600">What your account can do.</p>
 
             {access.isPending && <Skeleton />}
 
@@ -118,8 +119,13 @@ export function MyAccess() {
                             to="/admin"
                             className="mt-8 flex min-h-16 items-center gap-3 rounded-card bg-white px-4 py-3 ring-1 ring-stone-200 transition-colors hover:bg-stone-50 active:bg-stone-100"
                         >
-                            <span className="min-w-0 flex-1 font-semibold text-stone-900">
-                                Open the office screens
+                            <span className="min-w-0 flex-1">
+                                <span className="block font-semibold text-stone-900">
+                                    Open the office screens
+                                </span>
+                                <span className="block text-sm text-stone-600">
+                                    Best on a computer.
+                                </span>
                             </span>
                             <ChevronIcon className="size-5 shrink-0 text-stone-400" />
                         </Link>
