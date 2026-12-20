@@ -199,6 +199,9 @@ export function MobileLayout({ children }: { children?: ReactNode }) {
     const online = useOnline();
     const badge = useTabBadges();
     const { pathname } = useLocation();
+    // Chat screens are exactly one screen tall, so a banner shrinks the chat instead of pushing the
+    // message box behind the tab bar.
+    const chat = pathname.startsWith('/me/messages');
     const current = (tab: (typeof tabs)[number], isActive: boolean) =>
         isActive || (tab.also ?? []).some((path) => pathname.startsWith(path));
     const hint = (to: string) => {
@@ -260,7 +263,7 @@ export function MobileLayout({ children }: { children?: ReactNode }) {
             <main
                 id="main"
                 tabIndex={-1}
-                className="mx-auto max-w-6xl px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none md:px-10 md:pt-10 md:pb-16"
+                className={`mx-auto max-w-6xl px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none md:px-10 md:pt-10 md:pb-16 ${chat ? 'flex h-[calc(100dvh-4rem-env(safe-area-inset-top))] flex-col' : ''}`}
             >
                 <EmergencyAlertBanner to="/me/emergencies" />
                 <AlertSoundWatcher to="/me/emergencies" />

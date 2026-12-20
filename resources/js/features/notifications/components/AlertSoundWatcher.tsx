@@ -129,10 +129,11 @@ export function AlertSoundWatcher({ to }: { to: string }) {
         stopAlarm();
         setDismissed((ids) => [...ids, ...ringing.map((a) => a.id)]);
         read.mutate();
-        if (open) void navigate(to);
+        if (open && first) void navigate(alertLine(first, to, reportsTo).to);
     }
 
     const first = ringing[0];
+    const reportsTo = to.startsWith('/admin') ? '/admin/reports' : to;
 
     return (
         <>
@@ -141,8 +142,11 @@ export function AlertSoundWatcher({ to }: { to: string }) {
             )}
             {first && (
                 <AlarmScreen
-                    alerts={ringing.map((a) => ({ id: a.id, text: alertLine(a, to, to).text }))}
-                    openLabel={alertLine(first, to, to).open}
+                    alerts={ringing.map((a) => ({
+                        id: a.id,
+                        text: alertLine(a, to, reportsTo).text,
+                    }))}
+                    openLabel={alertLine(first, to, reportsTo).open}
                     onAcknowledge={() => finish(true)}
                     onDismiss={() => finish(false)}
                 />

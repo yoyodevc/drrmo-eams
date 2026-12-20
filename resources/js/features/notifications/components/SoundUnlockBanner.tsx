@@ -4,7 +4,7 @@ export function SoundUnlockBanner({ onTurnOn }: { onTurnOn: () => void }) {
     return (
         <div
             role="status"
-            className="mb-4 flex items-center gap-3 rounded-control bg-amber-100 px-4 py-2 text-amber-950 ring-1 ring-amber-300"
+            className="mb-5 flex items-center gap-3 rounded-control bg-amber-100 px-4 py-2 text-amber-950 ring-1 ring-amber-300"
         >
             <svg
                 viewBox="0 0 24 24"

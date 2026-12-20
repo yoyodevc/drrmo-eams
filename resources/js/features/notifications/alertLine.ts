@@ -36,12 +36,41 @@ export function alertLine(a: InAppAlert, emergenciesTo: string, reportsTo: strin
                 to: reportsTo,
                 open: 'Open the reports',
             };
-        default:
+        case 'assignment.created':
+            return duty(`You have a new duty assignment${a.event ? ` for ${a.event}` : ''}.`);
+        case 'assignment.changed':
+            return duty(`Your duty assignment${a.event ? ` for ${a.event}` : ''} changed.`);
+        case 'assignment.cancelled':
+            return duty(`Your duty${a.event ? ` for ${a.event}` : ''} was cancelled.`);
+        case 'reminder.evening':
+        case 'reminder.hour':
+            return duty(`Reminder: you have a duty${a.event ? ` for ${a.event}` : ''} soon.`);
+        case 'report.overdue':
+            return {
+                red: false,
+                text: `${who}'s site report${a.event ? ` for ${a.event}` : ''} is overdue.`,
+                to: reportsTo,
+                open: 'Open the reports',
+            };
+        case 'consent.withdrawn':
+            return {
+                red: false,
+                text: `${who} withdrew location consent.`,
+                to: '/admin/events',
+                open: 'Open events',
+            };
+        case 'emergency.reported':
             return {
                 red: true,
                 text: `${who} sent an emergency.`,
                 to: emergenciesTo,
                 open: 'Open emergencies',
             };
+        default:
+            return { red: false, text: 'You have a new alert.', to: '/me', open: 'Open' };
     }
+}
+
+function duty(text: string) {
+    return { red: false, text, to: '/me', open: 'Open my duties' };
 }

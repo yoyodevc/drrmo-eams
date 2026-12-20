@@ -21,7 +21,7 @@ export function EmergencyAlertBanner({ to }: { to: string }) {
     const reportsTo = to.startsWith('/admin') ? '/admin/reports' : to;
 
     return (
-        <div className="mb-4 space-y-2">
+        <div className="mb-5 space-y-2">
             {unread.map((a) => {
                 const l = alertLine(a, to, reportsTo);
                 return (
