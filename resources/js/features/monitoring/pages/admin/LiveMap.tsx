@@ -317,39 +317,41 @@ function SelectedCard({
                     </div>
                 </dl>
             )}
-            <button
-                type="button"
-                onClick={onZoom}
-                className="mt-3 inline-flex h-9 items-center gap-2 rounded-control border border-stone-300 bg-white px-3 text-sm font-medium text-stone-800 transition-colors hover:bg-stone-50"
-            >
-                <SearchIcon />
-                Zoom to {person.name.split(' ')[0]}
-            </button>
-            {person.kind === 'routine' && (
-                <>
-                    <button
-                        type="button"
-                        onClick={() => {
-                            end.reset();
-                            setEnding(true);
-                        }}
-                        className="mt-3 ml-2 inline-flex h-9 items-center rounded-control border border-stone-300 bg-white px-3 text-sm font-medium text-stone-800 transition-colors hover:bg-stone-50"
-                    >
-                        End routine duty
-                    </button>
-                    <ConfirmDialog
-                        open={ending}
-                        title={`End routine duty for ${person.name}?`}
-                        description="Their phone stops sharing their location. Use this when they forgot to end it."
-                        confirmLabel="End duty"
-                        loading={end.isPending}
-                        loadingLabel="Ending..."
-                        error={end.error?.message ?? null}
-                        onConfirm={() => end.mutate()}
-                        onCancel={() => setEnding(false)}
-                    />
-                </>
-            )}
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+                <button
+                    type="button"
+                    onClick={onZoom}
+                    className="inline-flex h-9 items-center gap-2 rounded-control border border-stone-300 bg-white px-3 text-sm font-medium text-stone-800 transition-colors hover:bg-stone-50"
+                >
+                    <SearchIcon />
+                    Zoom to {person.name.split(' ')[0]}
+                </button>
+                {person.kind === 'routine' && (
+                    <>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                end.reset();
+                                setEnding(true);
+                            }}
+                            className="inline-flex h-9 items-center rounded-control border border-stone-300 bg-white px-3 text-sm font-medium text-stone-800 transition-colors hover:bg-stone-50"
+                        >
+                            End routine duty
+                        </button>
+                        <ConfirmDialog
+                            open={ending}
+                            title={`End routine duty for ${person.name}?`}
+                            description="Their phone stops sharing their location. Use this when they forgot to end it."
+                            confirmLabel="End duty"
+                            loading={end.isPending}
+                            loadingLabel="Ending..."
+                            error={end.error?.message ?? null}
+                            onConfirm={() => end.mutate()}
+                            onCancel={() => setEnding(false)}
+                        />
+                    </>
+                )}
+            </div>
         </div>
     );
 }

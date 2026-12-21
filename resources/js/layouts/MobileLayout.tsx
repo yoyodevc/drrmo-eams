@@ -7,6 +7,8 @@ import { useMyUnreadMessages } from '@/features/information/messages';
 import { useAlerts } from '@/features/notifications/unread';
 import { EmergencyAlertBanner } from '@/features/notifications/components/EmergencyAlertBanner';
 import { AlertSoundWatcher } from '@/features/notifications/components/AlertSoundWatcher';
+import { RoutineDutyDock } from '@/features/monitoring/components/RoutineDutyDock';
+import { useMyDutySession } from '@/features/monitoring/hooks/useMyDutySession';
 import { EmergencyOutboxNotice } from '@/features/monitoring/components/EmergencyOutboxNotice';
 import { SignOutButton } from '@/app/SignOutButton';
 import { BrandLink } from '@/shared/ui/BrandLink';
@@ -202,6 +204,10 @@ export function MobileLayout({ children }: { children?: ReactNode }) {
     // Chat screens are exactly one screen tall, so a banner shrinks the chat instead of pushing the
     // message box behind the tab bar.
     const chat = pathname.startsWith('/me/messages');
+    // Duties has its own dock. On the other tabs a slim copy shows while location is being shared,
+    // except on a chat screen, where it would cover the message box.
+    const routine = useMyDutySession();
+    const sharingDock = pathname !== '/me' && !chat && !!routine.data?.session;
     const current = (tab: (typeof tabs)[number], isActive: boolean) =>
         isActive || (tab.also ?? []).some((path) => pathname.startsWith(path));
     const hint = (to: string) => {
@@ -263,7 +269,7 @@ export function MobileLayout({ children }: { children?: ReactNode }) {
             <main
                 id="main"
                 tabIndex={-1}
-                className={`mx-auto max-w-6xl px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none md:px-10 md:pt-10 md:pb-16 ${chat ? 'flex h-[calc(100dvh-4rem-env(safe-area-inset-top))] flex-col' : ''}`}
+                className={`mx-auto max-w-6xl px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none md:px-10 md:pt-10 md:pb-16 ${sharingDock ? 'max-md:pb-[calc(10rem+env(safe-area-inset-bottom))]' : ''} ${chat ? 'flex h-[calc(100dvh-4rem-env(safe-area-inset-top))] flex-col' : ''}`}
             >
                 {/* On a chat screen the banners scroll in their own short strip, so however many
                     there are the message box stays above the tab bar. */}
@@ -275,6 +281,8 @@ export function MobileLayout({ children }: { children?: ReactNode }) {
                 {/* Pages rise in as they open (page-motion in app.css). The wrapper adds no box. */}
                 <div className="page-motion contents">{children ?? <Outlet />}</div>
             </main>
+
+            {sharingDock && <RoutineDutyDock activeOnly />}
 
             <nav
                 aria-label="Main"
