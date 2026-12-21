@@ -206,7 +206,8 @@ function OnDuty({ session }: { session: DutySession }) {
     );
 }
 
-export function RoutineDutyDock() {
+// activeOnly: show the dock only while on duty (used on other tabs, where Start does not belong).
+export function RoutineDutyDock({ activeOnly = false }: { activeOnly?: boolean }) {
     const routine = useMyDutySession();
     const queryClient = useQueryClient();
     const me = useMe().data;
@@ -230,6 +231,7 @@ export function RoutineDutyDock() {
 
     if (!shown || !routine.data) return null;
     if (routine.data.session) return <OnDuty session={routine.data.session} />;
+    if (activeOnly) return null;
 
     const onStart = () => {
         start.reset();
