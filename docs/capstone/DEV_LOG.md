@@ -620,3 +620,13 @@ One entry per merged story. Format in ../DOCUMENTATION_GUIDE.md section 4.
 - Decision and why: the old tab addresses redirect to the new view, so saved links and alert banners keep working
 - Evidence: resources/js/features/monitoring/pages/admin/ReportsInbox.tsx, mockups at https://claude.ai/artifact/VTGgk5WBm15T6C5qbJ6eBU
 - Paper: Chapter 4 (user interface, monitoring screens)
+
+## 2026-12-24 · Field test marked done (S6.6)
+- Result, as reported by the maintainer: the functionalities work as expected, with minor changes and updates
+- Not logged: GPS gaps, battery and signal readings
+- Some fixes in the commit history (listed as fixes made during development, not as field test findings):
+  - PR #114: assignment alerts now send a push
+  - PR #133: duty alerts no longer show as emergencies
+  - PR #135: thinner chat alert line, simpler phone screens and smoke test fixes
+  - PR #139: urgent alerts ring on open and after unlock, with a Sound the alarm button
+- Paper: Chapter 4 (testing and results)
