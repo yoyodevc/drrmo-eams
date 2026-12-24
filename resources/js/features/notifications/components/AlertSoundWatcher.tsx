@@ -29,6 +29,8 @@ import { SoundUnlockBanner } from './SoundUnlockBanner';
 
 // An alert older than this is not "new" when the app opens, so it never wakes a person who is just looking.
 const FRESH_MS = 10 * 60 * 1000;
+// An urgent alert that nobody has acknowledged still rings when the app opens, up to this age.
+const URGENT_MAX_MS = 24 * 60 * 60 * 1000;
 
 export function AlertSoundWatcher({ to }: { to: string }) {
     const queryClient = useQueryClient();
@@ -53,8 +55,11 @@ export function AlertSoundWatcher({ to }: { to: string }) {
     const unread = (alerts.data?.data ?? []).filter((a) => !a.read);
     // Alerts that were already old when the app opened do not ring.
     const fresh = unread.filter((a) => new Date(a.created_at).getTime() > openedAt - FRESH_MS);
-    const ringing = fresh.filter(
-        (a) => urgencyOf(a.type) === 'urgent' && !dismissed.includes(a.id),
+    const ringing = unread.filter(
+        (a) =>
+            urgencyOf(a.type) === 'urgent' &&
+            !dismissed.includes(a.id) &&
+            new Date(a.created_at).getTime() > openedAt - URGENT_MAX_MS,
     );
     const chimes = fresh.filter((a) => urgencyOf(a.type) === 'important').map((a) => a.id);
     const ringKey = ringing.map((a) => a.id).join(',');
@@ -106,6 +111,23 @@ export function AlertSoundWatcher({ to }: { to: string }) {
         return () => navigator.serviceWorker.removeEventListener('message', onMessage);
     }, [queryClient]);
 
+    // The phone was unlocked or the app came back on screen: look for new alerts at once, not at the next tick.
+    useEffect(() => {
+        const refresh = () => {
+            if (document.visibilityState === 'visible') {
+                void queryClient.invalidateQueries({ queryKey: inAppAlertsKey });
+            }
+        };
+        document.addEventListener('visibilitychange', refresh);
+        window.addEventListener('pageshow', refresh);
+        window.addEventListener('focus', refresh);
+        return () => {
+            document.removeEventListener('visibilitychange', refresh);
+            window.removeEventListener('pageshow', refresh);
+            window.removeEventListener('focus', refresh);
+        };
+    }, [queryClient]);
+
     // The alarm rings while an urgent alert waits. It restarts when the sound is unlocked mid alarm.
     useEffect(() => {
         if (ringKey === '') {
@@ -147,6 +169,8 @@ export function AlertSoundWatcher({ to }: { to: string }) {
                         text: alertLine(a, to, reportsTo).text,
                     }))}
                     openLabel={alertLine(first, to, reportsTo).open}
+                    soundOn={unlocked}
+                    onEnableSound={() => void unlock()}
                     onAcknowledge={() => finish(true)}
                     onDismiss={() => finish(false)}
                 />

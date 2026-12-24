@@ -7,13 +7,23 @@ export interface AlarmScreenProps {
     alerts: { id: string; text: string }[];
     // Label of the main button, for example "Open emergencies".
     openLabel: string;
+    // False when the browser has not allowed sound yet. The card then shows a button that starts the siren.
+    soundOn?: boolean;
+    onEnableSound?: () => void;
     // Stops the alarm and opens the screen where the emergency is handled.
     onAcknowledge: () => void;
     // Stops the alarm and stays where you are.
     onDismiss: () => void;
 }
 
-export function AlarmScreen({ alerts, openLabel, onAcknowledge, onDismiss }: AlarmScreenProps) {
+export function AlarmScreen({
+    alerts,
+    openLabel,
+    soundOn = true,
+    onEnableSound,
+    onAcknowledge,
+    onDismiss,
+}: AlarmScreenProps) {
     const titleId = useId();
     const bodyId = useId();
     const dialogRef = useRef<HTMLDivElement>(null);
@@ -128,6 +138,15 @@ export function AlarmScreen({ alerts, openLabel, onAcknowledge, onDismiss }: Ala
                 </div>
 
                 <div className="mt-8 flex flex-col gap-3">
+                    {!soundOn && onEnableSound && (
+                        <button
+                            type="button"
+                            onClick={onEnableSound}
+                            className="inline-flex min-h-14 w-full items-center justify-center rounded-control bg-red-600 px-5 text-lg font-semibold text-white transition-colors hover:bg-red-500 active:bg-red-700"
+                        >
+                            Sound the alarm
+                        </button>
+                    )}
                     <button
                         ref={openRef}
                         type="button"
