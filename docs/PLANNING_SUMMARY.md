@@ -23,8 +23,8 @@ One page to get up to speed. Details live in the linked documents.
 - Assumptions A1 to A9, the data model fixes and the retention periods in the plan are approved.
 
 **Status**
-- M0 to M7 are built. 50 of 53 stories are done (see the table in BACKLOG.md). Routine duty tracking (R1 to R5) and the accomplishment report (S8.1, S8.2) are also done.
-- Still open: S6.5 (production deployment, which also needs a first admin step because there is no admin seeder yet) and S6.6 (field test).
+- M0 to M7 are built. All stories in the BACKLOG.md table are done or closed. Routine duty tracking (R1 to R5) and the accomplishment report (S8.1, S8.2) are also done.
+- S6.5 (production deployment) and S6.6 (field test) were closed at the maintainer's request. The app is live at zppsudrrmo.tech with HTTPS and email. No backup restore test or field test results are recorded in the docs.
 - The design of the screens follows DESIGN_SYSTEM.md. Admin screens are desktop first, everything else is phone first.
 
 ## What the system does
@@ -59,8 +59,8 @@ Core plus seven modules, each owning its tables (28 in total): Personnel (5), Ac
 
 ## What is next
 
-1. Production deployment (S6.5): server, HTTPS, queue worker, scheduler, backups, first admin.
-2. Field test with two marshals (S6.6), then fill the capstone chapters and the user manual appendix.
+1. Production deployment (S6.5) and the field test (S6.6) are closed at the maintainer's request. No restore test or field test results are recorded.
+2. Fill the capstone chapters and the user manual appendix.
 
 ## Read first (new session)
 

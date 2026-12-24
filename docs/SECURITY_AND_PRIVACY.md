@@ -75,7 +75,7 @@ Scoping rule: every list query is filtered to the user's own rows unless the use
 | Right to access | `GET /api/me/data-export` gives a person their own data as JSON. My accomplishments (Me tab) also gives a person their own duty summary, a printable one-page summary (PDF) and an editable Word report for any period up to one year. | Done (S6.2, S8.1) |
 | Right to correct | People edit their own contact number and emergency contacts. Other corrections through the admin. | Done (S2.3) |
 | Right to object or withdraw | A person can withdraw location consent. They then cannot start duty, and the admin is told so they can reassign. | Done (S4.2) |
-| Security measures | HTTPS only, hashed passwords (bcrypt), private file storage, encrypted backups, least privilege on the server | Passwords and private storage are done. HTTPS, backups and server setup come with S6.5 |
+| Security measures | HTTPS only, hashed passwords (bcrypt), private file storage, encrypted backups, least privilege on the server | Passwords and private storage are done. HTTPS is live. Backups and server setup were part of S6.5, closed with no restore test recorded |
 | Breach response | See section 7 | Procedure written, needs a named responsible person |
 | Data Protection Officer | None today. NPC Advisory 2017-01 says each government agency "shall designate a DPO" and allows a Compliance Officer for Privacy for a sub-unit under the DPO. | **Open decision for the owner** |
 

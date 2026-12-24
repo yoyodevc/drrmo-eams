@@ -68,8 +68,8 @@ Checked against the code. Done, Partial or Not started. Update this table when a
 | S6.3 | Retention and pruning | Done |
 | S6.4 | PWA install | Done |
 | S6.4b | Web Push module | Replaced by M7 |
-| S6.5 | Production deployment | Not started |
-| S6.6 | Field test | Not started |
+| S6.5 | Production deployment | Closed (live at zppsudrrmo.tech with HTTPS and email; backup restore test not recorded) |
+| S6.6 | Field test | Closed at the maintainer's request (no results recorded here) |
 | S7.1 | Push subscriptions and service worker | Done |
 | S7.2 | Pusher send function and Laravel channel | Done |
 | S7.3 | Urgent and normal alerts wired in | Done |
