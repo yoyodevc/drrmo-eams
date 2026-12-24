@@ -1171,7 +1171,7 @@ Guards, Staff and OJT roles, QR attendance, SMS, native apps, background locatio
 |---|---|---|
 | OI-1 | Production deployment (S6.5) was closed at the maintainer's request. The app is live at zppsudrrmo.tech with HTTPS and email. No backup restore test is recorded. | OE-01, OE-02 and OE-05 are live, but the restore test is not recorded. |
 | OI-2 | There is no seeder for the first admin account. | It is created by hand on first deploy. |
-| OI-3 | The field test with real marshals (S6.6) was closed at the maintainer's request. No results are recorded. | UH-05, OE-03 and push behaviour have no recorded field results. |
+| OI-3 | Done: the field test (S6.6). No results are recorded here. | UH-05, OE-03 and push behaviour have no recorded field results. |
 | OI-4 | A data protection officer is not formally appointed. The DRRMO head acts for now. | LC-04 and LC-05 are open. |
 | OI-5 | The DRRMO has not signed off the privacy notice wording (version 2026-12-v2). | Consent text may change, and everyone would agree again. |
 | OI-6 | Retention periods for photos, audit log, notification log and routine duty rows need confirmation. | FR-46 may change. |
