@@ -24,7 +24,7 @@ One page to get up to speed. Details live in the linked documents.
 
 **Status**
 - M0 to M7 are built. 50 of 53 stories are done (see the table in BACKLOG.md). Routine duty tracking (R1 to R5) and the accomplishment report (S8.1, S8.2) are also done.
-- Still open: S6.5 (production deployment, which also needs a first admin step because there is no admin seeder yet) and S6.6 (field test).
+- S6.5 (production deployment) and S6.6 (field test) were closed at the maintainer's request. The app is live at zppsudrrmo.tech with HTTPS and email. No backup restore test or field test results are recorded in the docs.
 - The design of the screens follows DESIGN_SYSTEM.md. Admin screens are desktop first, everything else is phone first.
 
 ## What the system does
