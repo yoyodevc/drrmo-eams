@@ -167,7 +167,7 @@ JOIN (
 | AccomplishmentDemoSeeder | One month (November 2026) of made-up duty history for the demo people: events titled "[DEMO NOV] ...", assignments with duty times, routine duty sessions and site reports. Run it by hand with `php artisan db:seed --class=AccomplishmentDemoSeeder`. Running it twice adds nothing. It refuses to run in production. | no, local only |
 | DemoSeeder | Four fake people (admin, marshal, volunteer, coordinator, `@example.test` emails, password `password`) plus OrgUnitSeeder. It refuses to run in production. | local and staging only |
 
-There is no seeder for the first production admin yet. `.env.example` has `SEED_ADMIN_EMAIL` and DEPLOYMENT.md mentions a `ProductionSeeder`, but neither exists in the code. This belongs to story S6.5 (production deployment).
+There is no seeder for the first production admin yet. `.env.example` has `SEED_ADMIN_EMAIL` and DEPLOYMENT.md mentions a `ProductionSeeder`, but neither exists in the code. It was part of story S6.5 (production deployment), now closed.
 
 No real personal data goes into seeders, fixtures or tests.
 
