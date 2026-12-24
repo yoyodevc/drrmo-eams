@@ -69,7 +69,7 @@ Checked against the code. Done, Partial or Not started. Update this table when a
 | S6.4 | PWA install | Done |
 | S6.4b | Web Push module | Replaced by M7 |
 | S6.5 | Production deployment | Closed (live at zppsudrrmo.tech with HTTPS and email; backup restore test not recorded) |
-| S6.6 | Field test | Done (no results recorded here) |
+| S6.6 | Field test | Done (works as expected, with minor changes and updates) |
 | S7.1 | Push subscriptions and service worker | Done |
 | S7.2 | Pusher send function and Laravel channel | Done |
 | S7.3 | Urgent and normal alerts wired in | Done |
@@ -306,6 +306,7 @@ Checked against the code. Done, Partial or Not started. Update this table when a
 
 **S6.6 Field test** `core` `both` **M**
 - Two marshals run a 1-hour mock duty on real phones on campus data. Notes on GPS gaps, battery and signal go into an issue.
+- Result: The maintainer reports that the functionalities work as expected, with minor changes and updates. GPS gaps, battery and signal readings were not logged. See the DEV_LOG entry of 2026-12-24.
 
 ## M7 Push notifications and sound alerts
 

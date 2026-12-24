@@ -25,7 +25,7 @@ One page to get up to speed. Details live in the linked documents.
 **Status**
 - M0 to M7 are built. All stories in the BACKLOG.md table are done or closed. Routine duty tracking (R1 to R5) and the accomplishment report (S8.1, S8.2) are also done.
 - S6.5 (production deployment) was closed at the maintainer's request. The app is live at zppsudrrmo.tech with HTTPS and email. No backup restore test is recorded in the docs.
-- S6.6 (field test) is done. No field test results are recorded in the docs.
+- S6.6 (field test) is done. The maintainer reports that the functionalities work as expected, with minor changes and updates.
 - The design of the screens follows DESIGN_SYSTEM.md. Admin screens are desktop first, everything else is phone first.
 
 ## What the system does
@@ -60,7 +60,7 @@ Core plus seven modules, each owning its tables (28 in total): Personnel (5), Ac
 
 ## What is next
 
-1. Production deployment (S6.5) is closed at the maintainer's request, with no restore test recorded. The field test (S6.6) is done, with no results recorded here.
+1. Production deployment (S6.5) is closed at the maintainer's request, with no restore test recorded. The field test (S6.6) is done. The maintainer reports that the functionalities work as expected, with minor changes and updates.
 2. Fill the capstone chapters and the user manual appendix.
 
 ## Read first (new session)
